@@ -73,7 +73,7 @@
     EXECUTE (CREATE TABLE &dbschema..asset_details(
         asset_id varchar(128) NOT NULL ,folder_id varchar(128) NULL
         ,
-        asset_deleted_flg char(1) NULL ,asset_desc varchar(1332) NULL ,asset_locked_by_usernm varchar(128) NULL ,asset_locked_dttm timestamp NULL ,asset_locked_flg char(1) NULL ,asset_nm varchar(128) NULL ,asset_owner_usernm varchar(128) NULL ,asset_process_status varchar(36) NULL ,asset_sk bigint NULL ,asset_source_nm varchar(128) NULL ,asset_source_type varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,download_disabled_by_usernm varchar(128) NULL ,download_disabled_dttm timestamp NULL ,download_disabled_flg char(1) NULL ,entity_attribute_enabled_flg char(1) NULL ,entity_revision_enabled_flg char(1) NULL ,entity_status_cd varchar(3) NULL ,entity_subtype_enabled_flg char(1) NULL ,entity_subtype_nm varchar(128) NULL ,entity_table_nm varchar(128) NULL ,entity_type_nm varchar(128) NULL ,entity_type_usage_cd varchar(3) NULL ,expired_dttm timestamp NULL ,expired_flg char(1) NULL ,external_sharing_error_msg varchar(1024) NULL ,folder_deleted_flg char(1) NULL ,folder_desc varchar(1332) NULL ,folder_entity_status_cd varchar(3) NULL ,folder_level integer NULL ,folder_nm varchar(128) NULL ,folder_owner_usernm varchar(128) NULL ,folder_path varchar(1024) NULL ,folder_sk bigint NULL ,last_modified_by_usernm varchar(128) NULL ,last_modified_dttm timestamp NULL ,load_dttm timestamp NULL ,process_id varchar(128) NULL ,process_task_id varchar(128) NULL ,public_link varchar(1) NULL ,public_media_id bigint NULL ,public_url varchar(1024) NULL ,recycled_by_usernm varchar(128) NULL ,recycled_dttm timestamp NULL ,total_user_rating_val bigint NULL ,user_rating_cnt bigint NULL
+        asset_deleted_flg char(1) NULL ,asset_desc varchar(1332) NULL ,asset_locked_by_usernm varchar(128) NULL ,asset_locked_dttm timestamp NULL ,asset_locked_flg char(1) NULL ,asset_nm varchar(128) NULL ,asset_owner_usernm varchar(128) NULL ,asset_process_status varchar(36) NULL ,asset_sk bigint NULL ,asset_source_nm varchar(128) NULL ,asset_source_type varchar(128) NULL ,average_user_rating_val decimal(4,2) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,download_disabled_by_usernm varchar(128) NULL ,download_disabled_dttm timestamp NULL ,download_disabled_flg char(1) NULL ,entity_attribute_enabled_flg char(1) NULL ,entity_revision_enabled_flg char(1) NULL ,entity_status_cd varchar(3) NULL ,entity_subtype_enabled_flg char(1) NULL ,entity_subtype_nm varchar(128) NULL ,entity_table_nm varchar(128) NULL ,entity_type_nm varchar(128) NULL ,entity_type_usage_cd varchar(3) NULL ,expired_dttm timestamp NULL ,expired_flg char(1) NULL ,external_sharing_error_dt date NULL ,external_sharing_error_msg varchar(1024) NULL ,folder_deleted_flg char(1) NULL ,folder_desc varchar(1332) NULL ,folder_entity_status_cd varchar(3) NULL ,folder_level integer NULL ,folder_nm varchar(128) NULL ,folder_owner_usernm varchar(128) NULL ,folder_path varchar(1024) NULL ,folder_sk bigint NULL ,last_modified_by_usernm varchar(128) NULL ,last_modified_dttm timestamp NULL ,load_dttm timestamp NULL ,process_id varchar(128) NULL ,process_task_id varchar(128) NULL ,public_link varchar(1) NULL ,public_media_id bigint NULL ,public_url varchar(1024) NULL ,recycled_by_usernm varchar(128) NULL ,recycled_dttm timestamp NULL ,total_user_rating_val bigint NULL ,user_rating_cnt bigint NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..asset_details add constraint asset_details_pk primary key (asset_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -106,7 +106,7 @@
     EXECUTE (CREATE TABLE &dbschema..asset_rendition_details(
         asset_id varchar(128) NOT NULL ,rendition_id varchar(128) NOT NULL ,revision_id varchar(128) NOT NULL ,revision_no bigint NOT NULL
         ,
-        created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,current_revision_flg char(1) NULL ,download_cnt bigint NULL ,entity_status_cd varchar(3) NULL ,file_format varchar(128) NULL ,file_nm varchar(128) NULL ,file_size integer NULL ,last_modified_by_usernm varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_status_cd varchar(3) NULL ,load_dttm timestamp NULL ,media_depth integer NULL ,media_height integer NULL ,media_width integer NULL ,rend_deleted_flg char(1) NULL ,rend_duration integer NULL ,rendition_generated_type_cd varchar(3) NULL ,rendition_nm varchar(128) NULL ,rendition_type_cd varchar(3) NULL ,rev_deleted_flg char(1) NULL ,revision_comment_txt varchar(512) NULL
+        created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,current_revision_flg char(1) NULL ,download_cnt bigint NULL ,entity_status_cd varchar(3) NULL ,file_format varchar(128) NULL ,file_nm varchar(128) NULL ,file_size integer NULL ,last_modified_by_usernm varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_status_cd varchar(3) NULL ,load_dttm timestamp NULL ,media_depth integer NULL ,media_dpi decimal(10,2) NULL ,media_height integer NULL ,media_width integer NULL ,rend_deleted_flg char(1) NULL ,rend_duration integer NULL ,rendition_generated_type_cd varchar(3) NULL ,rendition_nm varchar(128) NULL ,rendition_type_cd varchar(3) NULL ,rev_deleted_flg char(1) NULL ,revision_comment_txt varchar(512) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..asset_rendition_details add constraint asset_rendition_details_pk primary key (asset_id,rendition_id,revision_id,revision_no)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -150,7 +150,7 @@
     EXECUTE (CREATE TABLE &dbschema..cart_activity_details(
         activity_dttm timestamp NOT NULL ,cart_activity_sk varchar(32) NULL ,detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,identity_id varchar(36) NULL ,product_id varchar(130) NOT NULL ,product_nm varchar(130) NOT NULL ,product_sku varchar(100) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        activity_cd varchar(20) NULL ,activity_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,displayed_cart_items_no integer NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,quantity_val integer NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL
+        activity_cd varchar(20) NULL ,activity_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,displayed_cart_amt decimal(17,2) NULL ,displayed_cart_items_no integer NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,quantity_val integer NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL ,unit_price_amt decimal(17,2) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cart_activity_details add constraint cart_activity_details_pk primary key (activity_dttm,detail_id,product_id,product_nm,product_sku)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -161,7 +161,7 @@
     EXECUTE (CREATE TABLE &dbschema..cc_budget_breakup(
         cost_center_id varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL
         ,
-        cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_nm varchar(128) NULL
+        cc_budget_distribution decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_nm varchar(128) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cc_budget_breakup add constraint cc_budget_breakup_pk primary key (cost_center_id,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -172,7 +172,7 @@
     EXECUTE (CREATE TABLE &dbschema..cc_budget_breakup_ccbdgt(
         cost_center_id varchar(128) NOT NULL ,fp_id varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL
         ,
-        cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_nm varchar(128) NULL
+        cc_bdgt_amt decimal(17,2) NULL ,cc_bdgt_budget_amt decimal(17,2) NULL ,cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL ,cc_bdgt_committed_amt decimal(17,2) NULL ,cc_bdgt_direct_invoice_amt decimal(17,2) NULL ,cc_bdgt_invoiced_amt decimal(17,2) NULL ,cc_budget_distribution decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_level_expense decimal(17,2) NULL ,cc_lvl_distribution decimal(17,2) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,cc_rldup_child_bdgt decimal(17,2) NULL ,cc_rldup_total_expense decimal(17,2) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_end_dt date NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,fp_start_dt date NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_nm varchar(128) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cc_budget_breakup_ccbdgt add constraint cc_budget_breakup_ccbdgt_pk primary key (cost_center_id,fp_id,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -183,7 +183,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_activity_custom_attr(
         activity_version_id varchar(36) NULL ,attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL
         ,
-        activity_id varchar(36) NULL ,attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        activity_id varchar(36) NULL ,attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_activity_custom_attr add constraint cdm_activity_custom_attr_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -236,6 +236,17 @@
  %ErrCheck (Failed to create Table: cdm_audience_occur_detail, cdm_audience_occur_detail);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
+    EXECUTE (CREATE TABLE &dbschema..cdm_audience_x_segment(
+        audience_id varchar(36) NOT NULL
+        ,
+        segment_id varchar(36) NULL
+        )) BY REDSHIFT;
+      execute (alter table &dbschema..cdm_audience_x_segment add constraint cdm_audience_x_segment_pk primary key (audience_id)) BY REDSHIFT;
+ DISCONNECT FROM REDSHIFT;
+ QUIT;
+ %ErrCheck (Failed to create Table: cdm_audience_x_segment, cdm_audience_x_segment);
+ PROC SQL ;
+ CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..cdm_business_context(
         business_context_id varchar(36) NOT NULL
         ,
@@ -250,7 +261,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_campaign_custom_attr(
         attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,campaign_id varchar(36) NULL ,page_nm varchar(60) NULL
         ,
-        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,extension_attribute_nm varchar(256) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,extension_attribute_nm varchar(256) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_campaign_custom_attr add constraint cdm_campaign_custom_attr_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -262,7 +273,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_campaign_detail(
         campaign_id varchar(36) NOT NULL
         ,
-        approval_dttm timestamp NULL ,approval_given_by_nm varchar(60) NULL ,campaign_cd varchar(60) NULL ,campaign_desc varchar(1500) NULL ,campaign_folder_txt varchar(1024) NULL ,campaign_group_sk integer NULL ,campaign_nm varchar(60) NULL ,campaign_owner_nm varchar(60) NULL ,campaign_status_cd varchar(3) NULL ,campaign_type_cd varchar(3) NULL ,campaign_version_no integer NULL ,current_version_flg char(1) NULL ,deleted_flg char(1) NULL ,deployment_version_no integer NULL ,end_dttm timestamp NULL ,last_modified_by_user_nm varchar(60) NULL ,last_modified_dttm timestamp NULL ,run_dttm timestamp NULL ,source_system_cd varchar(10) NULL ,start_dttm timestamp NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
+        approval_dttm timestamp NULL ,approval_given_by_nm varchar(60) NULL ,campaign_cd varchar(60) NULL ,campaign_desc varchar(1500) NULL ,campaign_folder_txt varchar(1024) NULL ,campaign_group_sk integer NULL ,campaign_nm varchar(60) NULL ,campaign_owner_nm varchar(60) NULL ,campaign_status_cd varchar(3) NULL ,campaign_type_cd varchar(3) NULL ,campaign_version_no integer NULL ,current_version_flg char(1) NULL ,deleted_flg char(1) NULL ,deployment_version_no integer NULL ,end_dttm timestamp NULL ,last_modified_by_user_nm varchar(60) NULL ,last_modified_dttm timestamp NULL ,max_budget_amt decimal(17,2) NULL ,max_budget_offer_amt decimal(17,2) NULL ,min_budget_amt decimal(17,2) NULL ,min_budget_offer_amt decimal(17,2) NULL ,run_dttm timestamp NULL ,source_system_cd varchar(10) NULL ,start_dttm timestamp NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_campaign_detail add constraint cdm_campaign_detail_pk primary key (campaign_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -284,7 +295,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_contact_history(
         contact_id varchar(36) NOT NULL ,contact_status_cd varchar(3) NULL ,identity_id varchar(36) NULL ,rtc_id varchar(36) NULL
         ,
-        audience_id varchar(36) NULL ,audience_occur_id varchar(36) NULL ,contact_dttm timestamp NULL ,contact_dttm_tz timestamp NULL ,contact_nm varchar(256) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,external_contact_info_1_id varchar(32) NULL ,external_contact_info_2_id varchar(32) NULL ,optimization_backfill_flg char(1) NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        audience_id varchar(36) NULL ,audience_occur_id varchar(36) NULL ,contact_dt date NULL ,contact_dttm timestamp NULL ,contact_dttm_tz timestamp NULL ,contact_nm varchar(256) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,external_contact_info_1_id varchar(32) NULL ,external_contact_info_2_id varchar(32) NULL ,optimization_backfill_flg char(1) NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_contact_history add constraint cdm_contact_history_pk primary key (contact_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -304,7 +315,7 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..cdm_content_custom_attr(
-        attribute_character_val varchar(1500) NULL ,attribute_data_type_cd varchar(30) NULL ,attribute_dttm_val timestamp NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,content_version_id varchar(40) NULL
+        attribute_character_val varchar(1500) NULL ,attribute_data_type_cd varchar(30) NULL ,attribute_dttm_val timestamp NULL ,attribute_nm varchar(256) NULL ,attribute_numeric_val decimal(17,2) NULL ,attribute_val varchar(1500) NULL ,content_version_id varchar(40) NULL
         ,
         content_id varchar(40) NULL ,extension_attribute_nm varchar(256) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
@@ -318,7 +329,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_content_detail(
         content_version_id varchar(40) NOT NULL
         ,
-        active_flg char(1) NULL ,contact_content_category_nm varchar(256) NULL ,contact_content_cd varchar(60) NULL ,contact_content_class_nm varchar(100) NULL ,contact_content_desc varchar(1500) NULL ,contact_content_nm varchar(256) NULL ,contact_content_status_cd varchar(60) NULL ,contact_content_type_nm varchar(50) NULL ,content_id varchar(40) NULL ,created_user_nm varchar(256) NULL ,external_reference_txt varchar(1024) NULL ,external_reference_url_txt varchar(1024) NULL ,owner_nm varchar(256) NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
+        active_flg char(1) NULL ,contact_content_category_nm varchar(256) NULL ,contact_content_cd varchar(60) NULL ,contact_content_class_nm varchar(100) NULL ,contact_content_desc varchar(1500) NULL ,contact_content_nm varchar(256) NULL ,contact_content_status_cd varchar(60) NULL ,contact_content_type_nm varchar(50) NULL ,content_id varchar(40) NULL ,created_dt date NULL ,created_user_nm varchar(256) NULL ,external_reference_txt varchar(1024) NULL ,external_reference_url_txt varchar(1024) NULL ,owner_nm varchar(256) NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_content_detail add constraint cdm_content_detail_pk primary key (content_version_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -329,7 +340,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_dyn_content_custom_attr(
         attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,content_hash_val varchar(32) NULL ,content_version_id varchar(40) NULL
         ,
-        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,content_id varchar(40) NULL ,extension_attribute_nm varchar(256) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,content_id varchar(40) NULL ,extension_attribute_nm varchar(256) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_dyn_content_custom_attr add constraint cdm_dyn_content_custom_at_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -418,7 +429,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_response_history(
         contact_id varchar(36) NULL ,content_version_id varchar(40) NULL ,identity_id varchar(36) NULL ,response_cd varchar(256) NULL ,response_channel_cd varchar(40) NULL ,response_id varchar(36) NOT NULL ,response_type_cd varchar(60) NULL ,rtc_id varchar(36) NULL
         ,
-        audience_id varchar(36) NULL ,audience_occur_id varchar(36) NULL ,content_hash_val varchar(32) NULL ,content_id varchar(40) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,conversion_flg char(1) NULL ,external_contact_info_1_id varchar(32) NULL ,external_contact_info_2_id varchar(32) NULL ,inferred_response_flg char(1) NULL ,properties_map_doc varchar(4000) NULL ,response_dttm timestamp NULL ,response_dttm_tz timestamp NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        audience_id varchar(36) NULL ,audience_occur_id varchar(36) NULL ,content_hash_val varchar(32) NULL ,content_id varchar(40) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,conversion_flg char(1) NULL ,external_contact_info_1_id varchar(32) NULL ,external_contact_info_2_id varchar(32) NULL ,inferred_response_flg char(1) NULL ,properties_map_doc varchar(4000) NULL ,response_dt date NULL ,response_dttm timestamp NULL ,response_dttm_tz timestamp NULL ,response_val_amt decimal(17,2) NULL ,source_system_cd varchar(10) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_response_history add constraint cdm_response_history_pk primary key (response_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -473,7 +484,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_segment_custom_attr(
         attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,segment_version_id varchar(36) NULL
         ,
-        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,segment_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,segment_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_segment_custom_attr add constraint cdm_segment_custom_attr_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -507,7 +518,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_segment_map_custom_attr(
         attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,segment_map_version_id varchar(36) NULL
         ,
-        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,segment_map_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,segment_map_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_segment_map_custom_attr add constraint cdm_segment_map_custom_at_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -519,7 +530,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_segment_test(
         task_version_id varchar(36) NOT NULL ,test_cd varchar(60) NOT NULL
         ,
-        stratified_samp_criteria_txt varchar(1024) NULL ,stratified_sampling_flg char(1) NULL ,task_id varchar(36) NULL ,test_cnt integer NULL ,test_enabled_flg char(1) NULL ,test_nm varchar(65) NULL ,test_sizing_type_nm varchar(65) NULL ,test_type_nm varchar(10) NULL ,updated_dttm timestamp NULL
+        stratified_samp_criteria_txt varchar(1024) NULL ,stratified_sampling_flg char(1) NULL ,task_id varchar(36) NULL ,test_cnt integer NULL ,test_enabled_flg char(1) NULL ,test_nm varchar(65) NULL ,test_pct decimal(5,2) NULL ,test_sizing_type_nm varchar(65) NULL ,test_type_nm varchar(10) NULL ,updated_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_segment_test add constraint cdm_segment_test_pk primary key (task_version_id,test_cd)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -541,7 +552,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_task_custom_attr(
         attribute_data_type_cd varchar(30) NULL ,attribute_nm varchar(256) NULL ,attribute_val varchar(1500) NULL ,task_version_id varchar(36) NULL
         ,
-        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,extension_attribute_nm varchar(256) NULL ,task_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
+        attribute_character_val varchar(1500) NULL ,attribute_dttm_val timestamp NULL ,attribute_numeric_val decimal(17,2) NULL ,extension_attribute_nm varchar(256) NULL ,task_id varchar(36) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL
         ,Hashed_pk_col varchar(64) NOT NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_task_custom_attr add constraint cdm_task_custom_attr_pk primary key (Hashed_pk_col)) BY REDSHIFT;
@@ -553,7 +564,7 @@
     EXECUTE (CREATE TABLE &dbschema..cdm_task_detail(
         business_context_id varchar(36) NULL ,campaign_id varchar(36) NULL ,contact_channel_cd varchar(60) NULL ,task_version_id varchar(36) NOT NULL
         ,
-        active_flg char(1) NULL ,control_group_action_nm varchar(65) NULL ,created_user_nm varchar(256) NULL ,export_dttm timestamp NULL ,limit_by_total_impression_flg char(1) NULL ,limit_period_unit_cnt integer NULL ,maximum_period_expression_cnt integer NULL ,modified_status_cd varchar(20) NULL ,owner_nm varchar(256) NULL ,published_flg char(1) NULL ,recurr_type_cd varchar(3) NULL ,recurring_schedule_flg char(1) NULL ,saved_flg char(1) NULL ,scheduled_end_dttm timestamp NULL ,scheduled_flg char(1) NULL ,scheduled_start_dttm timestamp NULL ,segment_tests_flg char(1) NULL ,source_system_cd varchar(10) NULL ,staged_flg char(1) NULL ,standard_reply_flg char(1) NULL ,stratified_sampling_action_nm varchar(65) NULL ,subject_type_nm varchar(60) NULL ,task_cd varchar(60) NULL ,task_delivery_type_nm varchar(60) NULL ,task_desc varchar(1500) NULL ,task_id varchar(36) NULL ,task_nm varchar(256) NULL ,task_status_cd varchar(20) NULL ,task_subtype_nm varchar(100) NULL ,task_type_nm varchar(40) NULL ,update_contact_history_flg char(1) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
+        active_flg char(1) NULL ,budget_unit_cost_amt decimal(17,2) NULL ,budget_unit_usage_amt decimal(17,2) NULL ,control_group_action_nm varchar(65) NULL ,created_dt date NULL ,created_user_nm varchar(256) NULL ,export_dttm timestamp NULL ,limit_by_total_impression_flg char(1) NULL ,limit_period_unit_cnt integer NULL ,max_budget_amt decimal(17,2) NULL ,max_budget_offer_amt decimal(17,2) NULL ,maximum_period_expression_cnt integer NULL ,min_budget_amt decimal(17,2) NULL ,min_budget_offer_amt decimal(17,2) NULL ,modified_status_cd varchar(20) NULL ,owner_nm varchar(256) NULL ,published_flg char(1) NULL ,recurr_type_cd varchar(3) NULL ,recurring_schedule_flg char(1) NULL ,saved_flg char(1) NULL ,scheduled_end_dttm timestamp NULL ,scheduled_flg char(1) NULL ,scheduled_start_dttm timestamp NULL ,segment_tests_flg char(1) NULL ,source_system_cd varchar(10) NULL ,staged_flg char(1) NULL ,standard_reply_flg char(1) NULL ,stratified_sampling_action_nm varchar(65) NULL ,subject_type_nm varchar(60) NULL ,task_cd varchar(60) NULL ,task_delivery_type_nm varchar(60) NULL ,task_desc varchar(1500) NULL ,task_id varchar(36) NULL ,task_nm varchar(256) NULL ,task_status_cd varchar(20) NULL ,task_subtype_nm varchar(100) NULL ,task_type_nm varchar(40) NULL ,update_contact_history_flg char(1) NULL ,updated_by_nm varchar(60) NULL ,updated_dttm timestamp NULL ,valid_from_dttm timestamp NULL ,valid_to_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..cdm_task_detail add constraint cdm_task_detail_pk primary key (task_version_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -564,7 +575,7 @@
     EXECUTE (CREATE TABLE &dbschema..commitment_details(
         cmtmnt_id varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL ,vendor_id varchar(128) NULL
         ,
-        cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cmtmnt_amt decimal(17,2) NULL ,cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_outstanding_amt decimal(17,2) NULL ,cmtmnt_overspent_amt decimal(17,2) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..commitment_details add constraint commitment_details_pk primary key (cmtmnt_id,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -575,7 +586,7 @@
     EXECUTE (CREATE TABLE &dbschema..commitment_line_items(
         cmtmnt_id varchar(128) NOT NULL ,cost_center_id varchar(128) NULL ,item_nm varchar(128) NOT NULL ,item_number integer NOT NULL ,planning_id varchar(128) NOT NULL ,vendor_id varchar(128) NULL
         ,
-        cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_owner_usernm varchar(128) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_nm varchar(128) NULL ,gen_ledger_cd varchar(128) NULL ,item_alloc_unit bigint NULL ,item_qty bigint NULL ,item_vend_alloc_unit bigint NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cc_allocated_amt decimal(17,2) NULL ,cc_available_amt decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_owner_usernm varchar(128) NULL ,cc_recon_alloc_amt decimal(17,2) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_amt decimal(17,2) NULL ,cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_outstanding_amt decimal(17,2) NULL ,cmtmnt_overspent_amt decimal(17,2) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_nm varchar(128) NULL ,gen_ledger_cd varchar(128) NULL ,item_alloc_amt decimal(17,2) NULL ,item_alloc_unit bigint NULL ,item_qty bigint NULL ,item_rate decimal(17,2) NULL ,item_vend_alloc_amt decimal(17,2) NULL ,item_vend_alloc_unit bigint NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..commitment_line_items add constraint commitment_line_items_pk primary key (cmtmnt_id,item_nm,item_number,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -586,7 +597,7 @@
     EXECUTE (CREATE TABLE &dbschema..commitment_line_items_ccbdgt(
         cmtmnt_id varchar(128) NOT NULL ,item_number integer NOT NULL
         ,
-        cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,cost_center_id varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_nm varchar(128) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_id varchar(128) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,item_alloc_unit integer NULL ,item_nm varchar(128) NULL ,item_qty integer NULL ,item_vend_alloc_unit integer NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_id varchar(128) NULL ,planning_nm varchar(128) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_id varchar(128) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cc_allocated_amt decimal(17,2) NULL ,cc_available_amt decimal(17,2) NULL ,cc_bdgt_amt decimal(17,2) NULL ,cc_bdgt_budget_amt decimal(17,2) NULL ,cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL ,cc_bdgt_committed_amt decimal(17,2) NULL ,cc_bdgt_direct_invoice_amt decimal(17,2) NULL ,cc_bdgt_invoiced_amt decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,cc_recon_alloc_amt decimal(17,2) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_amt decimal(17,2) NULL ,cmtmnt_closure_note varchar(1332) NULL ,cmtmnt_created_dttm timestamp NULL ,cmtmnt_desc varchar(1332) NULL ,cmtmnt_nm varchar(128) NULL ,cmtmnt_no varchar(128) NULL ,cmtmnt_outstanding_amt decimal(17,2) NULL ,cmtmnt_overspent_amt decimal(17,2) NULL ,cmtmnt_payment_dttm timestamp NULL ,cmtmnt_status varchar(128) NULL ,cost_center_id varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_nm varchar(128) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_end_dt date NULL ,fp_id varchar(128) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,fp_start_dt date NULL ,gen_ledger_cd varchar(128) NULL ,item_alloc_amt decimal(17,2) NULL ,item_alloc_unit integer NULL ,item_nm varchar(128) NULL ,item_qty integer NULL ,item_rate decimal(17,2) NULL ,item_vend_alloc_amt decimal(17,2) NULL ,item_vend_alloc_unit integer NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,planning_currency_cd varchar(10) NULL ,planning_id varchar(128) NULL ,planning_nm varchar(128) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_id varchar(128) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..commitment_line_items_ccbdgt add constraint commitment_line_items_ccb_pk primary key (cmtmnt_id,item_number)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -608,7 +619,7 @@
     EXECUTE (CREATE TABLE &dbschema..conversion_milestone(
         activity_id varchar(36) NULL ,creative_id varchar(36) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,occurrence_id varchar(36) NULL ,parent_event_designed_id varchar(36) NULL ,session_id_hex varchar(29) NULL ,spot_id varchar(36) NULL ,task_id varchar(36) NULL ,visit_id_hex varchar(32) NULL
         ,
-        analysis_group_id varchar(36) NULL ,aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(36) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,conversion_milestone_dttm timestamp NULL ,conversion_milestone_dttm_tz timestamp NULL ,creative_version_id varchar(36) NULL ,event_nm varchar(256) NULL ,goal_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,message_id varchar(36) NULL ,message_version_id varchar(36) NULL ,mobile_app_id varchar(40) NULL ,properties_map_doc varchar(4000) NULL ,rec_group_id varchar(3) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL ,response_tracking_cd varchar(36) NULL ,segment_id varchar(36) NULL ,segment_version_id varchar(36) NULL ,subject_line_txt varchar(256) NULL ,task_version_id varchar(36) NULL ,test_flg char(1) NULL
+        analysis_group_id varchar(36) NULL ,aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(36) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,conversion_milestone_dttm timestamp NULL ,conversion_milestone_dttm_tz timestamp NULL ,creative_version_id varchar(36) NULL ,event_nm varchar(256) NULL ,goal_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,message_id varchar(36) NULL ,message_version_id varchar(36) NULL ,mobile_app_id varchar(40) NULL ,properties_map_doc varchar(4000) NULL ,rec_group_id varchar(3) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL ,response_tracking_cd varchar(36) NULL ,segment_id varchar(36) NULL ,segment_version_id varchar(36) NULL ,subject_line_txt varchar(256) NULL ,task_version_id varchar(36) NULL ,test_flg char(1) NULL ,total_cost_amt decimal(17,2) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..conversion_milestone add constraint conversion_milestone_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -619,7 +630,7 @@
     EXECUTE (CREATE TABLE &dbschema..custom_events(
         custom_events_sk varchar(32) NULL ,detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,custom_event_dttm timestamp NULL ,custom_event_dttm_tz timestamp NULL ,custom_event_group_nm varchar(256) NULL ,custom_event_nm varchar(256) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,event_type_nm varchar(20) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(64) NULL ,page_id varchar(256) NULL ,properties_map_doc varchar(4000) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL
+        channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,custom_event_dttm timestamp NULL ,custom_event_dttm_tz timestamp NULL ,custom_event_group_nm varchar(256) NULL ,custom_event_nm varchar(256) NULL ,custom_revenue_amt decimal(17,2) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,event_type_nm varchar(20) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(64) NULL ,page_id varchar(256) NULL ,properties_map_doc varchar(4000) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..custom_events add constraint custom_events_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -630,7 +641,7 @@
     EXECUTE (CREATE TABLE &dbschema..custom_events_ext(
         custom_events_sk varchar(32) NOT NULL ,event_designed_id varchar(36) NULL
         ,
-        load_dttm timestamp NULL
+        custom_revenue_amt decimal(17,2) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..custom_events_ext add constraint custom_events_ext_pk primary key (custom_events_sk)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -641,7 +652,7 @@
     EXECUTE (CREATE TABLE &dbschema..daily_usage(
         event_day varchar(36) NOT NULL
         ,
-        admin_user_cnt integer NULL ,api_usage_str varchar(4000) NULL ,audience_usage_cnt bigint NULL ,bc_subjcnt_str varchar(4000) NULL ,email_preview_cnt bigint NULL ,email_send_cnt bigint NULL ,facebook_ads_cnt bigint NULL ,google_ads_cnt bigint NULL ,linkedin_ads_cnt bigint NULL ,mob_impr_cnt bigint NULL ,mob_sesn_cnt bigint NULL ,mobile_in_app_msg_cnt bigint NULL ,mobile_push_cnt bigint NULL ,outbound_api_cnt bigint NULL ,plan_users_cnt bigint NULL ,web_impr_cnt bigint NULL ,web_sesn_cnt bigint NULL
+        admin_user_cnt integer NULL ,api_usage_str varchar(4000) NULL ,asset_size decimal(17,2) NULL ,audience_usage_cnt bigint NULL ,bc_subjcnt_str varchar(4000) NULL ,customer_profiles_processed_str varchar(4000) NULL ,db_size decimal(17,2) NULL ,email_preview_cnt bigint NULL ,email_send_cnt bigint NULL ,facebook_ads_cnt bigint NULL ,google_ads_cnt bigint NULL ,linkedin_ads_cnt bigint NULL ,mob_impr_cnt bigint NULL ,mob_sesn_cnt bigint NULL ,mobile_in_app_msg_cnt bigint NULL ,mobile_push_cnt bigint NULL ,outbound_api_cnt bigint NULL ,plan_users_cnt bigint NULL ,web_impr_cnt bigint NULL ,web_sesn_cnt bigint NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..daily_usage add constraint daily_usage_pk primary key (event_day)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -652,7 +663,7 @@
     EXECUTE (CREATE TABLE &dbschema..data_view_details(
         detail_id varchar(32) NULL ,detail_id_hex varchar(32) NOT NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,parent_event_designed_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        channel_user_id varchar(300) NULL ,data_view_dttm timestamp NULL ,data_view_dttm_tz timestamp NULL ,event_nm varchar(256) NULL ,load_dttm timestamp NULL ,properties_map_doc varchar(4000) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL
+        channel_user_id varchar(300) NULL ,data_view_dttm timestamp NULL ,data_view_dttm_tz timestamp NULL ,event_nm varchar(256) NULL ,load_dttm timestamp NULL ,properties_map_doc varchar(4000) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL ,total_cost_amt decimal(17,2) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..data_view_details add constraint data_view_details_pk primary key (detail_id_hex,event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -663,7 +674,7 @@
     EXECUTE (CREATE TABLE &dbschema..dbt_adv_campaign_visitors(
         session_id varchar(29) NOT NULL ,visit_id varchar(32) NOT NULL
         ,
-        average_visit_duration integer NULL ,bouncer varchar(12) NULL ,bouncers integer NULL ,br_browser_name varchar(52) NULL ,br_browser_version varchar(16) NULL ,co_conversions integer NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,ge_city varchar(390) NULL ,ge_country varchar(85) NULL ,ge_state_region varchar(2) NULL ,landing_page varchar(1332) NULL ,landing_page_url varchar(1332) NULL ,landing_page_url_domain varchar(215) NULL ,new_visitors integer NULL ,page_views integer NULL ,pl_device_operating_system varchar(78) NULL ,return_visitors integer NULL ,se_external_search_engine varchar(130) NULL ,se_external_search_engine_domain varchar(215) NULL ,se_external_search_engine_phrase varchar(1332) NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_dttm timestamp NULL ,visit_dttm_tz timestamp NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL ,visits integer NULL
+        average_visit_duration integer NULL ,bouncer varchar(12) NULL ,bouncers integer NULL ,br_browser_name varchar(52) NULL ,br_browser_version varchar(16) NULL ,co_conversions integer NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,ge_city varchar(390) NULL ,ge_country varchar(85) NULL ,ge_latitude decimal(13,6) NULL ,ge_longitude decimal(13,6) NULL ,ge_state_region varchar(2) NULL ,landing_page varchar(1332) NULL ,landing_page_url varchar(1332) NULL ,landing_page_url_domain varchar(215) NULL ,new_visitors integer NULL ,page_views integer NULL ,pl_device_operating_system varchar(78) NULL ,return_visitors integer NULL ,rv_revenue decimal(17,2) NULL ,se_external_search_engine varchar(130) NULL ,se_external_search_engine_domain varchar(215) NULL ,se_external_search_engine_phrase varchar(1332) NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_dttm timestamp NULL ,visit_dttm_tz timestamp NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL ,visits integer NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..dbt_adv_campaign_visitors add constraint dbt_adv_campaign_visitors_pk primary key (session_id,visit_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -708,7 +719,7 @@
     EXECUTE (CREATE TABLE &dbschema..dbt_ecommerce(
         product_activity_dttm timestamp NOT NULL ,product_id varchar(130) NOT NULL ,session_id varchar(29) NOT NULL
         ,
-        basket_adds integer NULL ,basket_adds_units integer NULL ,basket_id varchar(42) NULL ,basket_removes integer NULL ,basket_removes_units integer NULL ,baskets_abandoned smallint NULL ,baskets_completed smallint NULL ,baskets_started smallint NULL ,bouncer varchar(12) NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,product_activity_dttm_tz timestamp NULL ,product_group_name varchar(130) NULL ,product_name varchar(130) NULL ,product_purchase_units integer NULL ,product_purchases integer NULL ,product_sku varchar(100) NULL ,product_views integer NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_id varchar(32) NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL
+        basket_adds integer NULL ,basket_adds_revenue decimal(17,2) NULL ,basket_adds_units integer NULL ,basket_id varchar(42) NULL ,basket_removes integer NULL ,basket_removes_revenue decimal(17,2) NULL ,basket_removes_units integer NULL ,baskets_abandoned smallint NULL ,baskets_completed smallint NULL ,baskets_started smallint NULL ,bouncer varchar(12) NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,product_activity_dttm_tz timestamp NULL ,product_group_name varchar(130) NULL ,product_name varchar(130) NULL ,product_purchase_revenues decimal(17,2) NULL ,product_purchase_units integer NULL ,product_purchases integer NULL ,product_sku varchar(100) NULL ,product_views integer NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_id varchar(32) NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..dbt_ecommerce add constraint dbt_ecommerce_pk primary key (product_activity_dttm,product_id,session_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -730,7 +741,7 @@
     EXECUTE (CREATE TABLE &dbschema..dbt_goals(
         goal_reached_dttm timestamp NOT NULL ,session_id varchar(29) NOT NULL
         ,
-        bouncer varchar(12) NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,goal_group_name varchar(130) NULL ,goal_name varchar(260) NULL ,goal_reached_dttm_tz timestamp NULL ,goals smallint NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_id varchar(32) NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL ,visits integer NULL
+        bouncer varchar(12) NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,goal_group_name varchar(130) NULL ,goal_name varchar(260) NULL ,goal_reached_dttm_tz timestamp NULL ,goal_revenue decimal(17,2) NULL ,goals smallint NULL ,session_complete_load_dttm timestamp NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,visit_id varchar(32) NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL ,visits integer NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..dbt_goals add constraint dbt_goals_pk primary key (goal_reached_dttm,session_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -739,11 +750,11 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..dbt_media_consumption(
-        detail_id varchar(32) NOT NULL ,interactions_count integer NOT NULL ,media_completion_rate varchar(35) NOT NULL ,media_section varchar(35) NOT NULL ,visit_id varchar(32) NOT NULL
+        detail_id varchar(32) NOT NULL ,interactions_count integer NOT NULL ,maximum_progress decimal(11,3) NOT NULL ,media_completion_rate varchar(35) NOT NULL ,media_section varchar(35) NOT NULL ,visit_id varchar(32) NOT NULL
         ,
-        bouncer varchar(12) NULL ,counter integer NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,media_name varchar(260) NULL ,media_section_view smallint NULL ,media_start_dttm timestamp NULL ,media_start_dttm_tz timestamp NULL ,media_uri_txt varchar(2024) NULL ,session_complete_load_dttm timestamp NULL ,session_id varchar(29) NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,views smallint NULL ,views_completed smallint NULL ,views_started smallint NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL
+        bouncer varchar(12) NULL ,content_viewed decimal(11,3) NULL ,counter integer NULL ,cu_customer_id varchar(36) NULL ,device_name varchar(85) NULL ,device_type varchar(52) NULL ,duration decimal(11,3) NULL ,media_name varchar(260) NULL ,media_section_view smallint NULL ,media_start_dttm timestamp NULL ,media_start_dttm_tz timestamp NULL ,media_uri_txt varchar(2024) NULL ,session_complete_load_dttm timestamp NULL ,session_id varchar(29) NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,time_viewing decimal(11,3) NULL ,views smallint NULL ,views_completed smallint NULL ,views_started smallint NULL ,visit_origination_creative varchar(260) NULL ,visit_origination_name varchar(260) NULL ,visit_origination_placement varchar(390) NULL ,visit_origination_tracking_code varchar(65) NULL ,visit_origination_type varchar(65) NULL ,visitor_id varchar(32) NULL ,visitor_type varchar(10) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..dbt_media_consumption add constraint dbt_media_consumption_pk primary key (detail_id,interactions_count,media_completion_rate,media_section,visit_id)) BY REDSHIFT;
+      execute (alter table &dbschema..dbt_media_consumption add constraint dbt_media_consumption_pk primary key (detail_id,interactions_count,maximum_progress,media_completion_rate,media_section,visit_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: dbt_media_consumption, dbt_media_consumption);
@@ -907,7 +918,7 @@
     EXECUTE (CREATE TABLE &dbschema..fiscal_cc_budget(
         cost_center_id varchar(128) NOT NULL ,fp_id varchar(128) NOT NULL
         ,
-        cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL
+        cc_bdgt_amt decimal(17,2) NULL ,cc_bdgt_budget_amt decimal(17,2) NULL ,cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL ,cc_bdgt_committed_amt decimal(17,2) NULL ,cc_bdgt_direct_invoice_amt decimal(17,2) NULL ,cc_bdgt_invoiced_amt decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_accnt_desc varchar(1332) NULL ,fin_accnt_nm varchar(128) NULL ,fin_accnt_obsolete_flg char(1) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_end_dt date NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,fp_start_dt date NULL ,gen_ledger_cd varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..fiscal_cc_budget add constraint fiscal_cc_budget_pk primary key (cost_center_id,fp_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -916,11 +927,11 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..form_details(
-        attempt_index_cnt integer NOT NULL ,attempt_status_cd varchar(42) NOT NULL ,detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,form_field_detail_dttm timestamp NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,submit_flg char(1) NOT NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        change_index_no integer NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_source_cd varchar(100) NULL ,form_field_detail_dttm_tz timestamp NULL ,form_field_id varchar(325) NULL ,form_field_nm varchar(325) NULL ,form_field_value varchar(2600) NULL ,form_nm varchar(65) NULL ,load_dttm timestamp NULL
+        attempt_index_cnt integer NULL ,attempt_status_cd varchar(42) NULL ,change_index_no integer NULL ,event_key_cd varchar(100) NULL ,event_source_cd varchar(100) NULL ,form_field_detail_dttm timestamp NULL ,form_field_detail_dttm_tz timestamp NULL ,form_field_id varchar(325) NULL ,form_field_nm varchar(325) NULL ,form_field_value varchar(2600) NULL ,form_nm varchar(65) NULL ,load_dttm timestamp NULL ,submit_flg char(1) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..form_details add constraint form_details_pk primary key (attempt_index_cnt,attempt_status_cd,detail_id,form_field_detail_dttm,submit_flg)) BY REDSHIFT;
+      execute (alter table &dbschema..form_details add constraint form_details_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: form_details, form_details);
@@ -951,7 +962,7 @@
     EXECUTE (CREATE TABLE &dbschema..impression_delivered(
         creative_id varchar(36) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id_hex varchar(29) NULL ,spot_id varchar(36) NULL ,task_id varchar(36) NULL ,visit_id_hex varchar(32) NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,creative_version_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,impression_delivered_dttm timestamp NULL ,impression_delivered_dttm_tz timestamp NULL ,load_dttm timestamp NULL ,message_id varchar(36) NULL ,message_version_id varchar(36) NULL ,mobile_app_id varchar(40) NULL ,product_id varchar(130) NULL ,product_nm varchar(128) NULL ,product_qty_no integer NULL ,product_sku_no varchar(100) NULL ,properties_map_doc varchar(4000) NULL ,rec_group_id varchar(3) NULL ,request_id varchar(36) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL ,response_tracking_cd varchar(36) NULL ,segment_id varchar(36) NULL ,segment_version_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,control_group_flg char(1) NULL ,creative_version_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,impression_delivered_dttm timestamp NULL ,impression_delivered_dttm_tz timestamp NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,message_id varchar(36) NULL ,message_version_id varchar(36) NULL ,mobile_app_id varchar(40) NULL ,product_id varchar(130) NULL ,product_nm varchar(128) NULL ,product_qty_no integer NULL ,product_sku_no varchar(100) NULL ,properties_map_doc varchar(4000) NULL ,rec_group_id varchar(3) NULL ,request_id varchar(36) NULL ,reserved_1_txt varchar(100) NULL ,reserved_2_txt varchar(100) NULL ,response_tracking_cd varchar(36) NULL ,segment_id varchar(36) NULL ,segment_version_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..impression_delivered add constraint impression_delivered_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1017,7 +1028,7 @@
     EXECUTE (CREATE TABLE &dbschema..invoice_details(
         cmtmnt_id varchar(128) NOT NULL ,invoice_id varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL ,vendor_id varchar(128) NULL
         ,
-        cmtmnt_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_nm varchar(128) NULL ,invoice_number varchar(128) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,reconcile_note varchar(1332) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cmtmnt_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,invoice_amt decimal(17,2) NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_nm varchar(128) NULL ,invoice_number varchar(128) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,reconcile_amt decimal(17,2) NULL ,reconcile_note varchar(1332) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..invoice_details add constraint invoice_details_pk primary key (cmtmnt_id,invoice_id,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1028,7 +1039,7 @@
     EXECUTE (CREATE TABLE &dbschema..invoice_line_items(
         cmtmnt_id varchar(128) NOT NULL ,cost_center_id varchar(128) NULL ,invoice_id varchar(128) NOT NULL ,invoice_nm varchar(128) NOT NULL ,invoice_number varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL ,vendor_id varchar(128) NULL
         ,
-        cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_owner_usernm varchar(128) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_ccat_nm varchar(128) NULL ,fin_acc_nm varchar(128) NULL ,gen_ledger_cd varchar(128) NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,item_alloc_unit bigint NULL ,item_nm varchar(128) NULL ,item_number integer NULL ,item_qty bigint NULL ,item_vend_alloc_unit bigint NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,reconcile_note varchar(1332) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cc_allocated_amt decimal(17,2) NULL ,cc_available_amt decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_owner_usernm varchar(128) NULL ,cc_recon_alloc_amt decimal(17,2) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_ccat_nm varchar(128) NULL ,fin_acc_nm varchar(128) NULL ,gen_ledger_cd varchar(128) NULL ,invoice_amt decimal(17,2) NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,item_alloc_amt decimal(17,2) NULL ,item_alloc_unit bigint NULL ,item_nm varchar(128) NULL ,item_number integer NULL ,item_qty bigint NULL ,item_rate decimal(17,2) NULL ,item_vend_alloc_amt decimal(17,2) NULL ,item_vend_alloc_unit bigint NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_nm varchar(128) NULL ,reconcile_amt decimal(17,2) NULL ,reconcile_note varchar(1332) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..invoice_line_items add constraint invoice_line_items_pk primary key (cmtmnt_id,invoice_id,invoice_nm,invoice_number,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1039,7 +1050,7 @@
     EXECUTE (CREATE TABLE &dbschema..invoice_line_items_ccbdgt(
         invoice_id varchar(128) NOT NULL ,item_number integer NOT NULL
         ,
-        cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_id varchar(128) NULL ,cmtmnt_nm varchar(128) NULL ,cost_center_id varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_ccat_nm varchar(128) NULL ,fin_acc_nm varchar(128) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_id varchar(128) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,gen_ledger_cd varchar(128) NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_nm varchar(128) NULL ,invoice_number varchar(128) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,item_alloc_unit integer NULL ,item_nm varchar(128) NULL ,item_qty integer NULL ,item_vend_alloc_unit integer NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_id varchar(128) NULL ,planning_nm varchar(128) NULL ,reconcile_note varchar(1332) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_id varchar(128) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
+        cc_allocated_amt decimal(17,2) NULL ,cc_available_amt decimal(17,2) NULL ,cc_bdgt_amt decimal(17,2) NULL ,cc_bdgt_budget_amt decimal(17,2) NULL ,cc_bdgt_budget_desc varchar(1332) NULL ,cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_invoice_cnt integer NULL ,cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL ,cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL ,cc_bdgt_committed_amt decimal(17,2) NULL ,cc_bdgt_direct_invoice_amt decimal(17,2) NULL ,cc_bdgt_invoiced_amt decimal(17,2) NULL ,cc_desc varchar(1332) NULL ,cc_nm varchar(128) NULL ,cc_number varchar(128) NULL ,cc_obsolete_flg char(1) NULL ,cc_owner_usernm varchar(128) NULL ,cc_recon_alloc_amt decimal(17,2) NULL ,ccat_nm varchar(128) NULL ,cmtmnt_id varchar(128) NULL ,cmtmnt_nm varchar(128) NULL ,cost_center_id varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fin_acc_ccat_nm varchar(128) NULL ,fin_acc_nm varchar(128) NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_end_dt date NULL ,fp_id varchar(128) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,fp_start_dt date NULL ,gen_ledger_cd varchar(128) NULL ,invoice_amt decimal(17,2) NULL ,invoice_created_dttm timestamp NULL ,invoice_desc varchar(1332) NULL ,invoice_nm varchar(128) NULL ,invoice_number varchar(128) NULL ,invoice_reconciled_dttm timestamp NULL ,invoice_status varchar(64) NULL ,item_alloc_amt decimal(17,2) NULL ,item_alloc_unit integer NULL ,item_nm varchar(128) NULL ,item_qty integer NULL ,item_rate decimal(17,2) NULL ,item_vend_alloc_amt decimal(17,2) NULL ,item_vend_alloc_unit integer NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL ,payment_dttm timestamp NULL ,plan_currency_cd varchar(10) NULL ,planning_id varchar(128) NULL ,planning_nm varchar(128) NULL ,reconcile_amt decimal(17,2) NULL ,reconcile_note varchar(1332) NULL ,vendor_amt decimal(17,2) NULL ,vendor_currency_cd varchar(10) NULL ,vendor_desc varchar(1332) NULL ,vendor_id varchar(128) NULL ,vendor_nm varchar(128) NULL ,vendor_number varchar(128) NULL ,vendor_obsolete_flg char(1) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..invoice_line_items_ccbdgt add constraint invoice_line_items_ccbdgt_pk primary key (invoice_id,item_number)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1050,7 +1061,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_entry(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,entry_dttm timestamp NULL ,entry_dttm_tz timestamp NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,entry_dttm timestamp NULL ,entry_dttm_tz timestamp NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_entry add constraint journey_entry_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1061,7 +1072,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_exit(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,event_nm varchar(256) NULL ,exit_dttm timestamp NULL ,exit_dttm_tz timestamp NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,last_node_id varchar(36) NULL ,load_dttm timestamp NULL ,reason_cd varchar(100) NULL ,reason_txt varchar(1000) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,event_nm varchar(256) NULL ,exit_dttm timestamp NULL ,exit_dttm_tz timestamp NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,last_node_id varchar(36) NULL ,load_dttm timestamp NULL ,reason_cd varchar(100) NULL ,reason_txt varchar(1000) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_exit add constraint journey_exit_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1072,7 +1083,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_holdout(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,event_nm varchar(256) NULL ,holdout_dttm timestamp NULL ,holdout_dttm_tz timestamp NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,event_nm varchar(256) NULL ,holdout_dttm timestamp NULL ,holdout_dttm_tz timestamp NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_holdout add constraint journey_holdout_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1083,7 +1094,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_node_entry(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,node_entry_dttm timestamp NULL ,node_entry_dttm_tz timestamp NULL ,node_id varchar(36) NULL ,node_type_nm varchar(256) NULL ,previous_node_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,node_entry_dttm timestamp NULL ,node_entry_dttm_tz timestamp NULL ,node_id varchar(36) NULL ,node_type_nm varchar(256) NULL ,previous_node_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_node_entry add constraint journey_node_entry_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1094,7 +1105,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_success(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,success_dttm timestamp NULL ,success_dttm_tz timestamp NULL ,success_val integer NULL ,unit_qty integer NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,success_dttm timestamp NULL ,success_dttm_tz timestamp NULL ,success_val integer NULL ,unit_qty integer NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_success add constraint journey_success_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1105,7 +1116,7 @@
     EXECUTE (CREATE TABLE &dbschema..journey_suppression(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,reason_cd varchar(100) NULL ,reason_txt varchar(1000) NULL ,suppression_dttm timestamp NULL ,suppression_dttm_tz timestamp NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,identity_type_nm varchar(100) NULL ,identity_type_val varchar(300) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,reason_cd varchar(100) NULL ,reason_txt varchar(1000) NULL ,suppression_dttm timestamp NULL ,suppression_dttm_tz timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..journey_suppression add constraint journey_suppression_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1211,6 +1222,17 @@
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: md_audience_occurrence, md_audience_occurrence);
+ PROC SQL ;
+ CONNECT TO REDSHIFT (&sql_passthru_connection.);
+    EXECUTE (CREATE TABLE &dbschema..md_audience_x_segment(
+        audience_id varchar(36) NOT NULL
+        ,
+        segment_id varchar(36) NULL
+        )) BY REDSHIFT;
+      execute (alter table &dbschema..md_audience_x_segment add constraint md_audience_x_segment_pk primary key (audience_id)) BY REDSHIFT;
+ DISCONNECT FROM REDSHIFT;
+ QUIT;
+ %ErrCheck (Failed to create Table: md_audience_x_segment, md_audience_x_segment);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..md_bu(
@@ -1349,7 +1371,7 @@
     EXECUTE (CREATE TABLE &dbschema..md_fiscal_period(
         fp_id varchar(128) NOT NULL
         ,
-        created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL
+        created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,fp_cls_ver varchar(128) NULL ,fp_desc varchar(1332) NULL ,fp_end_dt date NULL ,fp_nm varchar(128) NULL ,fp_obsolete_flg char(1) NULL ,fp_start_dt date NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..md_fiscal_period add constraint md_fiscal_period_pk primary key (fp_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1594,7 +1616,7 @@
     EXECUTE (CREATE TABLE &dbschema..md_segment_test(
         task_version_id varchar(36) NOT NULL ,test_cd varchar(60) NOT NULL
         ,
-        stratified_samp_criteria_txt varchar(1024) NULL ,stratified_sampling_flg char(1) NULL ,task_id varchar(36) NULL ,test_cnt integer NULL ,test_enabled_flg char(1) NULL ,test_nm varchar(65) NULL ,test_sizing_type_nm varchar(65) NULL ,test_type_nm varchar(10) NULL
+        stratified_samp_criteria_txt varchar(1024) NULL ,stratified_sampling_flg char(1) NULL ,task_id varchar(36) NULL ,test_cnt integer NULL ,test_enabled_flg char(1) NULL ,test_nm varchar(65) NULL ,test_pct decimal(5,2) NULL ,test_sizing_type_nm varchar(65) NULL ,test_type_nm varchar(10) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..md_segment_test add constraint md_segment_test_pk primary key (task_version_id,test_cd)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1822,7 +1844,7 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..media_activity_details(
-        action_dttm timestamp NOT NULL ,detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,media_nm varchar(260) NOT NULL
+        action_dttm timestamp NOT NULL ,detail_id varchar(36) NOT NULL ,detail_id_hex varchar(32) NULL ,media_nm varchar(260) NOT NULL
         ,
         action varchar(50) NULL ,action_dttm_tz timestamp NULL ,load_dttm timestamp NULL ,media_uri_txt varchar(2024) NULL ,playhead_position varchar(50) NULL
         )) BY REDSHIFT;
@@ -1833,20 +1855,20 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..media_details(
-        detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,identity_id varchar(36) NULL ,media_nm varchar(260) NOT NULL ,play_start_dttm timestamp NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,media_player_nm varchar(30) NULL ,media_player_version_txt varchar(20) NULL ,media_uri_txt varchar(2024) NULL ,play_start_dttm_tz timestamp NULL
+        event_key_cd varchar(100) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,media_duration_secs decimal(11,3) NULL ,media_nm varchar(260) NULL ,media_player_nm varchar(30) NULL ,media_player_version_txt varchar(20) NULL ,media_uri_txt varchar(2024) NULL ,play_start_dttm timestamp NULL ,play_start_dttm_tz timestamp NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..media_details add constraint media_details_pk primary key (detail_id,media_nm,play_start_dttm)) BY REDSHIFT;
+      execute (alter table &dbschema..media_details add constraint media_details_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: media_details, media_details);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..media_details_ext(
-        detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,media_nm varchar(260) NOT NULL ,play_end_dttm timestamp NOT NULL
+        detail_id varchar(36) NOT NULL ,detail_id_hex varchar(32) NULL ,media_nm varchar(260) NOT NULL ,play_end_dttm timestamp NOT NULL
         ,
-        interaction_cnt integer NULL ,load_dttm timestamp NULL ,media_uri_txt varchar(2024) NULL ,play_end_dttm_tz timestamp NULL
+        end_tm decimal(11,3) NULL ,exit_point_secs decimal(11,3) NULL ,interaction_cnt integer NULL ,load_dttm timestamp NULL ,max_play_secs decimal(11,3) NULL ,media_display_duration_secs decimal(11,3) NULL ,media_uri_txt varchar(2024) NULL ,play_end_dttm_tz timestamp NULL ,start_tm decimal(11,3) NULL ,view_duration_secs decimal(11,3) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..media_details_ext add constraint media_details_ext_pk primary key (detail_id,media_nm,play_end_dttm)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1879,7 +1901,7 @@
     EXECUTE (CREATE TABLE &dbschema..monthly_usage(
         event_month varchar(36) NOT NULL
         ,
-        admin_user_cnt integer NULL ,api_usage_str varchar(4000) NULL ,audience_usage_cnt bigint NULL ,bc_subjcnt_str varchar(4000) NULL ,email_preview_cnt bigint NULL ,email_send_cnt bigint NULL ,facebook_ads_cnt bigint NULL ,google_ads_cnt bigint NULL ,linkedin_ads_cnt bigint NULL ,mob_impr_cnt bigint NULL ,mob_sesn_cnt bigint NULL ,mobile_in_app_msg_cnt bigint NULL ,mobile_push_cnt bigint NULL ,outbound_api_cnt bigint NULL ,plan_users_cnt bigint NULL ,web_impr_cnt bigint NULL ,web_sesn_cnt bigint NULL
+        admin_user_cnt integer NULL ,api_usage_str varchar(4000) NULL ,asset_size decimal(17,2) NULL ,audience_usage_cnt bigint NULL ,bc_subjcnt_str varchar(4000) NULL ,customer_profiles_processed_str varchar NULL ,db_size decimal(17,2) NULL ,email_preview_cnt bigint NULL ,email_send_cnt bigint NULL ,facebook_ads_cnt bigint NULL ,google_ads_cnt bigint NULL ,linkedin_ads_cnt bigint NULL ,mob_impr_cnt bigint NULL ,mob_sesn_cnt bigint NULL ,mobile_in_app_msg_cnt bigint NULL ,mobile_push_cnt bigint NULL ,outbound_api_cnt bigint NULL ,plan_users_cnt bigint NULL ,web_impr_cnt bigint NULL ,web_sesn_cnt bigint NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..monthly_usage add constraint monthly_usage_pk primary key (event_month)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1923,7 +1945,7 @@
     EXECUTE (CREATE TABLE &dbschema..notification_targeting_request(
         event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,eligibility_flg char(1) NULL ,event_nm varchar(256) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,notification_tgt_req_dttm timestamp NULL ,notification_tgt_req_dttm_tz timestamp NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,channel_nm varchar(40) NULL ,channel_user_id varchar(300) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,eligibility_flg char(1) NULL ,event_nm varchar(256) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,notification_tgt_req_dttm timestamp NULL ,notification_tgt_req_dttm_tz timestamp NULL ,task_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..notification_targeting_request add constraint notification_targeting_re_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1934,7 +1956,7 @@
     EXECUTE (CREATE TABLE &dbschema..order_details(
         detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,product_id varchar(130) NOT NULL ,product_nm varchar(130) NOT NULL ,product_sku varchar(100) NOT NULL ,record_type varchar(15) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        activity_dttm timestamp NULL ,activity_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,order_id varchar(42) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,quantity_amt integer NULL ,reserved_1_txt varchar(100) NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL
+        activity_dttm timestamp NULL ,activity_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,order_id varchar(42) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,quantity_amt integer NULL ,reserved_1_txt varchar(100) NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL ,unit_price_amt decimal(17,2) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..order_details add constraint order_details_pk primary key (detail_id,event_designed_id,product_id,product_nm,product_sku,record_type)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1945,7 +1967,7 @@
     EXECUTE (CREATE TABLE &dbschema..order_summary(
         detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,record_type varchar(15) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        activity_dttm timestamp NULL ,activity_dttm_tz timestamp NULL ,billing_city_nm varchar(390) NULL ,billing_country_nm varchar(85) NULL ,billing_postal_cd varchar(10) NULL ,billing_state_region_cd varchar(256) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,delivery_type_desc varchar(42) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,order_id varchar(42) NULL ,payment_type_desc varchar(42) NULL ,properties_map_doc varchar(4000) NULL ,shipping_city_nm varchar(390) NULL ,shipping_country_nm varchar(85) NULL ,shipping_postal_cd varchar(10) NULL ,shipping_state_region_cd varchar(256) NULL ,total_unit_qty integer NULL
+        activity_dttm timestamp NULL ,activity_dttm_tz timestamp NULL ,billing_city_nm varchar(390) NULL ,billing_country_nm varchar(85) NULL ,billing_postal_cd varchar(10) NULL ,billing_state_region_cd varchar(256) NULL ,cart_id varchar(42) NULL ,cart_nm varchar(100) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,delivery_type_desc varchar(42) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,order_id varchar(42) NULL ,payment_type_desc varchar(42) NULL ,properties_map_doc varchar(4000) NULL ,shipping_amt decimal(17,2) NULL ,shipping_city_nm varchar(390) NULL ,shipping_country_nm varchar(85) NULL ,shipping_postal_cd varchar(10) NULL ,shipping_state_region_cd varchar(256) NULL ,total_price_amt decimal(17,2) NULL ,total_tax_amt decimal(17,2) NULL ,total_unit_qty integer NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..order_summary add constraint order_summary_pk primary key (detail_id,event_designed_id,record_type)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -1965,11 +1987,11 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..page_details(
-        detail_id varchar(32) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        bytes_sent_cnt integer NULL ,channel_nm varchar(40) NULL ,class10_id varchar(650) NULL ,class11_id varchar(650) NULL ,class12_id varchar(650) NULL ,class13_id varchar(650) NULL ,class14_id varchar(650) NULL ,class15_id varchar(650) NULL ,class1_id varchar(650) NULL ,class2_id varchar(650) NULL ,class3_id varchar(650) NULL ,class4_id varchar(650) NULL ,class5_id varchar(650) NULL ,class6_id varchar(650) NULL ,class7_id varchar(650) NULL ,class8_id varchar(650) NULL ,class9_id varchar(650) NULL ,detail_dttm timestamp NULL ,detail_dttm_tz timestamp NULL ,detail_id_hex varchar(32) NULL ,domain_nm varchar(165) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,page_complete_sec_cnt integer NULL ,page_desc varchar(1332) NULL ,page_load_sec_cnt integer NULL ,page_url_txt varchar(1332) NULL ,protocol_nm varchar(8) NULL ,referrer_url_txt varchar(1332) NULL ,url_domain varchar(215) NULL ,window_size_txt varchar(20) NULL
+        bytes_sent_cnt integer NULL ,channel_nm varchar(40) NULL ,class10_id varchar(650) NULL ,class11_id varchar(650) NULL ,class12_id varchar(650) NULL ,class13_id varchar(650) NULL ,class14_id varchar(650) NULL ,class15_id varchar(650) NULL ,class1_id varchar(650) NULL ,class2_id varchar(650) NULL ,class3_id varchar(650) NULL ,class4_id varchar(650) NULL ,class5_id varchar(650) NULL ,class6_id varchar(650) NULL ,class7_id varchar(650) NULL ,class8_id varchar(650) NULL ,class9_id varchar(650) NULL ,detail_dttm timestamp NULL ,detail_dttm_tz timestamp NULL ,detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,domain_nm varchar(165) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,page_complete_sec_cnt integer NULL ,page_desc varchar(1332) NULL ,page_load_sec_cnt integer NULL ,page_url_txt varchar(1332) NULL ,protocol_nm varchar(8) NULL ,referrer_url_txt varchar(1332) NULL ,session_dt date NULL ,session_dt_tz date NULL ,url_domain varchar(215) NULL ,window_size_txt varchar(20) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..page_details add constraint page_details_pk primary key (detail_id)) BY REDSHIFT;
+      execute (alter table &dbschema..page_details add constraint page_details_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: page_details, page_details);
@@ -1987,11 +2009,11 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..page_errors(
-        detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,error_location_txt varchar(41) NOT NULL ,identity_id varchar(36) NULL ,in_page_error_txt varchar(260) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        event_id varchar(36) NULL ,event_source_cd varchar(100) NULL ,in_page_error_dttm timestamp NULL ,in_page_error_dttm_tz timestamp NULL ,load_dttm timestamp NULL
+        error_location_txt varchar(41) NULL ,event_source_cd varchar(100) NULL ,in_page_error_dttm timestamp NULL ,in_page_error_dttm_tz timestamp NULL ,in_page_error_txt varchar(260) NULL ,load_dttm timestamp NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..page_errors add constraint page_errors_pk primary key (detail_id,error_location_txt,in_page_error_txt)) BY REDSHIFT;
+      execute (alter table &dbschema..page_errors add constraint page_errors_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: page_errors, page_errors);
@@ -2011,7 +2033,7 @@
     EXECUTE (CREATE TABLE &dbschema..planning_info(
         activity_id varchar(128) NULL ,bu_id varchar(128) NULL ,hier_defn_id varchar(128) NOT NULL ,planning_id varchar(128) NOT NULL
         ,
-        activity_desc varchar(1332) NULL ,activity_nm varchar(128) NULL ,activity_status varchar(128) NULL ,all_msgs varchar(4000) NULL ,bu_currency_cd varchar(10) NULL ,bu_desc varchar(1332) NULL ,bu_nm varchar(128) NULL ,bu_obsolete_flg char(1) NULL ,category_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,currency_cd varchar(10) NULL ,hier_defn_nodeid varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,lev10_nm varchar(128) NULL ,lev1_nm varchar(128) NULL ,lev2_nm varchar(128) NULL ,lev3_nm varchar(128) NULL ,lev4_nm varchar(128) NULL ,lev5_nm varchar(128) NULL ,lev6_nm varchar(128) NULL ,lev7_nm varchar(128) NULL ,lev8_nm varchar(128) NULL ,lev9_nm varchar(128) NULL ,load_dttm timestamp NULL ,parent_id varchar(128) NULL ,parent_nm varchar(128) NULL ,planned_end_dttm timestamp NULL ,planned_start_dttm timestamp NULL ,planning_desc varchar(1332) NULL ,planning_item_path varchar(4000) NULL ,planning_level_no varchar(10) NULL ,planning_level_type varchar(32) NULL ,planning_nm varchar(128) NULL ,planning_number varchar(128) NULL ,planning_owner_usernm varchar(128) NULL ,planning_status varchar(32) NULL ,planning_type varchar(32) NULL ,reserved_budget_same_flg char(1) NULL ,task_channel varchar(64) NULL ,task_desc varchar(1332) NULL ,task_id varchar(128) NULL ,task_nm varchar(128) NULL ,task_status varchar(64) NULL
+        activity_desc varchar(1332) NULL ,activity_nm varchar(128) NULL ,activity_status varchar(128) NULL ,all_msgs varchar(4000) NULL ,alloc_budget decimal(17,2) NULL ,available_budget decimal(17,2) NULL ,bu_currency_cd varchar(10) NULL ,bu_desc varchar(1332) NULL ,bu_nm varchar(128) NULL ,bu_obsolete_flg char(1) NULL ,category_nm varchar(128) NULL ,created_by_usernm varchar(128) NULL ,created_dttm timestamp NULL ,currency_cd varchar(10) NULL ,hier_defn_nodeid varchar(128) NULL ,last_modified_dttm timestamp NULL ,last_modified_usernm varchar(128) NULL ,lev10_nm varchar(128) NULL ,lev1_nm varchar(128) NULL ,lev2_nm varchar(128) NULL ,lev3_nm varchar(128) NULL ,lev4_nm varchar(128) NULL ,lev5_nm varchar(128) NULL ,lev6_nm varchar(128) NULL ,lev7_nm varchar(128) NULL ,lev8_nm varchar(128) NULL ,lev9_nm varchar(128) NULL ,load_dttm timestamp NULL ,parent_id varchar(128) NULL ,parent_nm varchar(128) NULL ,planned_end_dttm timestamp NULL ,planned_start_dttm timestamp NULL ,planning_desc varchar(1332) NULL ,planning_item_path varchar(4000) NULL ,planning_level_no varchar(10) NULL ,planning_level_type varchar(32) NULL ,planning_nm varchar(128) NULL ,planning_number varchar(128) NULL ,planning_owner_usernm varchar(128) NULL ,planning_status varchar(32) NULL ,planning_type varchar(32) NULL ,reserved_budget decimal(17,2) NULL ,reserved_budget_same_flg char(1) NULL ,rolledup_budget decimal(17,2) NULL ,task_channel varchar(64) NULL ,task_desc varchar(1332) NULL ,task_id varchar(128) NULL ,task_nm varchar(128) NULL ,task_status varchar(64) NULL ,tot_cmtmnt_outstanding decimal(17,2) NULL ,tot_cmtmnt_overspent decimal(17,2) NULL ,tot_committed decimal(17,2) NULL ,tot_expenses decimal(17,2) NULL ,tot_invoiced decimal(17,2) NULL ,total_budget decimal(17,2) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..planning_info add constraint planning_info_pk primary key (hier_defn_id,planning_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2033,7 +2055,7 @@
     EXECUTE (CREATE TABLE &dbschema..product_views(
         detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,identity_id varchar(36) NULL ,product_id varchar(130) NOT NULL ,product_nm varchar(130) NOT NULL ,product_sku varchar(100) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        action_dttm timestamp NULL ,action_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL
+        action_dttm timestamp NULL ,action_dttm_tz timestamp NULL ,availability_message_txt varchar(650) NULL ,channel_nm varchar(40) NULL ,currency_cd varchar(6) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,price_val decimal(17,2) NULL ,product_group_nm varchar(130) NULL ,properties_map_doc varchar(4000) NULL ,saving_message_txt varchar(650) NULL ,shipping_message_txt varchar(650) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..product_views add constraint product_views_pk primary key (detail_id,product_id,product_nm,product_sku)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2042,22 +2064,22 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..promotion_displayed(
-        detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,display_dttm timestamp NOT NULL ,event_designed_id varchar(36) NULL ,identity_id varchar(36) NULL ,promotion_nm varchar(260) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        channel_nm varchar(40) NULL ,derived_display_flg char(1) NULL ,display_dttm_tz timestamp NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,promotion_creative_nm varchar(260) NULL ,promotion_number integer NULL ,promotion_placement_nm varchar(260) NULL ,promotion_tracking_cd varchar(65) NULL ,promotion_type_nm varchar(65) NULL ,properties_map_doc varchar(4000) NULL
+        channel_nm varchar(40) NULL ,derived_display_flg char(1) NULL ,display_dttm timestamp NULL ,display_dttm_tz timestamp NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,promotion_creative_nm varchar(260) NULL ,promotion_nm varchar(260) NULL ,promotion_number integer NULL ,promotion_placement_nm varchar(260) NULL ,promotion_tracking_cd varchar(65) NULL ,promotion_type_nm varchar(65) NULL ,properties_map_doc varchar(4000) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..promotion_displayed add constraint promotion_displayed_pk primary key (detail_id,display_dttm,promotion_nm)) BY REDSHIFT;
+      execute (alter table &dbschema..promotion_displayed add constraint promotion_displayed_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: promotion_displayed, promotion_displayed);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..promotion_used(
-        click_dttm timestamp NOT NULL ,detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,identity_id varchar(36) NULL ,promotion_nm varchar(260) NOT NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        channel_nm varchar(40) NULL ,click_dttm_tz timestamp NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,promotion_creative_nm varchar(260) NULL ,promotion_number integer NULL ,promotion_placement_nm varchar(260) NULL ,promotion_tracking_cd varchar(65) NULL ,promotion_type_nm varchar(65) NULL ,properties_map_doc varchar(4000) NULL
+        channel_nm varchar(40) NULL ,click_dttm timestamp NULL ,click_dttm_tz timestamp NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,promotion_creative_nm varchar(260) NULL ,promotion_nm varchar(260) NULL ,promotion_number integer NULL ,promotion_placement_nm varchar(260) NULL ,promotion_tracking_cd varchar(65) NULL ,promotion_type_nm varchar(65) NULL ,properties_map_doc varchar(4000) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..promotion_used add constraint promotion_used_pk primary key (click_dttm,detail_id,promotion_nm)) BY REDSHIFT;
+      execute (alter table &dbschema..promotion_used add constraint promotion_used_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: promotion_used, promotion_used);
@@ -2075,31 +2097,31 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..search_results(
-        detail_id varchar(32) NOT NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,identity_id varchar(36) NULL ,search_results_dttm timestamp NOT NULL ,search_results_sk varchar(100) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
+        detail_id varchar(32) NULL ,detail_id_hex varchar(32) NULL ,event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL ,identity_id varchar(36) NULL ,search_results_sk varchar(100) NULL ,session_id varchar(29) NULL ,session_id_hex varchar(29) NULL ,visit_id varchar(32) NULL ,visit_id_hex varchar(32) NULL
         ,
-        channel_nm varchar(40) NULL ,event_id varchar(36) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,properties_map_doc varchar(4000) NULL ,results_displayed_flg char(1) NULL ,search_nm varchar(42) NULL ,search_results_displayed integer NULL ,search_results_dttm_tz timestamp NULL ,srch_field_id varchar(325) NULL ,srch_field_name varchar(325) NULL ,srch_phrase varchar(2600) NULL
+        channel_nm varchar(40) NULL ,event_key_cd varchar(100) NULL ,event_nm varchar(256) NULL ,event_source_cd varchar(100) NULL ,load_dttm timestamp NULL ,mobile_app_id varchar(40) NULL ,properties_map_doc varchar(4000) NULL ,results_displayed_flg char(1) NULL ,search_nm varchar(42) NULL ,search_results_displayed integer NULL ,search_results_dttm timestamp NULL ,search_results_dttm_tz timestamp NULL ,srch_field_id varchar(325) NULL ,srch_field_name varchar(325) NULL ,srch_phrase varchar(2600) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..search_results add constraint search_results_pk primary key (detail_id,search_results_dttm)) BY REDSHIFT;
+      execute (alter table &dbschema..search_results add constraint search_results_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: search_results, search_results);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..search_results_ext(
-        event_designed_id varchar(36) NULL ,search_results_sk varchar(100) NOT NULL
+        event_designed_id varchar(36) NULL ,event_id varchar(36) NOT NULL
         ,
-        load_dttm timestamp NULL ,search_results_displayed integer NULL
+        load_dttm timestamp NULL ,search_results_displayed integer NULL ,search_results_sk varchar(100) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..search_results_ext add constraint search_results_ext_pk primary key (search_results_sk)) BY REDSHIFT;
+      execute (alter table &dbschema..search_results_ext add constraint search_results_ext_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: search_results_ext, search_results_ext);
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..session_details(
-        identity_id varchar(36) NULL ,session_id varchar(29) NOT NULL ,session_id_hex varchar(29) NULL
+        identity_id varchar(36) NULL ,session_id varchar(29) NOT NULL
         ,
-        app_id varchar(36) NULL ,app_version varchar(10) NULL ,browser_nm varchar(52) NULL ,browser_version_no varchar(16) NULL ,carrier_name varchar(36) NULL ,channel_nm varchar(40) NULL ,city_nm varchar(390) NULL ,client_session_start_dttm timestamp NULL ,client_session_start_dttm_tz timestamp NULL ,cookies_enabled_flg char(1) NULL ,country_cd varchar(2) NULL ,country_nm varchar(85) NULL ,device_language varchar(12) NULL ,device_nm varchar(85) NULL ,device_type_nm varchar(32) NULL ,event_id varchar(36) NULL ,flash_enabled_flg char(1) NULL ,flash_version_no varchar(16) NULL ,ip_address varchar(64) NULL ,is_portable_flag char(1) NULL ,java_enabled_flg char(1) NULL ,java_script_enabled_flg char(1) NULL ,java_version_no varchar(12) NULL ,load_dttm timestamp NULL ,manufacturer varchar(75) NULL ,metro_cd integer NULL ,mobile_country_code varchar(10) NULL ,network_code varchar(10) NULL ,new_visitor_flg varchar(2) NULL ,organization_nm varchar(256) NULL ,parent_event_id varchar(36) NULL ,platform_desc varchar(78) NULL ,platform_type_nm varchar(52) NULL ,platform_version varchar(25) NULL ,postal_cd varchar(13) NULL ,previous_session_id varchar(29) NULL ,previous_session_id_hex varchar(29) NULL ,profile_nm1 varchar(169) NULL ,profile_nm2 varchar(169) NULL ,profile_nm3 varchar(169) NULL ,profile_nm4 varchar(169) NULL ,profile_nm5 varchar(169) NULL ,region_nm varchar(256) NULL ,screen_color_depth_no integer NULL ,screen_size_txt varchar(12) NULL ,sdk_version varchar(25) NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,session_timeout integer NULL ,state_region_cd varchar(2) NULL ,user_agent_nm varchar(512) NULL ,user_language_cd varchar(12) NULL ,visitor_id varchar(32) NULL
+        app_id varchar(36) NULL ,app_version varchar(10) NULL ,browser_nm varchar(52) NULL ,browser_version_no varchar(16) NULL ,carrier_name varchar(36) NULL ,channel_nm varchar(40) NULL ,city_nm varchar(390) NULL ,client_session_start_dttm timestamp NULL ,client_session_start_dttm_tz timestamp NULL ,cookies_enabled_flg char(1) NULL ,country_cd varchar(2) NULL ,country_nm varchar(85) NULL ,device_language varchar(12) NULL ,device_nm varchar(85) NULL ,device_type_nm varchar(32) NULL ,event_id varchar(36) NULL ,flash_enabled_flg char(1) NULL ,flash_version_no varchar(16) NULL ,ip_address varchar(64) NULL ,is_portable_flag char(1) NULL ,java_enabled_flg char(1) NULL ,java_script_enabled_flg char(1) NULL ,java_version_no varchar(12) NULL ,latitude decimal(13,6) NULL ,load_dttm timestamp NULL ,longitude decimal(13,6) NULL ,manufacturer varchar(75) NULL ,metro_cd integer NULL ,mobile_country_code varchar(10) NULL ,network_code varchar(10) NULL ,new_visitor_flg varchar(2) NULL ,organization_nm varchar(256) NULL ,parent_event_id varchar(36) NULL ,platform_desc varchar(78) NULL ,platform_type_nm varchar(52) NULL ,platform_version varchar(25) NULL ,postal_cd varchar(13) NULL ,previous_session_id varchar(29) NULL ,previous_session_id_hex varchar(29) NULL ,profile_nm1 varchar(169) NULL ,profile_nm2 varchar(169) NULL ,profile_nm3 varchar(169) NULL ,profile_nm4 varchar(169) NULL ,profile_nm5 varchar(169) NULL ,region_nm varchar(256) NULL ,screen_color_depth_no integer NULL ,screen_size_txt varchar(12) NULL ,sdk_version varchar(25) NULL ,session_dt date NULL ,session_dt_tz date NULL ,session_id_hex varchar(29) NULL ,session_start_dttm timestamp NULL ,session_start_dttm_tz timestamp NULL ,session_timeout integer NULL ,state_region_cd varchar(2) NULL ,user_agent_nm varchar(512) NULL ,user_language_cd varchar(12) NULL ,visitor_id varchar(32) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..session_details add constraint session_details_pk primary key (session_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2108,11 +2130,11 @@
  PROC SQL ;
  CONNECT TO REDSHIFT (&sql_passthru_connection.);
     EXECUTE (CREATE TABLE &dbschema..session_details_ext(
-        session_id varchar(29) NOT NULL ,session_id_hex varchar(29) NOT NULL
+        last_session_activity_dttm timestamp NOT NULL ,session_id varchar(29) NOT NULL
         ,
-        active_sec_spent_in_sessn_cnt integer NULL ,last_session_activity_dttm timestamp NULL ,last_session_activity_dttm_tz timestamp NULL ,load_dttm timestamp NULL ,seconds_spent_in_session_cnt integer NULL ,session_expiration_dttm timestamp NULL ,session_expiration_dttm_tz timestamp NULL
+        active_sec_spent_in_sessn_cnt integer NULL ,last_session_activity_dttm_tz timestamp NULL ,load_dttm timestamp NULL ,seconds_spent_in_session_cnt integer NULL ,session_expiration_dttm timestamp NULL ,session_expiration_dttm_tz timestamp NULL ,session_id_hex varchar(29) NULL
         )) BY REDSHIFT;
-      execute (alter table &dbschema..session_details_ext add constraint session_details_ext_pk primary key (session_id,session_id_hex)) BY REDSHIFT;
+      execute (alter table &dbschema..session_details_ext add constraint session_details_ext_pk primary key (last_session_activity_dttm,session_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
  QUIT;
  %ErrCheck (Failed to create Table: session_details_ext, session_details_ext);
@@ -2121,7 +2143,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_message_clicked(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_click_dttm timestamp NULL ,sms_click_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_click_dttm timestamp NULL ,sms_click_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_message_clicked add constraint sms_message_clicked_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2132,7 +2154,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_message_delivered(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_delivered_dttm timestamp NULL ,sms_delivered_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_delivered_dttm timestamp NULL ,sms_delivered_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_message_delivered add constraint sms_message_delivered_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2143,7 +2165,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_message_failed(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,reason_cd varchar(5) NULL ,reason_description_txt varchar(1500) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_failed_dttm timestamp NULL ,sms_failed_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,reason_cd varchar(5) NULL ,reason_description_txt varchar(1500) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_failed_dttm timestamp NULL ,sms_failed_dttm_tz timestamp NULL ,sms_message_id varchar(40) NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_message_failed add constraint sms_message_failed_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2154,7 +2176,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_message_reply(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_content varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_reply_dttm timestamp NULL ,sms_reply_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_content varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_reply_dttm timestamp NULL ,sms_reply_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_message_reply add constraint sms_message_reply_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2165,7 +2187,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_message_send(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,fragment_cnt integer NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_send_dttm timestamp NULL ,sms_send_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,fragment_cnt integer NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_send_dttm timestamp NULL ,sms_send_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_message_send add constraint sms_message_send_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2176,7 +2198,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_optout(
         event_id varchar(36) NOT NULL
         ,
-        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_optout_dttm timestamp NULL ,sms_optout_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_optout_dttm timestamp NULL ,sms_optout_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_optout add constraint sms_optout_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
@@ -2187,7 +2209,7 @@
     EXECUTE (CREATE TABLE &dbschema..sms_optout_details(
         event_id varchar(36) NOT NULL
         ,
-        address_val varchar(20) NULL ,aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_optout_dttm timestamp NULL ,sms_optout_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
+        address_val varchar(20) NULL ,aud_occurrence_id varchar(36) NULL ,audience_id varchar(36) NULL ,context_type_nm varchar(256) NULL ,context_val varchar(256) NULL ,country_cd varchar(3) NULL ,creative_id varchar(36) NULL ,creative_version_id varchar(36) NULL ,event_designed_id varchar(36) NULL ,event_nm varchar(256) NULL ,identity_id varchar(36) NULL ,journey_id varchar(36) NULL ,journey_occurrence_id varchar(36) NULL ,load_dttm timestamp NULL ,occurrence_id varchar(36) NULL ,response_tracking_cd varchar(36) NULL ,sender_id varchar(40) NULL ,sms_message_id varchar(40) NULL ,sms_optout_dttm timestamp NULL ,sms_optout_dttm_tz timestamp NULL ,task_id varchar(36) NULL ,task_version_id varchar(36) NULL
         )) BY REDSHIFT;
       execute (alter table &dbschema..sms_optout_details add constraint sms_optout_details_pk primary key (event_id)) BY REDSHIFT;
  DISCONNECT FROM REDSHIFT;
