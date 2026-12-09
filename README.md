@@ -117,6 +117,8 @@ This report consolidates all analyzed nodes into a single view, showing client c
 
 - [__CI 360 Server-Side Tagging with Google Tag Manager__](code/ci-360-server-side-tagging-gtm-sample): A sample that integrates CI 360 with Google Tag Manager (GTM) using server side tagging.
 
+- [__CI360 1 to N Personalization__](/code/ci360-1n-personalization): Sample code for transforming one-to-many customer data into personalized communication events for SAS CI 360.
+
 ### Event Streaming Agents
 This repository contains several sample agents that stream CI 360 events into different target systems. To determine which agent is most relevant for your use case, refer to the detailed descriptions linked below.
 - [__CI360 Event to DB Agent__](code/ci360-events-to-db-agent): Streams CI 360 events into a relational database table. 
