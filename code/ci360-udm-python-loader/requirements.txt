@@ -1,0 +1,16 @@
+# UDM Loader (Python port) — runtime dependencies
+#
+# Tested with Python 3.9+. Older Python is not supported.
+
+# HTTP client for Discover Service + presigned S3 downloads
+requests>=2.28
+
+# JWT for Discover Service static-token auth (HS256)
+PyJWT>=2.4
+
+# Postgres / Redshift driver (Redshift speaks Postgres wire protocol)
+psycopg2-binary>=2.9
+
+# IANA timezone database for zoneinfo (used to convert *_dttm_tz columns).
+# No-op on Linux/macOS (system tz db present); required on Windows.
+tzdata>=2024.1
