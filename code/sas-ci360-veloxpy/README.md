@@ -74,9 +74,9 @@ To share this package with others for local testing, follow these steps:
    python -m build
    ```
 
-2. **Share the Package Files (Already generated)**
+2. **Share the Package Files**
 
-   Send the generated files from the `dist/` directory (e.g., `.whl` and `.tar.gz`) to your collaborators.
+   Step 1 creates the `dist/` directory (it is not included in the repository). Send the generated files from it (e.g., `.whl` and `.tar.gz`) to your collaborators.
 
 3. **Install Locally for Testing**  
    On the recipient’s machine:

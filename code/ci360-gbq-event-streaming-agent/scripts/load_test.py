@@ -1,10 +1,15 @@
 import requests
 import json
+import os
+import sys
 import time
 import random
 from datetime import datetime
 from multiprocessing import Process
 
+# CI360 external event JWT, generated from the access point's tenant ID and client secret.
+# Set it before running, e.g.: export CI360_JWT="<JWT>"
+CI360_JWT = os.environ.get("CI360_JWT")
 
 
 def external_event():
@@ -22,7 +27,7 @@ def external_event():
     })
     headers = {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbGllbnRJRCI6ImRhMWExMDVmNTMwMDAxM2I0ZGRlMWIxOCJ9.0VVNUIhekH8o5geI3i-lBn-fH9DXRUiDPC00Tkz68QM'
+    'Authorization': 'Bearer ' + CI360_JWT
     }
     now = datetime.now()
     dt_string = now.strftime("%d/%m/%Y %H:%M:%S")
@@ -49,6 +54,8 @@ interval = 8 * 60 * 60 / 250  # 8 hours in seconds divided by 25,000 calls
 
 # Perform the simulation
 if __name__ == '__main__':
+    if not CI360_JWT:
+        sys.exit("CI360_JWT environment variable is not set.")
     for i in range(25000):
         dummy_function()
         # Wait for a random amount of time between 0 and the interval
