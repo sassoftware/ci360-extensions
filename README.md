@@ -75,6 +75,7 @@ This is a list of connectors, agents and other related content and utilities inc
 - [__CI360 GDPR Delete__](code/ci360-gdpr-delete): GDPR remove customer cloud data from CI360
 - [__CI360 Identity Uploader__](code/ci360-new-identities-uploader): Upload new identities to CI360
 - [__CI360 Audience from Viya (custom step)__](code/ci360-audience-from-viya): Upload analytically defined customer audience from Viya into CI360 using Viya Custom Step
+- [__CI360 Audience from Events__](code/ci360-audience-from-events): Agent that consumes events from the CI360 event stream, buffers them locally and loads them into CI360 
 - [__CI Modernization Preparation Tool__](code/ci-modernization-preparation-tool): Customer-facing tool intended to support the modernization from CI 6.6 to SAS CI 360
 - [__CI360 Direct SQL Extraction Utility__](code/ci360-engage-direct-sql-extraction-utility): Utility for extracting generated SQL statements from CI360 Direct logs
 - [__CI360 Direct Data Item Extraction Utility__](code/ci360-engage-direct-dataitem-log-extraction-utility): Utility for creating a report on used data items in CI360 Direct Marketing tasks and segment maps

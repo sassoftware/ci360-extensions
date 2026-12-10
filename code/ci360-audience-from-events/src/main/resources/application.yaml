@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: audience-from-events
+  datasource:
+    # persistent buffer for received events (survives restarts)
+    # WAL + synchronous=NORMAL: fast, crash-safe inserts (each event is written before it is acknowledged)
+    url: jdbc:sqlite:./audience-event-buffer.db?journal_mode=WAL&synchronous=NORMAL
+    hikari:
+      # SQLite allows only one writer at a time
+      maximum-pool-size: 1
+
+logging:
+  level:
+    org.springframework.web.client: DEBUG
+    com.sas.ci360.audiencefromevents: DEBUG
+
+ci360:
+  # start the CI360 event stream when the application is ready (and the event buffer is reachable)
+  agent-autostart: true
+  # access point of the tenant (also used for the Marketing Audience API). Required.
+  gatewayHost: ${GATEWAY_HOST:}
+  tenantId: ${TENANT_ID:}
+  clientSecret: ${CLIENT_SECRET:}
+
+audience:
+  # CI360 API credential (Administration > Data and Integrations > API Credentials) for the Marketing Audience API.
+  # A temporary access token is requested with it from https://<ci360.gatewayHost>/token (authorized with the
+  # static JWT from ci360.tenantId/clientSecret) and renewed before it expires. Required.
+  api-username: ${AUDIENCE_API_USERNAME:}
+  api-secret: ${AUDIENCE_API_SECRET:}
+  # how long events are buffered before they are loaded into the audiences (e.g. 15m, 1h, 1d)
+  flush-interval: 5h
+  # audience (definition) name; {eventName} is replaced by the event name -> one audience per event type.
+  # Without the placeholder all events go into one audience.
+  # name-template: "CI360 Events {eventName}"
+  name-template: "CI360 Events"
+  # description used when an audience definition is created
+  description: "Created from CI360 events by audience-from-events"
+  # number of days until the audience expires
+  expiration: 30
+  # CI360 identity type of the audience (e.g. subject_id, customer_id)
+  identity-type: subject_id
+  # event attribute holding the identity value; events without it are dropped
+  identity-attribute: subject_id
+  # event attributes whose new columns are marked as PII (identifiableInformation = true; case-insensitive, optional).
+  # All other columns get identifiableInformation = false: usable for event attribute tracking, but their values
+  # are stored in the UDM tables where they cannot be deleted - so list every attribute with personal data here.
+  identifiable-attributes: []
+  # event attributes that are not loaded into the audience (case-insensitive, optional).
+  # "*" is a wildcard for any characters, e.g. "cookie.*" (prefix, fastest), "*_id" or "http.*.sec-ch-ua".
+  # Quote patterns that start with "*" (YAML alias syntax).
+  ignored-attributes:
+    # browser cookies, page meta tags and request headers (many, mostly tenant-specific columns)
+    - cookie.*
+    - meta.*
+    - http.*
+    - account
+    - applicationId
+    - browser_java_enabled
+    - event_designed_name
+    - event_uid
+    - eventDesignedName
+    - eventname
+    - eventSource
+    - extendedCustomEventWithRevenueFlag
+    - guid
+    - internal_tenant_id
+    - internalTenantId
+    - load_id
+    - screen_info
+    - session
+    - sessionId
+    - variant_id
+    - vid
+  # maximum number of attributes per event (after ignored-attributes); if an event has more, only the first ones
+  # (in event order) are used and a warning is logged. The identity attribute is always kept and counts towards it.
+  max-attributes: 30
+  # When a column is created: all values true/false -> "logical", all values date+time or
+  # epoch millis (13 digits) -> "datetime", otherwise "character".
+  # datetime values are written to the uploaded CSV in this format (UTC).
+  datetime-format: "yyyy-MM-dd HH:mm:ss"
+

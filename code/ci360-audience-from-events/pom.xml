@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+	</parent>
+	<groupId>com.sas.ci360</groupId>
+	<artifactId>audience-from-events</artifactId>
+	<version>1.0.0</version>
+	<name>audience-from-events</name>
+	<description>SAS Customer Intelligence 360 agent that consumes CI360 events and loads them into CI360 upload audiences</description>
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-restclient</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>com.sas.mkt.agent</groupId>
+			<artifactId>mkt-agent-sdk-jar</artifactId>
+			<version>[3.,)</version>
+		</dependency>
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-restclient-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<!-- covers `java -jar`; kept by spring-boot repackage -->
+							<Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>--enable-native-access=ALL-UNNAMED</argLine>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- sqlite-jdbc loads its native library via System::load (JEP 472) -->
+					<jvmArguments>--enable-native-access=ALL-UNNAMED</jvmArguments>
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+	<profiles>
+		<profile>
+			<id>sdk-install</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>io.github.download-maven-plugin</groupId>
+						<artifactId>download-maven-plugin</artifactId>
+						<version>2.1.0</version>
+						<executions>
+							<execution>
+								<id>download-sdk</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>wget</goal>
+								</goals>
+							</execution>
+						</executions>
+						<configuration>
+							<url>https://extapigwservice-eu-prod.ci360.sas.com/marketingGateway/agent</url>
+							<outputFileName>mkt-agent-sdk.zip</outputFileName>
+							<unpack>true</unpack>
+							<outputDirectory>${project.build.directory}/mkt-agent-sdk-temp</outputDirectory>
+							<skipCache>true</skipCache>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<version>3.1.0</version>
+						<executions>
+							<execution>
+								<id>discover-jar-and-pom</id>
+								<phase>initialize</phase>
+								<configuration>
+									<exportAntProperties>true</exportAntProperties>
+									<target name="discover-files">
+										<fileset id="jar.files" dir="${project.build.directory}/mkt-agent-sdk-temp">
+											<include name="**/sdk/*.jar"/>
+											<exclude name="**/sdk/*-docs.jar"/>
+										</fileset>
+										<pathconvert property="mkt-agent-sdk.jar" refid="jar.files" pathsep=","/>
+										<fileset id="pom.files" dir="${project.build.directory}/mkt-agent-sdk-temp">
+											<include name="**/sdk/pom.xml"/>
+										</fileset>
+										<pathconvert property="pom.xml" refid="pom.files" pathsep=","/>
+									</target>
+								</configuration>
+								<goals>
+									<goal>run</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-install-plugin</artifactId>
+						<version>3.1.4</version>
+						<executions>
+							<execution>
+								<id>install-to-m2</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>install-file</goal>
+								</goals>
+								<configuration>
+									<file>${mkt-agent-sdk.jar}</file>
+									<pomFile>${pom.xml}</pomFile>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+</project>
