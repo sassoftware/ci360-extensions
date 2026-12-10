@@ -72,6 +72,7 @@ This is a list of connectors, agents and other related content and utilities inc
 - [__Customer Data Upload for CI360__](code/ci360-customer-data-uploader): Upload customer data to CI360 cloud datahub table
 - [__Snowflake UDM Loader__](code/ci360-udm-loader-snowflake): CI360 UDM Loader for Snowflake automates the download of UDM data from Customer Intelligence 360 and then seemlessly loads this into Snowflake, utilizing SAS provided Python download client within a Docker container
 - [__Python UDM Loader__](code/ci360-udm-python-loader): Python based CI360 UDM Loader for Redshift and Postgres. 
+- [__CI360 CDM to UDM__](code/ci360-cdm-to-udm): For sites that have downloaded CDM data, are switching to UDM data, and want to keep historical contact and response data.
 - [__CI360 GDPR Delete__](code/ci360-gdpr-delete): GDPR remove customer cloud data from CI360
 - [__CI360 Identity Uploader__](code/ci360-new-identities-uploader): Upload new identities to CI360
 - [__CI360 Audience from Viya (custom step)__](code/ci360-audience-from-viya): Upload analytically defined customer audience from Viya into CI360 using Viya Custom Step
