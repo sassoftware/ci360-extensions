@@ -183,12 +183,16 @@ docker push XXXXXXXXXXX.dkr.ecr.us-east-1.amazonaws.com/ci360-cas-agent:latest
 Take a copy of __ci360-cas-agent.yaml__ manifest from the _k8_ directory of the agent distribution as this will be used to create the K8s artifacts.  The yaml file contain definitions for creating a PersistentVolumeClaim, ConfigMap, Deployment and a HorizontalPodAutoscaler.
 You will need to edit this yaml file to provide details of your _ci360.gatewayHost, ci360.tenantID, ci360.clientSecret, cas.username_ and _cas.password_ which can be found in the ConfigMap section:
 
+The placeholders below are not credentials. Do not commit populated manifests
+or credentials. Kubernetes ConfigMaps are not intended for secrets; use your
+organization's approved secrets-management approach for sensitive values.
+
 ```
-   ci360.gatewayHost=extapigwservice-demo.cidemo.sas.com
-   ci360.tenantID=[REDACTED]
-   ci360.clientSecret=[REDACTED]
-   cas.username=sasdemo
-   cas.password=xxxxxxxx
+   ci360.gatewayHost=<GATEWAY_HOST>
+   ci360.tenantID=<TENANT_ID>
+   ci360.clientSecret=<CLIENT_SECRET>
+   cas.username=<CAS_USERNAME>
+   cas.password=<CAS_PASSWORD>
 ```
 
 You will also need to update the Deployment section to provide details of your containers – image and imagePullSecrets – name (if deployed to a private container registry)

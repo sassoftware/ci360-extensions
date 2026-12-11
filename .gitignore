@@ -15,6 +15,11 @@ venv/
 .env.*
 !.env.example
 local.settings.json
+code/ci360-general-agent-log-analyzer/samples/sample.log
+code/ci360-general-agent-log-analyzer/samples/*.jsonl
+code/ci360-general-agent-log-analyzer/samples/*.png
+code/ci360-general-agent-log-analyzer/images/sample_log.png
+code/ci360-general-agent-log-analyzer/images/single_request.png
 
 # Python packaging
 *.egg-info/

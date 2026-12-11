@@ -37,10 +37,6 @@ The diagram below illustrates the steps involved when the general agent processe
 
 ![timings](./images/timings.png)
 
-In the general agent log this looks like:
-
-![single request](./images/single_request.png)
-
 ## Log analyzer data
 The log parser generates 2 datasets, `requests` and `records` that contain data for the requests reported in the logs.
 
@@ -104,6 +100,13 @@ Note:
 
 #### Configure log levels
 
+**Security:** TRACE logs can contain credentials, authentication tokens, tenant
+identifiers, and customer event payloads. Enable them only when needed, restrict
+access and retention, and restore the previous log levels after analysis. Parsed
+JSONL datasets and screenshots can also contain sensitive data. Do not publish
+logs or derived files without reviewing and sanitizing them, including encoded
+payloads.
+
 Set log levels in `logback-spring.xml` as shown below:
 
 ```xml
@@ -149,10 +152,8 @@ See [sample config file](samples/logback-spring.xml) for reference.
 
 Restart general agent with the new log settings.
 
-Check that the agent log content looks similar to this:
-![sample log](images/sample_log.png)
-
-See [sample log file](samples/sample.log) for reference.
+No sample agent log is distributed. Use a securely stored log from your own
+agent, and review it for sensitive data before sharing it.
 
 ## The log analyzer
 
@@ -183,6 +184,8 @@ You can find the the log analyzer scripts in the [scripts](scripts/) folder.
 Once tool is downloaded, the [agent log has been configured](#log-configuration---logback-springxml), and [python requrements are met](#python-requirements), you are ready to do log analysis.
 
 Locate the script `analyze_logs.py` in the `scripts` folder. This is the main script for log analysis.
+Place your log at `samples/sample.log`, or update the path in the script.
+Generated JSONL and PNG files in `samples` are ignored by Git.
 
 In `analyze_logs.py`:
 ```py
@@ -207,10 +210,9 @@ plt.show()
 ```
 Displays the plots 
 
-Run analyze_logs.py
+Run analyze_logs.py from the analyzer directory:
 ```  
-$ cd scripts
-$ python3 analyze_logs.py
+$ python3 scripts/analyze_logs.py
 ```
 
 ## A typical scenario - target endpoint with limited throughput
@@ -221,7 +223,7 @@ The custom task connects to a flask endpoint with an internal processing time of
 25 minutes in, we restart the flask application. We continue moitoring the log until all requests are completed.
 
 ### Analysis
-Datasets created in this analysis: [lowtp_requests](samples/lowtp_requests.jsonl), [lowtp_records](samples/lowtp_records.jsonl).
+The datasets used in this example are not distributed.
 
 Let's check the histograms:
 ![lowtp histograms](images/lowtp_requests.png)
@@ -310,7 +312,7 @@ Requests complete almost immeidately as they are received. We no longer have a b
 Also note that there is no thread starvation.
 The only bottleneck we see, is the rate af which the agent receives request from CI-360, which is slower than the rate of generated requests. This leads to a build-up of queued requests in the 360-backend.
 
-Datasets used in this analysis: [redis_requests](samples/redis_requests.jsonl), [redis_records](samples/redis_records.jsonl).
+The datasets used in this example are not distributed.
 
 ## Agent performance tuning and scaling
 
