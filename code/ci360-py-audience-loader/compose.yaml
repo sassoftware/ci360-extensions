@@ -1,0 +1,15 @@
+services:
+  audience-loader:
+    build: .
+    image: ci360-py-audience-loader:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ./tenants
+        target: /run/tenants
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=1g

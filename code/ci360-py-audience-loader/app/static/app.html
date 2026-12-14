@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/favicon.ico">
+  <link rel="stylesheet" href="/static/app.css">
+  <title>CI360 audience loader</title>
+</head>
+<body>
+  <div class="app-shell">
+    <section class="panel action-panel" aria-label="Actions">
+      <div class="file-context">
+        <label class="tenant-context-label" for="data-file">Audience data file</label>
+        <input id="data-file" type="file" accept=".xlsx,.csv,.txt,.dat,.tab" aria-label="Choose data file" disabled>
+      </div>
+      <div class="tenant-context" aria-live="polite">
+        <div class="tenant-context-heading">
+          <label id="tenant-select-label" class="tenant-context-label" for="tenant-select" hidden>CI360 tenant</label>
+          <button id="tenant-audience-count" class="audience-count-toggle" type="button"
+            aria-controls="audience-panel" aria-expanded="false" title="Show upload audiences"
+            aria-label="Show upload audiences" hidden></button>
+        </div>
+        <select id="tenant-select" class="schema-select" disabled hidden></select>
+        <span id="tenant-name" hidden></span>
+      </div>
+    </section>
+
+    <aside id="audience-panel" class="panel audience-panel" aria-label="Upload audiences" hidden>
+      <div class="audience-panel-tools">
+        <h2 id="audience-list-heading" class="tenant-context-label audience-list-heading">Upload audiences</h2>
+        <button id="audience-close" class="audience-close" type="button"
+          title="Hide upload audiences" aria-label="Hide upload audiences">×</button>
+      </div>
+      <ul id="audience-list" class="audience-list" aria-live="polite">
+        <li class="audience-list-message">Select a tenant to load audiences.</li>
+      </ul>
+    </aside>
+
+    <section id="result-panel" class="panel workflow-panel" hidden>
+      <div class="workflow-header">
+        <div>
+          <p class="eyebrow">File summary</p>
+          <h2 id="result-filename">No file inspected</h2>
+        </div>
+        <div class="summary-stats" id="summary-stats"></div>
+      </div>
+      <section id="validation-panel" class="validation-panel" aria-live="polite" hidden>
+        <p class="eyebrow">Validation</p>
+        <div id="validation-errors"></div>
+      </section>
+
+      <section class="result-section">
+        <div class="section-header">
+          <p class="eyebrow">Preview</p>
+          <span id="preview-summary" class="preview-summary"></span>
+        </div>
+        <div id="existing-schema-warning" class="schema-warning" hidden></div>
+        <div class="table-wrap">
+          <table id="preview-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="destination-section" class="destination-section">
+        <div class="section-header">
+          <p class="eyebrow">Next action</p>
+        </div>
+        <div class="destination-options">
+          <button id="existing-audience-button" class="destination-option" type="button" disabled>
+            <span class="destination-option-heading">
+              <span class="destination-option-title">Use existing audience</span>
+              <span id="existing-match-teaser" class="destination-option-teaser">Matches will appear after analysis</span>
+            </span>
+            <span class="destination-option-description">Apply an audience schema and replace its data.</span>
+          </button>
+          <button id="new-audience-button" class="destination-option" type="button" disabled>
+            <span class="destination-option-heading">
+              <span class="destination-option-title">Create new audience</span>
+            </span>
+            <span class="destination-option-description">Review and configure the columns for a new audience.</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="existing-audience-panel" class="result-section branch-panel" hidden>
+        <div class="section-header">
+          <div class="branch-title">
+            <button class="back-to-destination-button" type="button" title="Back to audience flow" aria-label="Back to audience flow"><span aria-hidden="true">&larr;</span></button>
+            <p class="eyebrow">Existing audiences</p>
+          </div>
+        </div>
+        <div id="audience-match-summary" class="match-summary"></div>
+        <div id="audience-matches" class="match-list"></div>
+      </section>
+
+      <section id="new-audience-panel" class="result-section branch-panel" hidden>
+        <div class="section-header">
+          <div class="branch-title">
+            <button class="back-to-destination-button" type="button" title="Back to audience flow" aria-label="Back to audience flow"><span aria-hidden="true">&larr;</span></button>
+            <p class="eyebrow">New audience</p>
+          </div>
+        </div>
+        <p class="branch-description">Confirm how the uploaded columns should be used before creating the audience.</p>
+        <div class="identity-fields">
+          <div class="identity-field">
+            <label for="identity-type">CI360 identity type</label>
+            <select id="identity-type" class="schema-select">
+              <option value="subject_id">subject_id</option>
+              <option value="customer_id">customer_id</option>
+              <option value="login_id">login_id</option>
+            </select>
+          </div>
+          <div class="identity-field">
+            <label for="identity-column">Column containing existing identity values</label>
+            <select id="identity-column" class="schema-select"></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="schema-table">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Email</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="schema-actions">
+          <button id="revert-schema-button" class="secondary-button" type="button" disabled>Revert changes</button>
+          <button id="apply-schema-button" class="primary-button" type="button" disabled>Apply changes</button>
+        </div>
+        <div class="audience-metadata">
+          <label for="audience-name">Audience name</label>
+          <input id="audience-name" type="text" autocomplete="off" maxlength="120">
+          <label for="audience-description">Description</label>
+          <textarea id="audience-description" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="create-audience-actions">
+          <button id="create-audience-button" class="primary-button" type="button" disabled>Create audience</button>
+        </div>
+      </section>
+    </section>
+
+  </div>
+  <div id="audience-tooltip" class="audience-tooltip" role="tooltip" hidden></div>
+  <div id="app-message" class="app-message" role="status" aria-live="polite" hidden>
+    <span id="app-message-text"></span>
+    <div class="toast-actions">
+      <button id="restart-application-button" class="message-action" type="button" hidden>Restart application</button>
+      <button id="acknowledge-completion-button" class="message-action" type="button" hidden>OK</button>
+      <button id="dismiss-message-button" class="toast-dismiss" type="button" title="Dismiss notification" aria-label="Dismiss notification" hidden>×</button>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
