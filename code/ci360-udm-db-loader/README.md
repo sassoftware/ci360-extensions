@@ -17,7 +17,7 @@ The utility includes database-specific Data Definition Language (DDL) to create 
 
 ## Supported UDM Schema Version
 
-This utility is optimized for UDM schema version 22. As of version 20, a new set of metadata tables with full history is available, which eliminates the need to incrementally load metadata tables.
+This utility is optimized for UDM schema version 23. As of version 20, a new set of metadata tables with full history is available, which eliminates the need to incrementally load metadata tables.
 
 > **WARNING:** If you upgrade from UDM schema version 19 or earlier, you may want to adjust your queries to point to the md_\*\_all tables, introduced with version 20, instead of the corresponding md_\* tables. Queries that use only the latest published version of an object, such as tasks, do not require any changes.
 
@@ -55,8 +55,8 @@ Define tenant details and schema version for which you want to use this utility.
 - %let external_gateway=https://< external gateway host >/marketingGateway;
 
 ### Schema version
-- %let schema_version=22;
-- %let previous_schema_version=21; 
+- %let schema_version=23;
+- %let previous_schema_version=22; 
 
 Previous schema version is used only to create a migration script.
 

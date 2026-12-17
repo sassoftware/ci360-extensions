@@ -2,7 +2,7 @@
 /* Copyright(c) 2026, SAS Institute Inc., Cary, NC, USA.  All Rights Reserved. */
 /* SPDX-License-Identifier: Apache-2.0                                         */
 /* *****************************************************************************/
-%macro execute_SQLSVR_etl;
+%macro execute_REDSHIFT_etl;
 %if %sysfunc(exist(&udmmart..ABT_ATTRIBUTION)) %then %do;
    %let errFlag=0;
    %let nrows=0;
@@ -33,7 +33,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ABT_ATTRIBUTION_tmp FROM &dbschema..ABT_ATTRIBUTION WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ABT_ATTRIBUTION_tmp as select * from &dbschema..ABT_ATTRIBUTION where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ABT_ATTRIBUTION_tmp , ABT_ATTRIBUTION , err_macro=SYSDBRC);
@@ -50,24 +50,24 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ABT_ATTRIBUTION AS b USING &tmpdbschema..ABT_ATTRIBUTION_tmp AS d ON (
-            b.interaction_dttm = d.interaction_dttm AND 
-            b.interaction_id = d.interaction_id )
+         EXECUTE (MERGE INTO &dbschema..ABT_ATTRIBUTION USING &tmpdbschema..ABT_ATTRIBUTION_tmp AS d ON (
+            ABT_ATTRIBUTION.interaction_dttm = d.interaction_dttm AND 
+            ABT_ATTRIBUTION.interaction_id = d.interaction_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.interaction_cost = d.interaction_cost, 
-            b.conversion_value = d.conversion_value, b.load_id = d.load_id, 
-            b.interaction_subtype = d.interaction_subtype, b.interaction_type = d.interaction_type, 
-            b.task_id = d.task_id, b.interaction = d.interaction, 
-            b.identity_id = d.identity_id, b.creative_id = d.creative_id
+            conversion_value = d.conversion_value, 
+            interaction_cost = d.interaction_cost, task_id = d.task_id, 
+            load_id = d.load_id, interaction_type = d.interaction_type, 
+            interaction_subtype = d.interaction_subtype, interaction = d.interaction, 
+            identity_id = d.identity_id, creative_id = d.creative_id
          WHEN NOT MATCHED THEN INSERT (
-            interaction_cost, conversion_value, interaction_dttm, 
-            load_id, interaction_subtype, interaction_id, interaction_type, 
-            task_id, interaction, identity_id, creative_id
+            conversion_value, interaction_cost, interaction_dttm, 
+            task_id, load_id, interaction_type, interaction_subtype, 
+            interaction_id, interaction, identity_id, creative_id
          ) VALUES (
-            d.interaction_cost, d.conversion_value, d.interaction_dttm, 
-            d.load_id, d.interaction_subtype, d.interaction_id, d.interaction_type, 
-            d.task_id, d.interaction, d.identity_id, d.creative_id  );) BY &database.;
+            d.conversion_value, d.interaction_cost, d.interaction_dttm, 
+            d.task_id, d.load_id, d.interaction_type, d.interaction_subtype, 
+            d.interaction_id, d.interaction, d.identity_id, d.creative_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ABT_ATTRIBUTION_tmp , ABT_ATTRIBUTION , err_macro=SYSDBRC);
@@ -77,6 +77,8 @@
          DROP TABLE &tmplib..ABT_ATTRIBUTION_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ABT_ATTRIBUTION_tmp ;run;
+   proc delete data=work.ABT_ATTRIBUTION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ABT_ATTRIBUTION;
@@ -123,7 +125,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..AB_TEST_PATH_ASSIGNMENT_tmp FROM &dbschema..AB_TEST_PATH_ASSIGNMENT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..AB_TEST_PATH_ASSIGNMENT_tmp as select * from &dbschema..AB_TEST_PATH_ASSIGNMENT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : AB_TEST_PATH_ASSIGNMENT_tmp , AB_TEST_PATH_ASSIGNMENT , err_macro=SYSDBRC);
@@ -140,27 +142,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..AB_TEST_PATH_ASSIGNMENT AS b USING &tmpdbschema..AB_TEST_PATH_ASSIGNMENT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..AB_TEST_PATH_ASSIGNMENT USING &tmpdbschema..AB_TEST_PATH_ASSIGNMENT_tmp AS d ON (
+            AB_TEST_PATH_ASSIGNMENT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.abtestpath_assignment_dttm_tz = d.abtestpath_assignment_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.abtestpath_assignment_dttm = d.abtestpath_assignment_dttm, 
-            b.context_type_nm = d.context_type_nm, b.session_id_hex = d.session_id_hex, 
-            b.channel_user_id = d.channel_user_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.channel_nm = d.channel_nm, 
-            b.event_designed_id = d.event_designed_id, b.abtest_path_id = d.abtest_path_id, 
-            b.activity_id = d.activity_id, b.context_val = d.context_val
+            load_dttm = d.load_dttm, 
+            abtestpath_assignment_dttm_tz = d.abtestpath_assignment_dttm_tz, abtestpath_assignment_dttm = d.abtestpath_assignment_dttm, 
+            session_id_hex = d.session_id_hex, channel_user_id = d.channel_user_id, 
+            identity_id = d.identity_id, channel_nm = d.channel_nm, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_type_nm = d.context_type_nm, abtest_path_id = d.abtest_path_id, 
+            activity_id = d.activity_id, context_val = d.context_val
          WHEN NOT MATCHED THEN INSERT (
-            abtestpath_assignment_dttm_tz, load_dttm, abtestpath_assignment_dttm, 
-            context_type_nm, session_id_hex, channel_user_id, identity_id, 
-            event_nm, channel_nm, event_id, event_designed_id, 
+            load_dttm, abtestpath_assignment_dttm_tz, abtestpath_assignment_dttm, 
+            session_id_hex, channel_user_id, identity_id, channel_nm, 
+            event_id, event_nm, event_designed_id, context_type_nm, 
             abtest_path_id, activity_id, context_val
          ) VALUES (
-            d.abtestpath_assignment_dttm_tz, d.load_dttm, d.abtestpath_assignment_dttm, 
-            d.context_type_nm, d.session_id_hex, d.channel_user_id, d.identity_id, 
-            d.event_nm, d.channel_nm, d.event_id, d.event_designed_id, 
-            d.abtest_path_id, d.activity_id, d.context_val  );) BY &database.;
+            d.load_dttm, d.abtestpath_assignment_dttm_tz, d.abtestpath_assignment_dttm, 
+            d.session_id_hex, d.channel_user_id, d.identity_id, d.channel_nm, 
+            d.event_id, d.event_nm, d.event_designed_id, d.context_type_nm, 
+            d.abtest_path_id, d.activity_id, d.context_val  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : AB_TEST_PATH_ASSIGNMENT_tmp , AB_TEST_PATH_ASSIGNMENT , err_macro=SYSDBRC);
@@ -170,6 +172,8 @@
          DROP TABLE &tmplib..AB_TEST_PATH_ASSIGNMENT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.AB_TEST_PATH_ASSIGNMENT_tmp ;run;
+   proc delete data=work.AB_TEST_PATH_ASSIGNMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..AB_TEST_PATH_ASSIGNMENT;
@@ -216,7 +220,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ACTIVITY_CONVERSION_tmp FROM &dbschema..ACTIVITY_CONVERSION WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ACTIVITY_CONVERSION_tmp as select * from &dbschema..ACTIVITY_CONVERSION where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ACTIVITY_CONVERSION_tmp , ACTIVITY_CONVERSION , err_macro=SYSDBRC);
@@ -233,31 +237,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ACTIVITY_CONVERSION AS b USING &tmpdbschema..ACTIVITY_CONVERSION_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ACTIVITY_CONVERSION USING &tmpdbschema..ACTIVITY_CONVERSION_tmp AS d ON (
+            ACTIVITY_CONVERSION.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.activity_conversion_dttm_tz = d.activity_conversion_dttm_tz, b.activity_conversion_dttm = d.activity_conversion_dttm, 
-            b.abtest_path_id = d.abtest_path_id, b.activity_id = d.activity_id, 
-            b.activity_node_id = d.activity_node_id, b.channel_nm = d.channel_nm, 
-            b.session_id_hex = d.session_id_hex, b.parent_event_designed_id = d.parent_event_designed_id, 
-            b.identity_id = d.identity_id, b.goal_id = d.goal_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.detail_id_hex = d.detail_id_hex, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id
+            activity_conversion_dttm_tz = d.activity_conversion_dttm_tz, 
+            load_dttm = d.load_dttm, activity_conversion_dttm = d.activity_conversion_dttm, 
+            activity_node_id = d.activity_node_id, activity_id = d.activity_id, 
+            abtest_path_id = d.abtest_path_id, channel_nm = d.channel_nm, 
+            parent_event_designed_id = d.parent_event_designed_id, identity_id = d.identity_id, 
+            session_id_hex = d.session_id_hex, goal_id = d.goal_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            detail_id_hex = d.detail_id_hex, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id
          WHEN NOT MATCHED THEN INSERT (
-            load_dttm, activity_conversion_dttm_tz, activity_conversion_dttm, 
-            abtest_path_id, activity_id, activity_node_id, channel_nm, 
-            session_id_hex, parent_event_designed_id, identity_id, goal_id, 
+            activity_conversion_dttm_tz, load_dttm, activity_conversion_dttm, 
+            activity_node_id, activity_id, abtest_path_id, channel_nm, 
+            parent_event_designed_id, identity_id, session_id_hex, goal_id, 
             event_nm, event_id, event_designed_id, detail_id_hex, 
             context_val, context_type_nm, channel_user_id
          ) VALUES (
-            d.load_dttm, d.activity_conversion_dttm_tz, d.activity_conversion_dttm, 
-            d.abtest_path_id, d.activity_id, d.activity_node_id, d.channel_nm, 
-            d.session_id_hex, d.parent_event_designed_id, d.identity_id, d.goal_id, 
+            d.activity_conversion_dttm_tz, d.load_dttm, d.activity_conversion_dttm, 
+            d.activity_node_id, d.activity_id, d.abtest_path_id, d.channel_nm, 
+            d.parent_event_designed_id, d.identity_id, d.session_id_hex, d.goal_id, 
             d.event_nm, d.event_id, d.event_designed_id, d.detail_id_hex, 
-            d.context_val, d.context_type_nm, d.channel_user_id  );) BY &database.;
+            d.context_val, d.context_type_nm, d.channel_user_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ACTIVITY_CONVERSION_tmp , ACTIVITY_CONVERSION , err_macro=SYSDBRC);
@@ -267,6 +271,8 @@
          DROP TABLE &tmplib..ACTIVITY_CONVERSION_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ACTIVITY_CONVERSION_tmp ;run;
+   proc delete data=work.ACTIVITY_CONVERSION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ACTIVITY_CONVERSION;
@@ -313,7 +319,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ACTIVITY_FLOW_IN_tmp FROM &dbschema..ACTIVITY_FLOW_IN WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ACTIVITY_FLOW_IN_tmp as select * from &dbschema..ACTIVITY_FLOW_IN where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ACTIVITY_FLOW_IN_tmp , ACTIVITY_FLOW_IN , err_macro=SYSDBRC);
@@ -330,28 +336,28 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ACTIVITY_FLOW_IN AS b USING &tmpdbschema..ACTIVITY_FLOW_IN_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ACTIVITY_FLOW_IN USING &tmpdbschema..ACTIVITY_FLOW_IN_tmp AS d ON (
+            ACTIVITY_FLOW_IN.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.activity_flow_in_dttm = d.activity_flow_in_dttm, b.activity_flow_in_dttm_tz = d.activity_flow_in_dttm_tz, 
-            b.task_id = d.task_id, b.identity_id = d.identity_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.event_nm = d.event_nm, b.channel_user_id = d.channel_user_id, 
-            b.activity_node_id = d.activity_node_id, b.activity_id = d.activity_id, 
-            b.abtest_path_id = d.abtest_path_id, b.channel_nm = d.channel_nm, 
-            b.event_designed_id = d.event_designed_id
+            activity_flow_in_dttm_tz = d.activity_flow_in_dttm_tz, 
+            activity_flow_in_dttm = d.activity_flow_in_dttm, load_dttm = d.load_dttm, 
+            task_id = d.task_id, identity_id = d.identity_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm, 
+            channel_user_id = d.channel_user_id, channel_nm = d.channel_nm, 
+            activity_node_id = d.activity_node_id, activity_id = d.activity_id, 
+            abtest_path_id = d.abtest_path_id, event_designed_id = d.event_designed_id, 
+            event_nm = d.event_nm
          WHEN NOT MATCHED THEN INSERT (
-            load_dttm, activity_flow_in_dttm, activity_flow_in_dttm_tz, 
+            activity_flow_in_dttm_tz, activity_flow_in_dttm, load_dttm, 
             task_id, identity_id, context_val, context_type_nm, 
-            event_id, event_nm, channel_user_id, activity_node_id, 
-            activity_id, abtest_path_id, channel_nm, event_designed_id
+            event_id, channel_user_id, channel_nm, activity_node_id, 
+            activity_id, abtest_path_id, event_designed_id, event_nm
          ) VALUES (
-            d.load_dttm, d.activity_flow_in_dttm, d.activity_flow_in_dttm_tz, 
+            d.activity_flow_in_dttm_tz, d.activity_flow_in_dttm, d.load_dttm, 
             d.task_id, d.identity_id, d.context_val, d.context_type_nm, 
-            d.event_id, d.event_nm, d.channel_user_id, d.activity_node_id, 
-            d.activity_id, d.abtest_path_id, d.channel_nm, d.event_designed_id  );) BY &database.;
+            d.event_id, d.channel_user_id, d.channel_nm, d.activity_node_id, 
+            d.activity_id, d.abtest_path_id, d.event_designed_id, d.event_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ACTIVITY_FLOW_IN_tmp , ACTIVITY_FLOW_IN , err_macro=SYSDBRC);
@@ -361,6 +367,8 @@
          DROP TABLE &tmplib..ACTIVITY_FLOW_IN_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ACTIVITY_FLOW_IN_tmp ;run;
+   proc delete data=work.ACTIVITY_FLOW_IN;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ACTIVITY_FLOW_IN;
@@ -407,7 +415,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ACTIVITY_START_tmp FROM &dbschema..ACTIVITY_START WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ACTIVITY_START_tmp as select * from &dbschema..ACTIVITY_START where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ACTIVITY_START_tmp , ACTIVITY_START , err_macro=SYSDBRC);
@@ -424,26 +432,26 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ACTIVITY_START AS b USING &tmpdbschema..ACTIVITY_START_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ACTIVITY_START USING &tmpdbschema..ACTIVITY_START_tmp AS d ON (
+            ACTIVITY_START.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.activity_start_dttm = d.activity_start_dttm, 
-            b.load_dttm = d.load_dttm, b.activity_start_dttm_tz = d.activity_start_dttm_tz, 
-            b.channel_user_id = d.channel_user_id, b.channel_nm = d.channel_nm, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.activity_id = d.activity_id, b.event_designed_id = d.event_designed_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm
+            activity_start_dttm_tz = d.activity_start_dttm_tz, 
+            load_dttm = d.load_dttm, activity_start_dttm = d.activity_start_dttm, 
+            channel_user_id = d.channel_user_id, channel_nm = d.channel_nm, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            activity_id = d.activity_id, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm
          WHEN NOT MATCHED THEN INSERT (
-            activity_start_dttm, load_dttm, activity_start_dttm_tz, 
+            activity_start_dttm_tz, load_dttm, activity_start_dttm, 
             channel_user_id, channel_nm, identity_id, event_nm, 
             event_id, activity_id, event_designed_id, context_val, 
             context_type_nm
          ) VALUES (
-            d.activity_start_dttm, d.load_dttm, d.activity_start_dttm_tz, 
+            d.activity_start_dttm_tz, d.load_dttm, d.activity_start_dttm, 
             d.channel_user_id, d.channel_nm, d.identity_id, d.event_nm, 
             d.event_id, d.activity_id, d.event_designed_id, d.context_val, 
-            d.context_type_nm  );) BY &database.;
+            d.context_type_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ACTIVITY_START_tmp , ACTIVITY_START , err_macro=SYSDBRC);
@@ -453,6 +461,8 @@
          DROP TABLE &tmplib..ACTIVITY_START_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ACTIVITY_START_tmp ;run;
+   proc delete data=work.ACTIVITY_START;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ACTIVITY_START;
@@ -499,7 +509,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ADVERTISING_CONTACT_tmp FROM &dbschema..ADVERTISING_CONTACT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ADVERTISING_CONTACT_tmp as select * from &dbschema..ADVERTISING_CONTACT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ADVERTISING_CONTACT_tmp , ADVERTISING_CONTACT , err_macro=SYSDBRC);
@@ -516,35 +526,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ADVERTISING_CONTACT AS b USING &tmpdbschema..ADVERTISING_CONTACT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ADVERTISING_CONTACT USING &tmpdbschema..ADVERTISING_CONTACT_tmp AS d ON (
+            ADVERTISING_CONTACT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.advertising_contact_dttm_tz = d.advertising_contact_dttm_tz, b.advertising_contact_dttm = d.advertising_contact_dttm, 
-            b.task_version_id = d.task_version_id, b.task_action_nm = d.task_action_nm, 
-            b.segment_id = d.segment_id, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.journey_id = d.journey_id, b.context_val = d.context_val, 
-            b.response_tracking_cd = d.response_tracking_cd, b.context_type_nm = d.context_type_nm, 
-            b.segment_version_id = d.segment_version_id, b.channel_nm = d.channel_nm, 
-            b.task_id = d.task_id, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.advertising_platform_nm = d.advertising_platform_nm
+            load_dttm = d.load_dttm, 
+            advertising_contact_dttm_tz = d.advertising_contact_dttm_tz, advertising_contact_dttm = d.advertising_contact_dttm, 
+            task_version_id = d.task_version_id, task_action_nm = d.task_action_nm, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            occurrence_id = d.occurrence_id, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, segment_version_id = d.segment_version_id, 
+            context_type_nm = d.context_type_nm, task_id = d.task_id, 
+            channel_nm = d.channel_nm, audience_id = d.audience_id, 
+            aud_occurrence_id = d.aud_occurrence_id, advertising_platform_nm = d.advertising_platform_nm
          WHEN NOT MATCHED THEN INSERT (
             load_dttm, advertising_contact_dttm_tz, advertising_contact_dttm, 
-            task_version_id, task_action_nm, segment_id, occurrence_id, 
-            journey_occurrence_id, identity_id, event_nm, event_id, 
-            event_designed_id, journey_id, context_val, response_tracking_cd, 
-            context_type_nm, segment_version_id, channel_nm, task_id, 
+            task_version_id, task_action_nm, segment_id, response_tracking_cd, 
+            occurrence_id, journey_occurrence_id, journey_id, identity_id, 
+            event_nm, event_id, event_designed_id, context_val, 
+            segment_version_id, context_type_nm, task_id, channel_nm, 
             audience_id, aud_occurrence_id, advertising_platform_nm
          ) VALUES (
             d.load_dttm, d.advertising_contact_dttm_tz, d.advertising_contact_dttm, 
-            d.task_version_id, d.task_action_nm, d.segment_id, d.occurrence_id, 
-            d.journey_occurrence_id, d.identity_id, d.event_nm, d.event_id, 
-            d.event_designed_id, d.journey_id, d.context_val, d.response_tracking_cd, 
-            d.context_type_nm, d.segment_version_id, d.channel_nm, d.task_id, 
-            d.audience_id, d.aud_occurrence_id, d.advertising_platform_nm  );) BY &database.;
+            d.task_version_id, d.task_action_nm, d.segment_id, d.response_tracking_cd, 
+            d.occurrence_id, d.journey_occurrence_id, d.journey_id, d.identity_id, 
+            d.event_nm, d.event_id, d.event_designed_id, d.context_val, 
+            d.segment_version_id, d.context_type_nm, d.task_id, d.channel_nm, 
+            d.audience_id, d.aud_occurrence_id, d.advertising_platform_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ADVERTISING_CONTACT_tmp , ADVERTISING_CONTACT , err_macro=SYSDBRC);
@@ -554,6 +564,8 @@
          DROP TABLE &tmplib..ADVERTISING_CONTACT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ADVERTISING_CONTACT_tmp ;run;
+   proc delete data=work.ADVERTISING_CONTACT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ADVERTISING_CONTACT;
@@ -599,6 +611,7 @@
       RUN;
       %err_check (Failed to append to ASSET_DETAILS , ASSET_DETAILS );
    %end;
+   proc delete data=work.ASSET_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ASSET_DETAILS;
@@ -644,6 +657,7 @@
       RUN;
       %err_check (Failed to append to ASSET_DETAILS_CUSTOM_PROP , ASSET_DETAILS_CUSTOM_PROP );
    %end;
+   proc delete data=work.ASSET_DETAILS_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ASSET_DETAILS_CUSTOM_PROP;
@@ -689,6 +703,7 @@
       RUN;
       %err_check (Failed to append to ASSET_FOLDER_DETAILS , ASSET_FOLDER_DETAILS );
    %end;
+   proc delete data=work.ASSET_FOLDER_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ASSET_FOLDER_DETAILS;
@@ -734,6 +749,7 @@
       RUN;
       %err_check (Failed to append to ASSET_RENDITION_DETAILS , ASSET_RENDITION_DETAILS );
    %end;
+   proc delete data=work.ASSET_RENDITION_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ASSET_RENDITION_DETAILS;
@@ -779,6 +795,7 @@
       RUN;
       %err_check (Failed to append to ASSET_REVISION , ASSET_REVISION );
    %end;
+   proc delete data=work.ASSET_REVISION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ASSET_REVISION;
@@ -825,7 +842,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..AUDIENCE_MEMBERSHIP_CHANGE_tmp FROM &dbschema..AUDIENCE_MEMBERSHIP_CHANGE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..AUDIENCE_MEMBERSHIP_CHANGE_tmp as select * from &dbschema..AUDIENCE_MEMBERSHIP_CHANGE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : AUDIENCE_MEMBERSHIP_CHANGE_tmp , AUDIENCE_MEMBERSHIP_CHANGE , err_macro=SYSDBRC);
@@ -842,22 +859,22 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..AUDIENCE_MEMBERSHIP_CHANGE AS b USING &tmpdbschema..AUDIENCE_MEMBERSHIP_CHANGE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..AUDIENCE_MEMBERSHIP_CHANGE USING &tmpdbschema..AUDIENCE_MEMBERSHIP_CHANGE_tmp AS d ON (
+            AUDIENCE_MEMBERSHIP_CHANGE.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.audience_change_dttm = d.audience_change_dttm, 
-            b.load_dttm = d.load_dttm, b.audience_change_dttm_tz = d.audience_change_dttm_tz, 
-            b.identity_id = d.identity_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.audience_id = d.audience_id, b.event_nm = d.event_nm
+            load_dttm = d.load_dttm, 
+            audience_change_dttm_tz = d.audience_change_dttm_tz, audience_change_dttm = d.audience_change_dttm, 
+            identity_id = d.identity_id, aud_occurrence_id = d.aud_occurrence_id, 
+            audience_id = d.audience_id, event_nm = d.event_nm
          WHEN NOT MATCHED THEN INSERT (
-            audience_change_dttm, load_dttm, audience_change_dttm_tz, 
+            load_dttm, audience_change_dttm_tz, audience_change_dttm, 
             identity_id, event_id, aud_occurrence_id, audience_id, 
             event_nm
          ) VALUES (
-            d.audience_change_dttm, d.load_dttm, d.audience_change_dttm_tz, 
+            d.load_dttm, d.audience_change_dttm_tz, d.audience_change_dttm, 
             d.identity_id, d.event_id, d.aud_occurrence_id, d.audience_id, 
-            d.event_nm  );) BY &database.;
+            d.event_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : AUDIENCE_MEMBERSHIP_CHANGE_tmp , AUDIENCE_MEMBERSHIP_CHANGE , err_macro=SYSDBRC);
@@ -867,6 +884,8 @@
          DROP TABLE &tmplib..AUDIENCE_MEMBERSHIP_CHANGE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.AUDIENCE_MEMBERSHIP_CHANGE_tmp ;run;
+   proc delete data=work.AUDIENCE_MEMBERSHIP_CHANGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..AUDIENCE_MEMBERSHIP_CHANGE;
@@ -913,7 +932,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..BUSINESS_PROCESS_DETAILS_tmp FROM &dbschema..BUSINESS_PROCESS_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..BUSINESS_PROCESS_DETAILS_tmp as select * from &dbschema..BUSINESS_PROCESS_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : BUSINESS_PROCESS_DETAILS_tmp , BUSINESS_PROCESS_DETAILS , err_macro=SYSDBRC);
@@ -930,42 +949,42 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..BUSINESS_PROCESS_DETAILS AS b USING &tmpdbschema..BUSINESS_PROCESS_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..BUSINESS_PROCESS_DETAILS USING &tmpdbschema..BUSINESS_PROCESS_DETAILS_tmp AS d ON (
+            BUSINESS_PROCESS_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.is_start_flg = d.is_start_flg, 
-            b.is_completion_flg = d.is_completion_flg, b.process_instance_no = d.process_instance_no, 
-            b.step_order_no = d.step_order_no, b.process_attempt_cnt = d.process_attempt_cnt, 
-            b.process_exception_dttm_tz = d.process_exception_dttm_tz, b.process_dttm = d.process_dttm, 
-            b.load_dttm = d.load_dttm, b.process_exception_dttm = d.process_exception_dttm, 
-            b.process_dttm_tz = d.process_dttm_tz, b.visit_id = d.visit_id, 
-            b.session_id_hex = d.session_id_hex, b.process_step_nm = d.process_step_nm, 
-            b.process_details_sk = d.process_details_sk, b.event_nm = d.event_nm, 
-            b.detail_id = d.detail_id, b.attribute1_txt = d.attribute1_txt, 
-            b.detail_id_hex = d.detail_id_hex, b.event_designed_id = d.event_designed_id, 
-            b.identity_id = d.identity_id, b.next_detail_id = d.next_detail_id, 
-            b.visit_id_hex = d.visit_id_hex, b.attribute2_txt = d.attribute2_txt, 
-            b.event_source_cd = d.event_source_cd, b.process_exception_txt = d.process_exception_txt, 
-            b.process_nm = d.process_nm, b.session_id = d.session_id
+            is_start_flg = d.is_start_flg, 
+            is_completion_flg = d.is_completion_flg, process_attempt_cnt = d.process_attempt_cnt, 
+            process_instance_no = d.process_instance_no, step_order_no = d.step_order_no, 
+            process_exception_dttm_tz = d.process_exception_dttm_tz, load_dttm = d.load_dttm, 
+            process_dttm = d.process_dttm, process_dttm_tz = d.process_dttm_tz, 
+            process_exception_dttm = d.process_exception_dttm, visit_id = d.visit_id, 
+            process_step_nm = d.process_step_nm, process_details_sk = d.process_details_sk, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            detail_id_hex = d.detail_id_hex, detail_id = d.detail_id, 
+            attribute1_txt = d.attribute1_txt, attribute2_txt = d.attribute2_txt, 
+            event_designed_id = d.event_designed_id, event_source_cd = d.event_source_cd, 
+            next_detail_id = d.next_detail_id, process_nm = d.process_nm, 
+            session_id_hex = d.session_id_hex, visit_id_hex = d.visit_id_hex, 
+            process_exception_txt = d.process_exception_txt, session_id = d.session_id
          WHEN NOT MATCHED THEN INSERT (
-            is_start_flg, is_completion_flg, process_instance_no, 
-            step_order_no, process_attempt_cnt, process_exception_dttm_tz, process_dttm, 
-            load_dttm, process_exception_dttm, process_dttm_tz, visit_id, 
-            session_id_hex, process_step_nm, process_details_sk, event_nm, 
-            detail_id, attribute1_txt, detail_id_hex, event_designed_id, 
-            identity_id, next_detail_id, visit_id_hex, attribute2_txt, 
-            event_id, event_source_cd, process_exception_txt, process_nm, 
+            is_start_flg, is_completion_flg, process_attempt_cnt, 
+            process_instance_no, step_order_no, process_exception_dttm_tz, load_dttm, 
+            process_dttm, process_dttm_tz, process_exception_dttm, visit_id, 
+            process_step_nm, process_details_sk, identity_id, event_nm, 
+            detail_id_hex, detail_id, attribute1_txt, attribute2_txt, 
+            event_designed_id, event_id, event_source_cd, next_detail_id, 
+            process_nm, session_id_hex, visit_id_hex, process_exception_txt, 
             session_id
          ) VALUES (
-            d.is_start_flg, d.is_completion_flg, d.process_instance_no, 
-            d.step_order_no, d.process_attempt_cnt, d.process_exception_dttm_tz, d.process_dttm, 
-            d.load_dttm, d.process_exception_dttm, d.process_dttm_tz, d.visit_id, 
-            d.session_id_hex, d.process_step_nm, d.process_details_sk, d.event_nm, 
-            d.detail_id, d.attribute1_txt, d.detail_id_hex, d.event_designed_id, 
-            d.identity_id, d.next_detail_id, d.visit_id_hex, d.attribute2_txt, 
-            d.event_id, d.event_source_cd, d.process_exception_txt, d.process_nm, 
-            d.session_id  );) BY &database.;
+            d.is_start_flg, d.is_completion_flg, d.process_attempt_cnt, 
+            d.process_instance_no, d.step_order_no, d.process_exception_dttm_tz, d.load_dttm, 
+            d.process_dttm, d.process_dttm_tz, d.process_exception_dttm, d.visit_id, 
+            d.process_step_nm, d.process_details_sk, d.identity_id, d.event_nm, 
+            d.detail_id_hex, d.detail_id, d.attribute1_txt, d.attribute2_txt, 
+            d.event_designed_id, d.event_id, d.event_source_cd, d.next_detail_id, 
+            d.process_nm, d.session_id_hex, d.visit_id_hex, d.process_exception_txt, 
+            d.session_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : BUSINESS_PROCESS_DETAILS_tmp , BUSINESS_PROCESS_DETAILS , err_macro=SYSDBRC);
@@ -975,6 +994,8 @@
          DROP TABLE &tmplib..BUSINESS_PROCESS_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.BUSINESS_PROCESS_DETAILS_tmp ;run;
+   proc delete data=work.BUSINESS_PROCESS_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..BUSINESS_PROCESS_DETAILS;
@@ -1021,7 +1042,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..CART_ACTIVITY_DETAILS_tmp FROM &dbschema..CART_ACTIVITY_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..CART_ACTIVITY_DETAILS_tmp as select * from &dbschema..CART_ACTIVITY_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : CART_ACTIVITY_DETAILS_tmp , CART_ACTIVITY_DETAILS , err_macro=SYSDBRC);
@@ -1038,31 +1059,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..CART_ACTIVITY_DETAILS AS b USING &tmpdbschema..CART_ACTIVITY_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..CART_ACTIVITY_DETAILS USING &tmpdbschema..CART_ACTIVITY_DETAILS_tmp AS d ON (
+            CART_ACTIVITY_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.displayed_cart_amt = d.displayed_cart_amt, 
-            b.unit_price_amt = d.unit_price_amt, b.displayed_cart_items_no = d.displayed_cart_items_no, 
-            b.quantity_val = d.quantity_val, b.properties_map_doc = d.properties_map_doc, 
-            b.activity_dttm_tz = d.activity_dttm_tz, b.activity_dttm = d.activity_dttm, 
-            b.load_dttm = d.load_dttm, b.cart_activity_sk = d.cart_activity_sk, 
-            b.availability_message_txt = d.availability_message_txt, b.activity_cd = d.activity_cd, 
-            b.cart_id = d.cart_id, b.visit_id_hex = d.visit_id_hex, 
-            b.visit_id = d.visit_id, b.shipping_message_txt = d.shipping_message_txt, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.saving_message_txt = d.saving_message_txt, b.product_sku = d.product_sku, 
-            b.product_nm = d.product_nm, b.product_id = d.product_id, 
-            b.product_group_nm = d.product_group_nm, b.mobile_app_id = d.mobile_app_id, 
-            b.identity_id = d.identity_id, b.event_source_cd = d.event_source_cd, 
-            b.event_nm = d.event_nm, b.event_key_cd = d.event_key_cd, 
-            b.event_designed_id = d.event_designed_id, b.detail_id_hex = d.detail_id_hex, 
-            b.detail_id = d.detail_id, b.currency_cd = d.currency_cd, 
-            b.channel_nm = d.channel_nm, b.cart_nm = d.cart_nm
+            unit_price_amt = d.unit_price_amt, 
+            displayed_cart_amt = d.displayed_cart_amt, quantity_val = d.quantity_val, 
+            displayed_cart_items_no = d.displayed_cart_items_no, properties_map_doc = d.properties_map_doc, 
+            activity_dttm = d.activity_dttm, activity_dttm_tz = d.activity_dttm_tz, 
+            load_dttm = d.load_dttm, cart_activity_sk = d.cart_activity_sk, 
+            activity_cd = d.activity_cd, availability_message_txt = d.availability_message_txt, 
+            cart_id = d.cart_id, visit_id_hex = d.visit_id_hex, 
+            visit_id = d.visit_id, shipping_message_txt = d.shipping_message_txt, 
+            session_id_hex = d.session_id_hex, session_id = d.session_id, 
+            saving_message_txt = d.saving_message_txt, product_sku = d.product_sku, 
+            product_nm = d.product_nm, product_id = d.product_id, 
+            product_group_nm = d.product_group_nm, mobile_app_id = d.mobile_app_id, 
+            identity_id = d.identity_id, event_source_cd = d.event_source_cd, 
+            event_nm = d.event_nm, event_key_cd = d.event_key_cd, 
+            event_designed_id = d.event_designed_id, detail_id_hex = d.detail_id_hex, 
+            detail_id = d.detail_id, currency_cd = d.currency_cd, 
+            channel_nm = d.channel_nm, cart_nm = d.cart_nm
          WHEN NOT MATCHED THEN INSERT (
-            displayed_cart_amt, unit_price_amt, displayed_cart_items_no, 
-            quantity_val, properties_map_doc, activity_dttm_tz, activity_dttm, 
-            load_dttm, cart_activity_sk, availability_message_txt, activity_cd, 
+            unit_price_amt, displayed_cart_amt, quantity_val, 
+            displayed_cart_items_no, properties_map_doc, activity_dttm, activity_dttm_tz, 
+            load_dttm, cart_activity_sk, activity_cd, availability_message_txt, 
             cart_id, visit_id_hex, visit_id, shipping_message_txt, 
             session_id_hex, session_id, saving_message_txt, product_sku, 
             product_nm, product_id, product_group_nm, mobile_app_id, 
@@ -1070,15 +1091,15 @@
             event_id, event_designed_id, detail_id_hex, detail_id, 
             currency_cd, channel_nm, cart_nm
          ) VALUES (
-            d.displayed_cart_amt, d.unit_price_amt, d.displayed_cart_items_no, 
-            d.quantity_val, d.properties_map_doc, d.activity_dttm_tz, d.activity_dttm, 
-            d.load_dttm, d.cart_activity_sk, d.availability_message_txt, d.activity_cd, 
+            d.unit_price_amt, d.displayed_cart_amt, d.quantity_val, 
+            d.displayed_cart_items_no, d.properties_map_doc, d.activity_dttm, d.activity_dttm_tz, 
+            d.load_dttm, d.cart_activity_sk, d.activity_cd, d.availability_message_txt, 
             d.cart_id, d.visit_id_hex, d.visit_id, d.shipping_message_txt, 
             d.session_id_hex, d.session_id, d.saving_message_txt, d.product_sku, 
             d.product_nm, d.product_id, d.product_group_nm, d.mobile_app_id, 
             d.identity_id, d.event_source_cd, d.event_nm, d.event_key_cd, 
             d.event_id, d.event_designed_id, d.detail_id_hex, d.detail_id, 
-            d.currency_cd, d.channel_nm, d.cart_nm  );) BY &database.;
+            d.currency_cd, d.channel_nm, d.cart_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : CART_ACTIVITY_DETAILS_tmp , CART_ACTIVITY_DETAILS , err_macro=SYSDBRC);
@@ -1088,6 +1109,8 @@
          DROP TABLE &tmplib..CART_ACTIVITY_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.CART_ACTIVITY_DETAILS_tmp ;run;
+   proc delete data=work.CART_ACTIVITY_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CART_ACTIVITY_DETAILS;
@@ -1133,6 +1156,7 @@
       RUN;
       %err_check (Failed to append to CC_BUDGET_BREAKUP , CC_BUDGET_BREAKUP );
    %end;
+   proc delete data=work.CC_BUDGET_BREAKUP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CC_BUDGET_BREAKUP;
@@ -1178,6 +1202,7 @@
       RUN;
       %err_check (Failed to append to CC_BUDGET_BREAKUP_CCBDGT , CC_BUDGET_BREAKUP_CCBDGT );
    %end;
+   proc delete data=work.CC_BUDGET_BREAKUP_CCBDGT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CC_BUDGET_BREAKUP_CCBDGT;
@@ -1223,6 +1248,7 @@
       RUN;
       %err_check (Failed to append to COMMITMENT_DETAILS , COMMITMENT_DETAILS );
    %end;
+   proc delete data=work.COMMITMENT_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..COMMITMENT_DETAILS;
@@ -1268,6 +1294,7 @@
       RUN;
       %err_check (Failed to append to COMMITMENT_LINE_ITEMS , COMMITMENT_LINE_ITEMS );
    %end;
+   proc delete data=work.COMMITMENT_LINE_ITEMS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..COMMITMENT_LINE_ITEMS;
@@ -1313,6 +1340,7 @@
       RUN;
       %err_check (Failed to append to COMMITMENT_LINE_ITEMS_CCBDGT , COMMITMENT_LINE_ITEMS_CCBDGT );
    %end;
+   proc delete data=work.COMMITMENT_LINE_ITEMS_CCBDGT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..COMMITMENT_LINE_ITEMS_CCBDGT;
@@ -1359,7 +1387,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..CONTACT_HISTORY_tmp FROM &dbschema..CONTACT_HISTORY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..CONTACT_HISTORY_tmp as select * from &dbschema..CONTACT_HISTORY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : CONTACT_HISTORY_tmp , CONTACT_HISTORY , err_macro=SYSDBRC);
@@ -1376,39 +1404,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..CONTACT_HISTORY AS b USING &tmpdbschema..CONTACT_HISTORY_tmp AS d ON (
-            b.contact_id = d.contact_id )
+         EXECUTE (MERGE INTO &dbschema..CONTACT_HISTORY USING &tmpdbschema..CONTACT_HISTORY_tmp AS d ON (
+            CONTACT_HISTORY.contact_id = d.contact_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.control_group_flg = d.control_group_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.contact_dttm = d.contact_dttm, 
-            b.contact_dttm_tz = d.contact_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.task_version_id = d.task_version_id, b.session_id_hex = d.session_id_hex, 
-            b.occurrence_id = d.occurrence_id, b.journey_id = d.journey_id, 
-            b.creative_id = d.creative_id, b.contact_nm = d.contact_nm, 
-            b.contact_channel_nm = d.contact_channel_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_val = d.context_val, b.event_designed_id = d.event_designed_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.visit_id_hex = d.visit_id_hex, b.audience_id = d.audience_id, 
-            b.context_type_nm = d.context_type_nm, b.detail_id_hex = d.detail_id_hex, 
-            b.identity_id = d.identity_id, b.message_id = d.message_id, 
-            b.parent_event_designed_id = d.parent_event_designed_id, b.task_id = d.task_id
+            control_group_flg = d.control_group_flg, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            contact_dttm = d.contact_dttm, contact_dttm_tz = d.contact_dttm_tz, 
+            session_id_hex = d.session_id_hex, occurrence_id = d.occurrence_id, 
+            journey_id = d.journey_id, creative_id = d.creative_id, 
+            contact_nm = d.contact_nm, contact_channel_nm = d.contact_channel_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, context_val = d.context_val, 
+            event_designed_id = d.event_designed_id, message_id = d.message_id, 
+            response_tracking_cd = d.response_tracking_cd, task_version_id = d.task_version_id, 
+            visit_id_hex = d.visit_id_hex, audience_id = d.audience_id, 
+            context_type_nm = d.context_type_nm, detail_id_hex = d.detail_id_hex, 
+            identity_id = d.identity_id, journey_occurrence_id = d.journey_occurrence_id, 
+            parent_event_designed_id = d.parent_event_designed_id, task_id = d.task_id
          WHEN NOT MATCHED THEN INSERT (
-            control_group_flg, properties_map_doc, contact_dttm, 
-            contact_dttm_tz, load_dttm, task_version_id, session_id_hex, 
-            occurrence_id, journey_id, creative_id, contact_nm, 
-            contact_channel_nm, aud_occurrence_id, context_val, event_designed_id, 
-            journey_occurrence_id, response_tracking_cd, visit_id_hex, audience_id, 
+            control_group_flg, properties_map_doc, load_dttm, 
+            contact_dttm, contact_dttm_tz, session_id_hex, occurrence_id, 
+            journey_id, creative_id, contact_nm, contact_channel_nm, 
+            aud_occurrence_id, context_val, event_designed_id, message_id, 
+            response_tracking_cd, task_version_id, visit_id_hex, audience_id, 
             contact_id, context_type_nm, detail_id_hex, identity_id, 
-            message_id, parent_event_designed_id, task_id
+            journey_occurrence_id, parent_event_designed_id, task_id
          ) VALUES (
-            d.control_group_flg, d.properties_map_doc, d.contact_dttm, 
-            d.contact_dttm_tz, d.load_dttm, d.task_version_id, d.session_id_hex, 
-            d.occurrence_id, d.journey_id, d.creative_id, d.contact_nm, 
-            d.contact_channel_nm, d.aud_occurrence_id, d.context_val, d.event_designed_id, 
-            d.journey_occurrence_id, d.response_tracking_cd, d.visit_id_hex, d.audience_id, 
+            d.control_group_flg, d.properties_map_doc, d.load_dttm, 
+            d.contact_dttm, d.contact_dttm_tz, d.session_id_hex, d.occurrence_id, 
+            d.journey_id, d.creative_id, d.contact_nm, d.contact_channel_nm, 
+            d.aud_occurrence_id, d.context_val, d.event_designed_id, d.message_id, 
+            d.response_tracking_cd, d.task_version_id, d.visit_id_hex, d.audience_id, 
             d.contact_id, d.context_type_nm, d.detail_id_hex, d.identity_id, 
-            d.message_id, d.parent_event_designed_id, d.task_id  );) BY &database.;
+            d.journey_occurrence_id, d.parent_event_designed_id, d.task_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : CONTACT_HISTORY_tmp , CONTACT_HISTORY , err_macro=SYSDBRC);
@@ -1418,6 +1446,8 @@
          DROP TABLE &tmplib..CONTACT_HISTORY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.CONTACT_HISTORY_tmp ;run;
+   proc delete data=work.CONTACT_HISTORY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CONTACT_HISTORY;
@@ -1464,7 +1494,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..CONVERSION_MILESTONE_tmp FROM &dbschema..CONVERSION_MILESTONE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..CONVERSION_MILESTONE_tmp as select * from &dbschema..CONVERSION_MILESTONE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : CONVERSION_MILESTONE_tmp , CONVERSION_MILESTONE , err_macro=SYSDBRC);
@@ -1481,36 +1511,36 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..CONVERSION_MILESTONE AS b USING &tmpdbschema..CONVERSION_MILESTONE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..CONVERSION_MILESTONE USING &tmpdbschema..CONVERSION_MILESTONE_tmp AS d ON (
+            CONVERSION_MILESTONE.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.control_group_flg = d.control_group_flg, b.total_cost_amt = d.total_cost_amt, 
-            b.properties_map_doc = d.properties_map_doc, b.conversion_milestone_dttm_tz = d.conversion_milestone_dttm_tz, 
-            b.conversion_milestone_dttm = d.conversion_milestone_dttm, b.load_dttm = d.load_dttm, 
-            b.event_designed_id = d.event_designed_id, b.creative_version_id = d.creative_version_id, 
-            b.context_type_nm = d.context_type_nm, b.channel_nm = d.channel_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.analysis_group_id = d.analysis_group_id, 
-            b.activity_id = d.activity_id, b.audience_id = d.audience_id, 
-            b.channel_user_id = d.channel_user_id, b.context_val = d.context_val, 
-            b.creative_id = d.creative_id, b.detail_id_hex = d.detail_id_hex, 
-            b.visit_id_hex = d.visit_id_hex, b.task_version_id = d.task_version_id, 
-            b.task_id = d.task_id, b.subject_line_txt = d.subject_line_txt, 
-            b.spot_id = d.spot_id, b.session_id_hex = d.session_id_hex, 
-            b.segment_version_id = d.segment_version_id, b.segment_id = d.segment_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.reserved_2_txt = d.reserved_2_txt, 
-            b.reserved_1_txt = d.reserved_1_txt, b.rec_group_id = d.rec_group_id, 
-            b.parent_event_designed_id = d.parent_event_designed_id, b.occurrence_id = d.occurrence_id, 
-            b.mobile_app_id = d.mobile_app_id, b.message_version_id = d.message_version_id, 
-            b.message_id = d.message_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.identity_id = d.identity_id, 
-            b.goal_id = d.goal_id, b.event_nm = d.event_nm
+            control_group_flg = d.control_group_flg, 
+            test_flg = d.test_flg, total_cost_amt = d.total_cost_amt, 
+            properties_map_doc = d.properties_map_doc, conversion_milestone_dttm_tz = d.conversion_milestone_dttm_tz, 
+            conversion_milestone_dttm = d.conversion_milestone_dttm, load_dttm = d.load_dttm, 
+            event_designed_id = d.event_designed_id, creative_version_id = d.creative_version_id, 
+            context_type_nm = d.context_type_nm, channel_nm = d.channel_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, activity_id = d.activity_id, 
+            analysis_group_id = d.analysis_group_id, audience_id = d.audience_id, 
+            channel_user_id = d.channel_user_id, context_val = d.context_val, 
+            creative_id = d.creative_id, detail_id_hex = d.detail_id_hex, 
+            visit_id_hex = d.visit_id_hex, task_version_id = d.task_version_id, 
+            task_id = d.task_id, subject_line_txt = d.subject_line_txt, 
+            spot_id = d.spot_id, session_id_hex = d.session_id_hex, 
+            segment_version_id = d.segment_version_id, segment_id = d.segment_id, 
+            response_tracking_cd = d.response_tracking_cd, reserved_2_txt = d.reserved_2_txt, 
+            reserved_1_txt = d.reserved_1_txt, rec_group_id = d.rec_group_id, 
+            parent_event_designed_id = d.parent_event_designed_id, occurrence_id = d.occurrence_id, 
+            mobile_app_id = d.mobile_app_id, message_version_id = d.message_version_id, 
+            message_id = d.message_id, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, identity_id = d.identity_id, 
+            goal_id = d.goal_id, event_nm = d.event_nm
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, control_group_flg, total_cost_amt, 
+            control_group_flg, test_flg, total_cost_amt, 
             properties_map_doc, conversion_milestone_dttm_tz, conversion_milestone_dttm, load_dttm, 
             event_designed_id, creative_version_id, context_type_nm, channel_nm, 
-            aud_occurrence_id, analysis_group_id, activity_id, audience_id, 
+            aud_occurrence_id, activity_id, analysis_group_id, audience_id, 
             channel_user_id, context_val, creative_id, detail_id_hex, 
             event_id, visit_id_hex, task_version_id, task_id, 
             subject_line_txt, spot_id, session_id_hex, segment_version_id, 
@@ -1519,17 +1549,17 @@
             message_version_id, message_id, journey_occurrence_id, journey_id, 
             identity_id, goal_id, event_nm
          ) VALUES (
-            d.test_flg, d.control_group_flg, d.total_cost_amt, 
+            d.control_group_flg, d.test_flg, d.total_cost_amt, 
             d.properties_map_doc, d.conversion_milestone_dttm_tz, d.conversion_milestone_dttm, d.load_dttm, 
             d.event_designed_id, d.creative_version_id, d.context_type_nm, d.channel_nm, 
-            d.aud_occurrence_id, d.analysis_group_id, d.activity_id, d.audience_id, 
+            d.aud_occurrence_id, d.activity_id, d.analysis_group_id, d.audience_id, 
             d.channel_user_id, d.context_val, d.creative_id, d.detail_id_hex, 
             d.event_id, d.visit_id_hex, d.task_version_id, d.task_id, 
             d.subject_line_txt, d.spot_id, d.session_id_hex, d.segment_version_id, 
             d.segment_id, d.response_tracking_cd, d.reserved_2_txt, d.reserved_1_txt, 
             d.rec_group_id, d.parent_event_designed_id, d.occurrence_id, d.mobile_app_id, 
             d.message_version_id, d.message_id, d.journey_occurrence_id, d.journey_id, 
-            d.identity_id, d.goal_id, d.event_nm  );) BY &database.;
+            d.identity_id, d.goal_id, d.event_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : CONVERSION_MILESTONE_tmp , CONVERSION_MILESTONE , err_macro=SYSDBRC);
@@ -1539,6 +1569,8 @@
          DROP TABLE &tmplib..CONVERSION_MILESTONE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.CONVERSION_MILESTONE_tmp ;run;
+   proc delete data=work.CONVERSION_MILESTONE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CONVERSION_MILESTONE;
@@ -1585,7 +1617,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..CUSTOM_EVENTS_tmp FROM &dbschema..CUSTOM_EVENTS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..CUSTOM_EVENTS_tmp as select * from &dbschema..CUSTOM_EVENTS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : CUSTOM_EVENTS_tmp , CUSTOM_EVENTS , err_macro=SYSDBRC);
@@ -1602,27 +1634,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..CUSTOM_EVENTS AS b USING &tmpdbschema..CUSTOM_EVENTS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..CUSTOM_EVENTS USING &tmpdbschema..CUSTOM_EVENTS_tmp AS d ON (
+            CUSTOM_EVENTS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.custom_revenue_amt = d.custom_revenue_amt, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.custom_event_dttm = d.custom_event_dttm, b.custom_event_dttm_tz = d.custom_event_dttm_tz, 
-            b.visit_id_hex = d.visit_id_hex, b.visit_id = d.visit_id, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.page_id = d.page_id, b.mobile_app_id = d.mobile_app_id, 
-            b.identity_id = d.identity_id, b.event_type_nm = d.event_type_nm, 
-            b.event_source_cd = d.event_source_cd, b.event_nm = d.event_nm, 
-            b.event_key_cd = d.event_key_cd, b.event_designed_id = d.event_designed_id, 
-            b.detail_id_hex = d.detail_id_hex, b.detail_id = d.detail_id, 
-            b.custom_events_sk = d.custom_events_sk, b.custom_event_nm = d.custom_event_nm, 
-            b.custom_event_group_nm = d.custom_event_group_nm, b.channel_user_id = d.channel_user_id, 
-            b.channel_nm = d.channel_nm
+            custom_revenue_amt = d.custom_revenue_amt, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            custom_event_dttm_tz = d.custom_event_dttm_tz, custom_event_dttm = d.custom_event_dttm, 
+            visit_id_hex = d.visit_id_hex, visit_id = d.visit_id, 
+            session_id_hex = d.session_id_hex, session_id = d.session_id, 
+            reserved_2_txt = d.reserved_2_txt, reserved_1_txt = d.reserved_1_txt, 
+            page_id = d.page_id, mobile_app_id = d.mobile_app_id, 
+            identity_id = d.identity_id, event_type_nm = d.event_type_nm, 
+            event_source_cd = d.event_source_cd, event_nm = d.event_nm, 
+            event_key_cd = d.event_key_cd, event_designed_id = d.event_designed_id, 
+            detail_id_hex = d.detail_id_hex, detail_id = d.detail_id, 
+            custom_events_sk = d.custom_events_sk, custom_event_nm = d.custom_event_nm, 
+            custom_event_group_nm = d.custom_event_group_nm, channel_user_id = d.channel_user_id, 
+            channel_nm = d.channel_nm
          WHEN NOT MATCHED THEN INSERT (
             custom_revenue_amt, properties_map_doc, load_dttm, 
-            custom_event_dttm, custom_event_dttm_tz, visit_id_hex, visit_id, 
+            custom_event_dttm_tz, custom_event_dttm, visit_id_hex, visit_id, 
             session_id_hex, session_id, reserved_2_txt, reserved_1_txt, 
             page_id, mobile_app_id, identity_id, event_type_nm, 
             event_source_cd, event_nm, event_key_cd, event_id, 
@@ -1630,12 +1662,12 @@
             custom_event_nm, custom_event_group_nm, channel_user_id, channel_nm
          ) VALUES (
             d.custom_revenue_amt, d.properties_map_doc, d.load_dttm, 
-            d.custom_event_dttm, d.custom_event_dttm_tz, d.visit_id_hex, d.visit_id, 
+            d.custom_event_dttm_tz, d.custom_event_dttm, d.visit_id_hex, d.visit_id, 
             d.session_id_hex, d.session_id, d.reserved_2_txt, d.reserved_1_txt, 
             d.page_id, d.mobile_app_id, d.identity_id, d.event_type_nm, 
             d.event_source_cd, d.event_nm, d.event_key_cd, d.event_id, 
             d.event_designed_id, d.detail_id_hex, d.detail_id, d.custom_events_sk, 
-            d.custom_event_nm, d.custom_event_group_nm, d.channel_user_id, d.channel_nm  );) BY &database.;
+            d.custom_event_nm, d.custom_event_group_nm, d.channel_user_id, d.channel_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : CUSTOM_EVENTS_tmp , CUSTOM_EVENTS , err_macro=SYSDBRC);
@@ -1645,6 +1677,8 @@
          DROP TABLE &tmplib..CUSTOM_EVENTS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.CUSTOM_EVENTS_tmp ;run;
+   proc delete data=work.CUSTOM_EVENTS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CUSTOM_EVENTS;
@@ -1691,7 +1725,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..CUSTOM_EVENTS_EXT_tmp FROM &dbschema..CUSTOM_EVENTS_EXT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..CUSTOM_EVENTS_EXT_tmp as select * from &dbschema..CUSTOM_EVENTS_EXT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : CUSTOM_EVENTS_EXT_tmp , CUSTOM_EVENTS_EXT , err_macro=SYSDBRC);
@@ -1708,18 +1742,18 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..CUSTOM_EVENTS_EXT AS b USING &tmpdbschema..CUSTOM_EVENTS_EXT_tmp AS d ON (
-            b.custom_events_sk = d.custom_events_sk )
+         EXECUTE (MERGE INTO &dbschema..CUSTOM_EVENTS_EXT USING &tmpdbschema..CUSTOM_EVENTS_EXT_tmp AS d ON (
+            CUSTOM_EVENTS_EXT.custom_events_sk = d.custom_events_sk )
          WHEN MATCHED THEN
          UPDATE SET
-            b.custom_revenue_amt = d.custom_revenue_amt, 
-            b.load_dttm = d.load_dttm, b.event_designed_id = d.event_designed_id
+            custom_revenue_amt = d.custom_revenue_amt, 
+            load_dttm = d.load_dttm, event_designed_id = d.event_designed_id
          WHEN NOT MATCHED THEN INSERT (
             custom_revenue_amt, load_dttm, event_designed_id, 
             custom_events_sk
          ) VALUES (
             d.custom_revenue_amt, d.load_dttm, d.event_designed_id, 
-            d.custom_events_sk  );) BY &database.;
+            d.custom_events_sk  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : CUSTOM_EVENTS_EXT_tmp , CUSTOM_EVENTS_EXT , err_macro=SYSDBRC);
@@ -1729,6 +1763,8 @@
          DROP TABLE &tmplib..CUSTOM_EVENTS_EXT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.CUSTOM_EVENTS_EXT_tmp ;run;
+   proc delete data=work.CUSTOM_EVENTS_EXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..CUSTOM_EVENTS_EXT;
@@ -1771,7 +1807,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DAILY_USAGE_tmp FROM &dbschema..DAILY_USAGE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DAILY_USAGE_tmp as select * from &dbschema..DAILY_USAGE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DAILY_USAGE_tmp , DAILY_USAGE , err_macro=SYSDBRC);
@@ -1788,44 +1824,47 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DAILY_USAGE AS b USING &tmpdbschema..DAILY_USAGE_tmp AS d ON (
-            b.event_day = d.event_day )
+         EXECUTE (MERGE INTO &dbschema..DAILY_USAGE USING &tmpdbschema..DAILY_USAGE_tmp AS d ON (
+            DAILY_USAGE.event_day = d.event_day )
          WHEN MATCHED THEN
          UPDATE SET
-            b.customer_profiles_processed_str = d.customer_profiles_processed_str, 
-            b.bc_subjcnt_str = d.bc_subjcnt_str, b.advertising_members_cnt_str = d.advertising_members_cnt_str, 
-            b.api_usage_str = d.api_usage_str, b.web_impr_cnt = d.web_impr_cnt, 
-            b.facebook_ads_cnt = d.facebook_ads_cnt, b.sms_frag_cnt = d.sms_frag_cnt, 
-            b.mobile_in_app_msg_cnt = d.mobile_in_app_msg_cnt, b.mobile_push_cnt = d.mobile_push_cnt, 
-            b.mob_sesn_cnt = d.mob_sesn_cnt, b.mob_impr_cnt = d.mob_impr_cnt, 
-            b.linkedin_ads_cnt = d.linkedin_ads_cnt, b.email_send_cnt = d.email_send_cnt, 
-            b.audience_usage_cnt = d.audience_usage_cnt, b.email_preview_cnt = d.email_preview_cnt, 
-            b.dm_destinations_total_id_cnt = d.dm_destinations_total_id_cnt, b.mai_scored_project_cnt = d.mai_scored_project_cnt, 
-            b.google_ads_cnt = d.google_ads_cnt, b.outbound_api_cnt = d.outbound_api_cnt, 
-            b.sms_output_result_cnt = d.sms_output_result_cnt, b.web_sesn_cnt = d.web_sesn_cnt, 
-            b.plan_users_cnt = d.plan_users_cnt, b.sms_send_cnt = d.sms_send_cnt, 
-            b.dm_destinations_total_row_cnt = d.dm_destinations_total_row_cnt, b.db_size = d.db_size, 
-            b.asset_size = d.asset_size, b.admin_user_cnt = d.admin_user_cnt, 
-            b.sms_output_result_str = d.sms_output_result_str, b.sms_send_str = d.sms_send_str, 
-            b.sms_frag_str = d.sms_frag_str
+            advertising_members_cnt_str = d.advertising_members_cnt_str, 
+            customer_profiles_processed_str = d.customer_profiles_processed_str, api_usage_str = d.api_usage_str, 
+            bc_subjcnt_str = d.bc_subjcnt_str, audience_usage_cnt = d.audience_usage_cnt, 
+            ae_destinations_total_row_cnt = d.ae_destinations_total_row_cnt, mob_impr_cnt = d.mob_impr_cnt, 
+            web_impr_cnt = d.web_impr_cnt, email_preview_cnt = d.email_preview_cnt, 
+            sms_output_result_cnt = d.sms_output_result_cnt, linkedin_ads_cnt = d.linkedin_ads_cnt, 
+            mobile_in_app_msg_cnt = d.mobile_in_app_msg_cnt, facebook_ads_cnt = d.facebook_ads_cnt, 
+            google_ads_cnt = d.google_ads_cnt, email_send_cnt = d.email_send_cnt, 
+            sms_send_cnt = d.sms_send_cnt, dm_destinations_total_row_cnt = d.dm_destinations_total_row_cnt, 
+            plan_users_cnt = d.plan_users_cnt, mob_sesn_cnt = d.mob_sesn_cnt, 
+            ae_destinations_total_id_cnt = d.ae_destinations_total_id_cnt, web_sesn_cnt = d.web_sesn_cnt, 
+            outbound_api_cnt = d.outbound_api_cnt, mobile_push_cnt = d.mobile_push_cnt, 
+            mai_scored_project_cnt = d.mai_scored_project_cnt, dm_destinations_total_id_cnt = d.dm_destinations_total_id_cnt, 
+            sms_frag_cnt = d.sms_frag_cnt, db_size = d.db_size, 
+            asset_size = d.asset_size, admin_user_cnt = d.admin_user_cnt, 
+            sms_output_result_str = d.sms_output_result_str, sms_frag_str = d.sms_frag_str, 
+            sms_send_str = d.sms_send_str
          WHEN NOT MATCHED THEN INSERT (
-            customer_profiles_processed_str, bc_subjcnt_str, advertising_members_cnt_str, 
-            api_usage_str, web_impr_cnt, facebook_ads_cnt, sms_frag_cnt, 
-            mobile_in_app_msg_cnt, mobile_push_cnt, mob_sesn_cnt, mob_impr_cnt, 
-            linkedin_ads_cnt, email_send_cnt, audience_usage_cnt, email_preview_cnt, 
-            dm_destinations_total_id_cnt, mai_scored_project_cnt, google_ads_cnt, outbound_api_cnt, 
-            sms_output_result_cnt, web_sesn_cnt, plan_users_cnt, sms_send_cnt, 
-            dm_destinations_total_row_cnt, db_size, asset_size, admin_user_cnt, 
-            sms_output_result_str, sms_send_str, sms_frag_str, event_day
+            advertising_members_cnt_str, customer_profiles_processed_str, api_usage_str, 
+            bc_subjcnt_str, audience_usage_cnt, ae_destinations_total_row_cnt, mob_impr_cnt, 
+            web_impr_cnt, email_preview_cnt, sms_output_result_cnt, linkedin_ads_cnt, 
+            mobile_in_app_msg_cnt, facebook_ads_cnt, google_ads_cnt, email_send_cnt, 
+            sms_send_cnt, dm_destinations_total_row_cnt, plan_users_cnt, mob_sesn_cnt, 
+            ae_destinations_total_id_cnt, web_sesn_cnt, outbound_api_cnt, mobile_push_cnt, 
+            mai_scored_project_cnt, dm_destinations_total_id_cnt, sms_frag_cnt, db_size, 
+            asset_size, admin_user_cnt, sms_output_result_str, sms_frag_str, 
+            sms_send_str, event_day
          ) VALUES (
-            d.customer_profiles_processed_str, d.bc_subjcnt_str, d.advertising_members_cnt_str, 
-            d.api_usage_str, d.web_impr_cnt, d.facebook_ads_cnt, d.sms_frag_cnt, 
-            d.mobile_in_app_msg_cnt, d.mobile_push_cnt, d.mob_sesn_cnt, d.mob_impr_cnt, 
-            d.linkedin_ads_cnt, d.email_send_cnt, d.audience_usage_cnt, d.email_preview_cnt, 
-            d.dm_destinations_total_id_cnt, d.mai_scored_project_cnt, d.google_ads_cnt, d.outbound_api_cnt, 
-            d.sms_output_result_cnt, d.web_sesn_cnt, d.plan_users_cnt, d.sms_send_cnt, 
-            d.dm_destinations_total_row_cnt, d.db_size, d.asset_size, d.admin_user_cnt, 
-            d.sms_output_result_str, d.sms_send_str, d.sms_frag_str, d.event_day  );) BY &database.;
+            d.advertising_members_cnt_str, d.customer_profiles_processed_str, d.api_usage_str, 
+            d.bc_subjcnt_str, d.audience_usage_cnt, d.ae_destinations_total_row_cnt, d.mob_impr_cnt, 
+            d.web_impr_cnt, d.email_preview_cnt, d.sms_output_result_cnt, d.linkedin_ads_cnt, 
+            d.mobile_in_app_msg_cnt, d.facebook_ads_cnt, d.google_ads_cnt, d.email_send_cnt, 
+            d.sms_send_cnt, d.dm_destinations_total_row_cnt, d.plan_users_cnt, d.mob_sesn_cnt, 
+            d.ae_destinations_total_id_cnt, d.web_sesn_cnt, d.outbound_api_cnt, d.mobile_push_cnt, 
+            d.mai_scored_project_cnt, d.dm_destinations_total_id_cnt, d.sms_frag_cnt, d.db_size, 
+            d.asset_size, d.admin_user_cnt, d.sms_output_result_str, d.sms_frag_str, 
+            d.sms_send_str, d.event_day  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DAILY_USAGE_tmp , DAILY_USAGE , err_macro=SYSDBRC);
@@ -1835,6 +1874,8 @@
          DROP TABLE &tmplib..DAILY_USAGE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DAILY_USAGE_tmp ;run;
+   proc delete data=work.DAILY_USAGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DAILY_USAGE;
@@ -1881,7 +1922,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DATA_VIEW_DETAILS_tmp FROM &dbschema..DATA_VIEW_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DATA_VIEW_DETAILS_tmp as select * from &dbschema..DATA_VIEW_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DATA_VIEW_DETAILS_tmp , DATA_VIEW_DETAILS , err_macro=SYSDBRC);
@@ -1898,20 +1939,20 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DATA_VIEW_DETAILS AS b USING &tmpdbschema..DATA_VIEW_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..DATA_VIEW_DETAILS USING &tmpdbschema..DATA_VIEW_DETAILS_tmp AS d ON (
+            DATA_VIEW_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.total_cost_amt = d.total_cost_amt, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.data_view_dttm_tz = d.data_view_dttm_tz, b.data_view_dttm = d.data_view_dttm, 
-            b.visit_id_hex = d.visit_id_hex, b.visit_id = d.visit_id, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.parent_event_designed_id = d.parent_event_designed_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.detail_id_hex = d.detail_id_hex, b.detail_id = d.detail_id, 
-            b.channel_user_id = d.channel_user_id
+            total_cost_amt = d.total_cost_amt, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            data_view_dttm_tz = d.data_view_dttm_tz, data_view_dttm = d.data_view_dttm, 
+            visit_id_hex = d.visit_id_hex, visit_id = d.visit_id, 
+            session_id_hex = d.session_id_hex, session_id = d.session_id, 
+            reserved_2_txt = d.reserved_2_txt, reserved_1_txt = d.reserved_1_txt, 
+            parent_event_designed_id = d.parent_event_designed_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            detail_id_hex = d.detail_id_hex, detail_id = d.detail_id, 
+            channel_user_id = d.channel_user_id
          WHEN NOT MATCHED THEN INSERT (
             total_cost_amt, properties_map_doc, load_dttm, 
             data_view_dttm_tz, data_view_dttm, visit_id_hex, visit_id, 
@@ -1923,7 +1964,7 @@
             d.data_view_dttm_tz, d.data_view_dttm, d.visit_id_hex, d.visit_id, 
             d.session_id_hex, d.session_id, d.reserved_2_txt, d.reserved_1_txt, 
             d.parent_event_designed_id, d.identity_id, d.event_nm, d.event_id, 
-            d.event_designed_id, d.detail_id_hex, d.detail_id, d.channel_user_id  );) BY &database.;
+            d.event_designed_id, d.detail_id_hex, d.detail_id, d.channel_user_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DATA_VIEW_DETAILS_tmp , DATA_VIEW_DETAILS , err_macro=SYSDBRC);
@@ -1933,6 +1974,8 @@
          DROP TABLE &tmplib..DATA_VIEW_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DATA_VIEW_DETAILS_tmp ;run;
+   proc delete data=work.DATA_VIEW_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DATA_VIEW_DETAILS;
@@ -1975,7 +2018,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_ADV_CAMPAIGN_VISITORS_tmp FROM &dbschema..DBT_ADV_CAMPAIGN_VISITORS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_ADV_CAMPAIGN_VISITORS_tmp as select * from &dbschema..DBT_ADV_CAMPAIGN_VISITORS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_ADV_CAMPAIGN_VISITORS_tmp , DBT_ADV_CAMPAIGN_VISITORS , err_macro=SYSDBRC);
@@ -1992,55 +2035,55 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_ADV_CAMPAIGN_VISITORS AS b USING &tmpdbschema..DBT_ADV_CAMPAIGN_VISITORS_tmp AS d ON (
-            b.visit_id = d.visit_id AND 
-            b.session_id = d.session_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_ADV_CAMPAIGN_VISITORS USING &tmpdbschema..DBT_ADV_CAMPAIGN_VISITORS_tmp AS d ON (
+            DBT_ADV_CAMPAIGN_VISITORS.visit_id = d.visit_id AND 
+            DBT_ADV_CAMPAIGN_VISITORS.session_id = d.session_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.ge_longitude = d.ge_longitude, 
-            b.rv_revenue = d.rv_revenue, b.ge_latitude = d.ge_latitude, 
-            b.co_conversions = d.co_conversions, b.page_views = d.page_views, 
-            b.average_visit_duration = d.average_visit_duration, b.visits = d.visits, 
-            b.new_visitors = d.new_visitors, b.return_visitors = d.return_visitors, 
-            b.bouncers = d.bouncers, b.session_start_dttm = d.session_start_dttm, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.visit_dttm_tz = d.visit_dttm_tz, 
-            b.session_complete_load_dttm = d.session_complete_load_dttm, b.visit_dttm = d.visit_dttm, 
-            b.visitor_type = d.visitor_type, b.visitor_id = d.visitor_id, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.visit_origination_name = d.visit_origination_name, 
-            b.visit_origination_creative = d.visit_origination_creative, b.se_external_search_engine_domain = d.se_external_search_engine_domain, 
-            b.se_external_search_engine = d.se_external_search_engine, b.se_external_search_engine_phrase = d.se_external_search_engine_phrase, 
-            b.pl_device_operating_system = d.pl_device_operating_system, b.visit_origination_placement = d.visit_origination_placement, 
-            b.landing_page_url_domain = d.landing_page_url_domain, b.landing_page_url = d.landing_page_url, 
-            b.visit_origination_type = d.visit_origination_type, b.landing_page = d.landing_page, 
-            b.ge_state_region = d.ge_state_region, b.ge_country = d.ge_country, 
-            b.ge_city = d.ge_city, b.device_type = d.device_type, 
-            b.device_name = d.device_name, b.cu_customer_id = d.cu_customer_id, 
-            b.br_browser_version = d.br_browser_version, b.br_browser_name = d.br_browser_name, 
-            b.bouncer = d.bouncer
+            rv_revenue = d.rv_revenue, 
+            ge_latitude = d.ge_latitude, ge_longitude = d.ge_longitude, 
+            new_visitors = d.new_visitors, visits = d.visits, 
+            bouncers = d.bouncers, average_visit_duration = d.average_visit_duration, 
+            page_views = d.page_views, return_visitors = d.return_visitors, 
+            co_conversions = d.co_conversions, visit_dttm_tz = d.visit_dttm_tz, 
+            visit_dttm = d.visit_dttm, session_complete_load_dttm = d.session_complete_load_dttm, 
+            session_start_dttm = d.session_start_dttm, session_start_dttm_tz = d.session_start_dttm_tz, 
+            visitor_id = d.visitor_id, visit_origination_type = d.visit_origination_type, 
+            visit_origination_tracking_code = d.visit_origination_tracking_code, visit_origination_placement = d.visit_origination_placement, 
+            visit_origination_name = d.visit_origination_name, se_external_search_engine_domain = d.se_external_search_engine_domain, 
+            se_external_search_engine = d.se_external_search_engine, se_external_search_engine_phrase = d.se_external_search_engine_phrase, 
+            pl_device_operating_system = d.pl_device_operating_system, visit_origination_creative = d.visit_origination_creative, 
+            landing_page_url_domain = d.landing_page_url_domain, landing_page_url = d.landing_page_url, 
+            visitor_type = d.visitor_type, landing_page = d.landing_page, 
+            ge_state_region = d.ge_state_region, ge_country = d.ge_country, 
+            ge_city = d.ge_city, device_type = d.device_type, 
+            device_name = d.device_name, cu_customer_id = d.cu_customer_id, 
+            br_browser_version = d.br_browser_version, br_browser_name = d.br_browser_name, 
+            bouncer = d.bouncer
          WHEN NOT MATCHED THEN INSERT (
-            ge_longitude, rv_revenue, ge_latitude, 
-            co_conversions, page_views, average_visit_duration, visits, 
-            new_visitors, return_visitors, bouncers, session_start_dttm, 
-            session_start_dttm_tz, visit_dttm_tz, session_complete_load_dttm, visit_dttm, 
-            visitor_type, visitor_id, visit_origination_tracking_code, visit_origination_name, 
-            visit_origination_creative, visit_id, se_external_search_engine_domain, se_external_search_engine, 
-            se_external_search_engine_phrase, session_id, pl_device_operating_system, visit_origination_placement, 
-            landing_page_url_domain, landing_page_url, visit_origination_type, landing_page, 
+            rv_revenue, ge_latitude, ge_longitude, 
+            new_visitors, visits, bouncers, average_visit_duration, 
+            page_views, return_visitors, co_conversions, visit_dttm_tz, 
+            visit_dttm, session_complete_load_dttm, session_start_dttm, session_start_dttm_tz, 
+            visitor_id, visit_origination_type, visit_origination_tracking_code, visit_origination_placement, 
+            visit_origination_name, visit_id, se_external_search_engine_domain, se_external_search_engine, 
+            se_external_search_engine_phrase, session_id, pl_device_operating_system, visit_origination_creative, 
+            landing_page_url_domain, landing_page_url, visitor_type, landing_page, 
             ge_state_region, ge_country, ge_city, device_type, 
             device_name, cu_customer_id, br_browser_version, br_browser_name, 
             bouncer
          ) VALUES (
-            d.ge_longitude, d.rv_revenue, d.ge_latitude, 
-            d.co_conversions, d.page_views, d.average_visit_duration, d.visits, 
-            d.new_visitors, d.return_visitors, d.bouncers, d.session_start_dttm, 
-            d.session_start_dttm_tz, d.visit_dttm_tz, d.session_complete_load_dttm, d.visit_dttm, 
-            d.visitor_type, d.visitor_id, d.visit_origination_tracking_code, d.visit_origination_name, 
-            d.visit_origination_creative, d.visit_id, d.se_external_search_engine_domain, d.se_external_search_engine, 
-            d.se_external_search_engine_phrase, d.session_id, d.pl_device_operating_system, d.visit_origination_placement, 
-            d.landing_page_url_domain, d.landing_page_url, d.visit_origination_type, d.landing_page, 
+            d.rv_revenue, d.ge_latitude, d.ge_longitude, 
+            d.new_visitors, d.visits, d.bouncers, d.average_visit_duration, 
+            d.page_views, d.return_visitors, d.co_conversions, d.visit_dttm_tz, 
+            d.visit_dttm, d.session_complete_load_dttm, d.session_start_dttm, d.session_start_dttm_tz, 
+            d.visitor_id, d.visit_origination_type, d.visit_origination_tracking_code, d.visit_origination_placement, 
+            d.visit_origination_name, d.visit_id, d.se_external_search_engine_domain, d.se_external_search_engine, 
+            d.se_external_search_engine_phrase, d.session_id, d.pl_device_operating_system, d.visit_origination_creative, 
+            d.landing_page_url_domain, d.landing_page_url, d.visitor_type, d.landing_page, 
             d.ge_state_region, d.ge_country, d.ge_city, d.device_type, 
             d.device_name, d.cu_customer_id, d.br_browser_version, d.br_browser_name, 
-            d.bouncer  );) BY &database.;
+            d.bouncer  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_ADV_CAMPAIGN_VISITORS_tmp , DBT_ADV_CAMPAIGN_VISITORS , err_macro=SYSDBRC);
@@ -2050,6 +2093,8 @@
          DROP TABLE &tmplib..DBT_ADV_CAMPAIGN_VISITORS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_ADV_CAMPAIGN_VISITORS_tmp ;run;
+   proc delete data=work.DBT_ADV_CAMPAIGN_VISITORS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_ADV_CAMPAIGN_VISITORS;
@@ -2092,7 +2137,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_BUSINESS_PROCESS_tmp FROM &dbschema..DBT_BUSINESS_PROCESS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_BUSINESS_PROCESS_tmp as select * from &dbschema..DBT_BUSINESS_PROCESS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_BUSINESS_PROCESS_tmp , DBT_BUSINESS_PROCESS , err_macro=SYSDBRC);
@@ -2109,44 +2154,44 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_BUSINESS_PROCESS AS b USING &tmpdbschema..DBT_BUSINESS_PROCESS_tmp AS d ON (
-            b.bus_process_started_dttm = d.bus_process_started_dttm AND 
-            b.session_id = d.session_id AND b.business_process_name = d.business_process_name AND 
-            b.business_process_step_name = d.business_process_step_name )
+         EXECUTE (MERGE INTO &dbschema..DBT_BUSINESS_PROCESS USING &tmpdbschema..DBT_BUSINESS_PROCESS_tmp AS d ON (
+            DBT_BUSINESS_PROCESS.bus_process_started_dttm = d.bus_process_started_dttm AND 
+            DBT_BUSINESS_PROCESS.session_id = d.session_id AND DBT_BUSINESS_PROCESS.business_process_name = d.business_process_name AND 
+            DBT_BUSINESS_PROCESS.business_process_step_name = d.business_process_step_name )
          WHEN MATCHED THEN
          UPDATE SET
-            b.processes_abandoned = d.processes_abandoned, 
-            b.processes_completed = d.processes_completed, b.steps = d.steps, 
-            b.steps_completed = d.steps_completed, b.steps_abandoned = d.steps_abandoned, 
-            b.processes = d.processes, b.last_step = d.last_step, 
-            b.step_count = d.step_count, b.bus_process_started_dttm_tz = d.bus_process_started_dttm_tz, 
-            b.session_start_dttm = d.session_start_dttm, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.visitor_type = d.visitor_type, 
-            b.visit_origination_type = d.visit_origination_type, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visit_origination_creative = d.visit_origination_creative, b.device_type = d.device_type, 
-            b.cu_customer_id = d.cu_customer_id, b.business_process_attribute_2 = d.business_process_attribute_2, 
-            b.business_process_attribute_1 = d.business_process_attribute_1, b.bouncer = d.bouncer, 
-            b.device_name = d.device_name, b.visit_id = d.visit_id, 
-            b.visit_origination_name = d.visit_origination_name, b.visit_origination_tracking_code = d.visit_origination_tracking_code, 
-            b.visitor_id = d.visitor_id
+            last_step = d.last_step, 
+            step_count = d.step_count, processes_completed = d.processes_completed, 
+            steps_completed = d.steps_completed, steps_abandoned = d.steps_abandoned, 
+            steps = d.steps, processes_abandoned = d.processes_abandoned, 
+            processes = d.processes, session_start_dttm = d.session_start_dttm, 
+            session_start_dttm_tz = d.session_start_dttm_tz, bus_process_started_dttm_tz = d.bus_process_started_dttm_tz, 
+            session_complete_load_dttm = d.session_complete_load_dttm, visitor_type = d.visitor_type, 
+            visit_origination_type = d.visit_origination_type, visit_origination_placement = d.visit_origination_placement, 
+            visit_origination_creative = d.visit_origination_creative, device_type = d.device_type, 
+            device_name = d.device_name, cu_customer_id = d.cu_customer_id, 
+            business_process_attribute_1 = d.business_process_attribute_1, bouncer = d.bouncer, 
+            business_process_attribute_2 = d.business_process_attribute_2, visit_id = d.visit_id, 
+            visit_origination_name = d.visit_origination_name, visit_origination_tracking_code = d.visit_origination_tracking_code, 
+            visitor_id = d.visitor_id
          WHEN NOT MATCHED THEN INSERT (
-            processes_abandoned, processes_completed, steps, 
-            steps_completed, steps_abandoned, processes, last_step, 
-            step_count, bus_process_started_dttm_tz, session_start_dttm, bus_process_started_dttm, 
-            session_complete_load_dttm, session_start_dttm_tz, visitor_type, visit_origination_type, 
+            last_step, step_count, processes_completed, 
+            steps_completed, steps_abandoned, steps, processes_abandoned, 
+            processes, bus_process_started_dttm, session_start_dttm, session_start_dttm_tz, 
+            bus_process_started_dttm_tz, session_complete_load_dttm, visitor_type, visit_origination_type, 
             visit_origination_placement, visit_origination_creative, session_id, device_type, 
-            cu_customer_id, business_process_name, business_process_attribute_2, business_process_attribute_1, 
-            bouncer, business_process_step_name, device_name, visit_id, 
+            device_name, cu_customer_id, business_process_name, business_process_attribute_1, 
+            bouncer, business_process_attribute_2, business_process_step_name, visit_id, 
             visit_origination_name, visit_origination_tracking_code, visitor_id
          ) VALUES (
-            d.processes_abandoned, d.processes_completed, d.steps, 
-            d.steps_completed, d.steps_abandoned, d.processes, d.last_step, 
-            d.step_count, d.bus_process_started_dttm_tz, d.session_start_dttm, d.bus_process_started_dttm, 
-            d.session_complete_load_dttm, d.session_start_dttm_tz, d.visitor_type, d.visit_origination_type, 
+            d.last_step, d.step_count, d.processes_completed, 
+            d.steps_completed, d.steps_abandoned, d.steps, d.processes_abandoned, 
+            d.processes, d.bus_process_started_dttm, d.session_start_dttm, d.session_start_dttm_tz, 
+            d.bus_process_started_dttm_tz, d.session_complete_load_dttm, d.visitor_type, d.visit_origination_type, 
             d.visit_origination_placement, d.visit_origination_creative, d.session_id, d.device_type, 
-            d.cu_customer_id, d.business_process_name, d.business_process_attribute_2, d.business_process_attribute_1, 
-            d.bouncer, d.business_process_step_name, d.device_name, d.visit_id, 
-            d.visit_origination_name, d.visit_origination_tracking_code, d.visitor_id  );) BY &database.;
+            d.device_name, d.cu_customer_id, d.business_process_name, d.business_process_attribute_1, 
+            d.bouncer, d.business_process_attribute_2, d.business_process_step_name, d.visit_id, 
+            d.visit_origination_name, d.visit_origination_tracking_code, d.visitor_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_BUSINESS_PROCESS_tmp , DBT_BUSINESS_PROCESS , err_macro=SYSDBRC);
@@ -2156,6 +2201,8 @@
          DROP TABLE &tmplib..DBT_BUSINESS_PROCESS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_BUSINESS_PROCESS_tmp ;run;
+   proc delete data=work.DBT_BUSINESS_PROCESS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_BUSINESS_PROCESS;
@@ -2198,7 +2245,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_CONTENT_tmp FROM &dbschema..DBT_CONTENT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_CONTENT_tmp as select * from &dbschema..DBT_CONTENT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_CONTENT_tmp , DBT_CONTENT , err_macro=SYSDBRC);
@@ -2215,44 +2262,44 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_CONTENT AS b USING &tmpdbschema..DBT_CONTENT_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_CONTENT USING &tmpdbschema..DBT_CONTENT_tmp AS d ON (
+            DBT_CONTENT.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.total_page_view_time = d.total_page_view_time, 
-            b.entry_pages = d.entry_pages, b.visits = d.visits, 
-            b.views = d.views, b.active_page_view_time = d.active_page_view_time, 
-            b.bouncers = d.bouncers, b.exit_pages = d.exit_pages, 
-            b.session_start_dttm = d.session_start_dttm, b.detail_dttm = d.detail_dttm, 
-            b.detail_dttm_tz = d.detail_dttm_tz, b.session_start_dttm_tz = d.session_start_dttm_tz, 
-            b.session_complete_load_dttm = d.session_complete_load_dttm, b.visitor_type = d.visitor_type, 
-            b.visitor_id = d.visitor_id, b.visit_origination_type = d.visit_origination_type, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visit_origination_creative = d.visit_origination_creative, b.session_id = d.session_id, 
-            b.pg_page_url = d.pg_page_url, b.pg_page = d.pg_page, 
-            b.pg_domain_name = d.pg_domain_name, b.device_name = d.device_name, 
-            b.cu_customer_id = d.cu_customer_id, b.class1_id = d.class1_id, 
-            b.bouncer = d.bouncer, b.class2_id = d.class2_id, 
-            b.device_type = d.device_type, b.visit_id = d.visit_id, 
-            b.visit_origination_name = d.visit_origination_name
+            total_page_view_time = d.total_page_view_time, 
+            active_page_view_time = d.active_page_view_time, exit_pages = d.exit_pages, 
+            visits = d.visits, views = d.views, 
+            entry_pages = d.entry_pages, bouncers = d.bouncers, 
+            session_complete_load_dttm = d.session_complete_load_dttm, session_start_dttm_tz = d.session_start_dttm_tz, 
+            session_start_dttm = d.session_start_dttm, detail_dttm = d.detail_dttm, 
+            detail_dttm_tz = d.detail_dttm_tz, visitor_type = d.visitor_type, 
+            visitor_id = d.visitor_id, visit_origination_type = d.visit_origination_type, 
+            visit_origination_placement = d.visit_origination_placement, visit_origination_creative = d.visit_origination_creative, 
+            session_id = d.session_id, pg_page_url = d.pg_page_url, 
+            pg_domain_name = d.pg_domain_name, device_name = d.device_name, 
+            cu_customer_id = d.cu_customer_id, class2_id = d.class2_id, 
+            class1_id = d.class1_id, bouncer = d.bouncer, 
+            device_type = d.device_type, pg_page = d.pg_page, 
+            visit_id = d.visit_id, visit_origination_name = d.visit_origination_name, 
+            visit_origination_tracking_code = d.visit_origination_tracking_code
          WHEN NOT MATCHED THEN INSERT (
-            total_page_view_time, entry_pages, visits, 
-            views, active_page_view_time, bouncers, exit_pages, 
-            session_start_dttm, detail_dttm, detail_dttm_tz, session_start_dttm_tz, 
-            session_complete_load_dttm, visitor_type, visitor_id, visit_origination_type, 
-            visit_origination_tracking_code, visit_origination_placement, visit_origination_creative, session_id, 
-            pg_page_url, pg_page, pg_domain_name, device_name, 
-            cu_customer_id, class1_id, bouncer, class2_id, 
-            detail_id, device_type, visit_id, visit_origination_name
+            total_page_view_time, active_page_view_time, exit_pages, 
+            visits, views, entry_pages, bouncers, 
+            session_complete_load_dttm, session_start_dttm_tz, session_start_dttm, detail_dttm, 
+            detail_dttm_tz, visitor_type, visitor_id, visit_origination_type, 
+            visit_origination_placement, visit_origination_creative, session_id, pg_page_url, 
+            pg_domain_name, device_name, cu_customer_id, class2_id, 
+            class1_id, bouncer, detail_id, device_type, 
+            pg_page, visit_id, visit_origination_name, visit_origination_tracking_code
          ) VALUES (
-            d.total_page_view_time, d.entry_pages, d.visits, 
-            d.views, d.active_page_view_time, d.bouncers, d.exit_pages, 
-            d.session_start_dttm, d.detail_dttm, d.detail_dttm_tz, d.session_start_dttm_tz, 
-            d.session_complete_load_dttm, d.visitor_type, d.visitor_id, d.visit_origination_type, 
-            d.visit_origination_tracking_code, d.visit_origination_placement, d.visit_origination_creative, d.session_id, 
-            d.pg_page_url, d.pg_page, d.pg_domain_name, d.device_name, 
-            d.cu_customer_id, d.class1_id, d.bouncer, d.class2_id, 
-            d.detail_id, d.device_type, d.visit_id, d.visit_origination_name  );) BY &database.;
+            d.total_page_view_time, d.active_page_view_time, d.exit_pages, 
+            d.visits, d.views, d.entry_pages, d.bouncers, 
+            d.session_complete_load_dttm, d.session_start_dttm_tz, d.session_start_dttm, d.detail_dttm, 
+            d.detail_dttm_tz, d.visitor_type, d.visitor_id, d.visit_origination_type, 
+            d.visit_origination_placement, d.visit_origination_creative, d.session_id, d.pg_page_url, 
+            d.pg_domain_name, d.device_name, d.cu_customer_id, d.class2_id, 
+            d.class1_id, d.bouncer, d.detail_id, d.device_type, 
+            d.pg_page, d.visit_id, d.visit_origination_name, d.visit_origination_tracking_code  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_CONTENT_tmp , DBT_CONTENT , err_macro=SYSDBRC);
@@ -2262,6 +2309,8 @@
          DROP TABLE &tmplib..DBT_CONTENT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_CONTENT_tmp ;run;
+   proc delete data=work.DBT_CONTENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_CONTENT;
@@ -2294,17 +2343,17 @@
       %err_check (Failed to drop temporary DB table DBT_DOCUMENTS_tmp , DBT_DOCUMENTS_tmp );
    %end;
    %if &errFlag = 0 %then %do;
-      %check_duplicate_from_source(table_nm=DBT_DOCUMENTS , table_keys=%str(DETAIL_ID), out_table=work.DBT_DOCUMENTS );
+      %check_duplicate_from_source(table_nm=DBT_DOCUMENTS , table_keys=%str(DETAIL_ID,DOCUMENT_DOWNLOAD_DTTM,DO_PAGE_URL), out_table=work.DBT_DOCUMENTS );
       DATA work.DBT_DOCUMENTS_tmp ;
          SET work.DBT_DOCUMENTS ;
-         WHERE 1=1 AND DETAIL_ID IS NOT NULL;
+         WHERE 1=1 AND DETAIL_ID IS NOT NULL AND DOCUMENT_DOWNLOAD_DTTM IS NOT NULL AND DO_PAGE_URL IS NOT NULL;
       RUN;
       %err_check (Failed to prepare staging table : DBT_DOCUMENTS_tmp , DBT_DOCUMENTS_tmp );
    %end;
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_DOCUMENTS_tmp FROM &dbschema..DBT_DOCUMENTS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_DOCUMENTS_tmp as select * from &dbschema..DBT_DOCUMENTS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_DOCUMENTS_tmp , DBT_DOCUMENTS , err_macro=SYSDBRC);
@@ -2321,38 +2370,38 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_DOCUMENTS AS b USING &tmpdbschema..DBT_DOCUMENTS_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_DOCUMENTS USING &tmpdbschema..DBT_DOCUMENTS_tmp AS d ON (
+            DBT_DOCUMENTS.document_download_dttm = d.document_download_dttm AND 
+            DBT_DOCUMENTS.do_page_url = d.do_page_url AND DBT_DOCUMENTS.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.document_downloads = d.document_downloads, 
-            b.document_download_dttm = d.document_download_dttm, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.document_download_dttm_tz = d.document_download_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.visitor_type = d.visitor_type, 
-            b.visitor_id = d.visitor_id, b.visit_origination_type = d.visit_origination_type, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.visit_origination_name = d.visit_origination_name, 
-            b.visit_id = d.visit_id, b.do_page_url = d.do_page_url, 
-            b.device_type = d.device_type, b.class2_id = d.class2_id, 
-            b.bouncer = d.bouncer, b.class1_id = d.class1_id, 
-            b.cu_customer_id = d.cu_customer_id, b.device_name = d.device_name, 
-            b.do_page_description = d.do_page_description, b.session_id = d.session_id, 
-            b.visit_origination_creative = d.visit_origination_creative, b.visit_origination_placement = d.visit_origination_placement
+            document_downloads = d.document_downloads, 
+            session_complete_load_dttm = d.session_complete_load_dttm, document_download_dttm_tz = d.document_download_dttm_tz, 
+            session_start_dttm = d.session_start_dttm, session_start_dttm_tz = d.session_start_dttm_tz, 
+            visitor_type = d.visitor_type, visitor_id = d.visitor_id, 
+            visit_origination_type = d.visit_origination_type, visit_origination_tracking_code = d.visit_origination_tracking_code, 
+            visit_origination_name = d.visit_origination_name, visit_id = d.visit_id, 
+            session_id = d.session_id, device_type = d.device_type, 
+            cu_customer_id = d.cu_customer_id, class2_id = d.class2_id, 
+            bouncer = d.bouncer, class1_id = d.class1_id, 
+            device_name = d.device_name, do_page_description = d.do_page_description, 
+            visit_origination_creative = d.visit_origination_creative, visit_origination_placement = d.visit_origination_placement
          WHEN NOT MATCHED THEN INSERT (
-            document_downloads, document_download_dttm, session_complete_load_dttm, 
-            document_download_dttm_tz, session_start_dttm, session_start_dttm_tz, visitor_type, 
+            document_downloads, session_complete_load_dttm, document_download_dttm_tz, 
+            session_start_dttm, document_download_dttm, session_start_dttm_tz, visitor_type, 
             visitor_id, visit_origination_type, visit_origination_tracking_code, visit_origination_name, 
-            visit_id, do_page_url, device_type, detail_id, 
-            class2_id, bouncer, class1_id, cu_customer_id, 
-            device_name, do_page_description, session_id, visit_origination_creative, 
+            visit_id, session_id, do_page_url, device_type, 
+            detail_id, cu_customer_id, class2_id, bouncer, 
+            class1_id, device_name, do_page_description, visit_origination_creative, 
             visit_origination_placement
          ) VALUES (
-            d.document_downloads, d.document_download_dttm, d.session_complete_load_dttm, 
-            d.document_download_dttm_tz, d.session_start_dttm, d.session_start_dttm_tz, d.visitor_type, 
+            d.document_downloads, d.session_complete_load_dttm, d.document_download_dttm_tz, 
+            d.session_start_dttm, d.document_download_dttm, d.session_start_dttm_tz, d.visitor_type, 
             d.visitor_id, d.visit_origination_type, d.visit_origination_tracking_code, d.visit_origination_name, 
-            d.visit_id, d.do_page_url, d.device_type, d.detail_id, 
-            d.class2_id, d.bouncer, d.class1_id, d.cu_customer_id, 
-            d.device_name, d.do_page_description, d.session_id, d.visit_origination_creative, 
-            d.visit_origination_placement  );) BY &database.;
+            d.visit_id, d.session_id, d.do_page_url, d.device_type, 
+            d.detail_id, d.cu_customer_id, d.class2_id, d.bouncer, 
+            d.class1_id, d.device_name, d.do_page_description, d.visit_origination_creative, 
+            d.visit_origination_placement  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_DOCUMENTS_tmp , DBT_DOCUMENTS , err_macro=SYSDBRC);
@@ -2362,6 +2411,8 @@
          DROP TABLE &tmplib..DBT_DOCUMENTS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_DOCUMENTS_tmp ;run;
+   proc delete data=work.DBT_DOCUMENTS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_DOCUMENTS;
@@ -2404,7 +2455,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_ECOMMERCE_tmp FROM &dbschema..DBT_ECOMMERCE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_ECOMMERCE_tmp as select * from &dbschema..DBT_ECOMMERCE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_ECOMMERCE_tmp , DBT_ECOMMERCE , err_macro=SYSDBRC);
@@ -2421,51 +2472,51 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_ECOMMERCE AS b USING &tmpdbschema..DBT_ECOMMERCE_tmp AS d ON (
-            b.product_activity_dttm = d.product_activity_dttm AND 
-            b.visit_id = d.visit_id AND b.product_sku = d.product_sku AND 
-            b.product_name = d.product_name AND b.basket_id = d.basket_id AND 
-            b.product_id = d.product_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_ECOMMERCE USING &tmpdbschema..DBT_ECOMMERCE_tmp AS d ON (
+            DBT_ECOMMERCE.product_activity_dttm = d.product_activity_dttm AND 
+            DBT_ECOMMERCE.visit_id = d.visit_id AND DBT_ECOMMERCE.product_sku = d.product_sku AND 
+            DBT_ECOMMERCE.product_name = d.product_name AND DBT_ECOMMERCE.basket_id = d.basket_id AND 
+            DBT_ECOMMERCE.product_id = d.product_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.basket_removes_revenue = d.basket_removes_revenue, 
-            b.basket_adds_revenue = d.basket_adds_revenue, b.product_purchase_revenues = d.product_purchase_revenues, 
-            b.basket_adds_units = d.basket_adds_units, b.basket_adds = d.basket_adds, 
-            b.product_views = d.product_views, b.product_purchase_units = d.product_purchase_units, 
-            b.basket_removes_units = d.basket_removes_units, b.product_purchases = d.product_purchases, 
-            b.basket_removes = d.basket_removes, b.baskets_completed = d.baskets_completed, 
-            b.baskets_abandoned = d.baskets_abandoned, b.baskets_started = d.baskets_started, 
-            b.product_activity_dttm_tz = d.product_activity_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.session_complete_load_dttm = d.session_complete_load_dttm, b.session_start_dttm_tz = d.session_start_dttm_tz, 
-            b.visitor_id = d.visitor_id, b.visit_origination_tracking_code = d.visit_origination_tracking_code, 
-            b.visit_origination_name = d.visit_origination_name, b.product_group_name = d.product_group_name, 
-            b.device_name = d.device_name, b.bouncer = d.bouncer, 
-            b.cu_customer_id = d.cu_customer_id, b.device_type = d.device_type, 
-            b.session_id = d.session_id, b.visit_origination_creative = d.visit_origination_creative, 
-            b.visit_origination_placement = d.visit_origination_placement, b.visit_origination_type = d.visit_origination_type, 
-            b.visitor_type = d.visitor_type
+            product_purchase_revenues = d.product_purchase_revenues, 
+            basket_adds_revenue = d.basket_adds_revenue, basket_removes_revenue = d.basket_removes_revenue, 
+            basket_removes = d.basket_removes, basket_adds_units = d.basket_adds_units, 
+            product_purchases = d.product_purchases, basket_adds = d.basket_adds, 
+            product_views = d.product_views, product_purchase_units = d.product_purchase_units, 
+            basket_removes_units = d.basket_removes_units, baskets_started = d.baskets_started, 
+            baskets_abandoned = d.baskets_abandoned, baskets_completed = d.baskets_completed, 
+            session_start_dttm = d.session_start_dttm, product_activity_dttm_tz = d.product_activity_dttm_tz, 
+            session_start_dttm_tz = d.session_start_dttm_tz, session_complete_load_dttm = d.session_complete_load_dttm, 
+            visitor_id = d.visitor_id, visit_origination_type = d.visit_origination_type, 
+            visit_origination_tracking_code = d.visit_origination_tracking_code, visit_origination_name = d.visit_origination_name, 
+            product_group_name = d.product_group_name, device_name = d.device_name, 
+            bouncer = d.bouncer, cu_customer_id = d.cu_customer_id, 
+            device_type = d.device_type, session_id = d.session_id, 
+            visit_origination_creative = d.visit_origination_creative, visit_origination_placement = d.visit_origination_placement, 
+            visitor_type = d.visitor_type
          WHEN NOT MATCHED THEN INSERT (
-            basket_removes_revenue, basket_adds_revenue, product_purchase_revenues, 
-            basket_adds_units, basket_adds, product_views, product_purchase_units, 
-            basket_removes_units, product_purchases, basket_removes, baskets_completed, 
-            baskets_abandoned, baskets_started, product_activity_dttm, product_activity_dttm_tz, 
-            session_start_dttm, session_complete_load_dttm, session_start_dttm_tz, visitor_id, 
-            visit_origination_tracking_code, visit_origination_name, visit_id, product_sku, 
-            product_name, product_group_name, device_name, bouncer, 
-            basket_id, cu_customer_id, device_type, product_id, 
-            session_id, visit_origination_creative, visit_origination_placement, visit_origination_type, 
+            product_purchase_revenues, basket_adds_revenue, basket_removes_revenue, 
+            basket_removes, basket_adds_units, product_purchases, basket_adds, 
+            product_views, product_purchase_units, basket_removes_units, baskets_started, 
+            baskets_abandoned, baskets_completed, session_start_dttm, product_activity_dttm, 
+            product_activity_dttm_tz, session_start_dttm_tz, session_complete_load_dttm, visitor_id, 
+            visit_origination_type, visit_origination_tracking_code, visit_origination_name, visit_id, 
+            product_sku, product_name, product_group_name, device_name, 
+            bouncer, basket_id, cu_customer_id, device_type, 
+            product_id, session_id, visit_origination_creative, visit_origination_placement, 
             visitor_type
          ) VALUES (
-            d.basket_removes_revenue, d.basket_adds_revenue, d.product_purchase_revenues, 
-            d.basket_adds_units, d.basket_adds, d.product_views, d.product_purchase_units, 
-            d.basket_removes_units, d.product_purchases, d.basket_removes, d.baskets_completed, 
-            d.baskets_abandoned, d.baskets_started, d.product_activity_dttm, d.product_activity_dttm_tz, 
-            d.session_start_dttm, d.session_complete_load_dttm, d.session_start_dttm_tz, d.visitor_id, 
-            d.visit_origination_tracking_code, d.visit_origination_name, d.visit_id, d.product_sku, 
-            d.product_name, d.product_group_name, d.device_name, d.bouncer, 
-            d.basket_id, d.cu_customer_id, d.device_type, d.product_id, 
-            d.session_id, d.visit_origination_creative, d.visit_origination_placement, d.visit_origination_type, 
-            d.visitor_type  );) BY &database.;
+            d.product_purchase_revenues, d.basket_adds_revenue, d.basket_removes_revenue, 
+            d.basket_removes, d.basket_adds_units, d.product_purchases, d.basket_adds, 
+            d.product_views, d.product_purchase_units, d.basket_removes_units, d.baskets_started, 
+            d.baskets_abandoned, d.baskets_completed, d.session_start_dttm, d.product_activity_dttm, 
+            d.product_activity_dttm_tz, d.session_start_dttm_tz, d.session_complete_load_dttm, d.visitor_id, 
+            d.visit_origination_type, d.visit_origination_tracking_code, d.visit_origination_name, d.visit_id, 
+            d.product_sku, d.product_name, d.product_group_name, d.device_name, 
+            d.bouncer, d.basket_id, d.cu_customer_id, d.device_type, 
+            d.product_id, d.session_id, d.visit_origination_creative, d.visit_origination_placement, 
+            d.visitor_type  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_ECOMMERCE_tmp , DBT_ECOMMERCE , err_macro=SYSDBRC);
@@ -2475,6 +2526,8 @@
          DROP TABLE &tmplib..DBT_ECOMMERCE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_ECOMMERCE_tmp ;run;
+   proc delete data=work.DBT_ECOMMERCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_ECOMMERCE;
@@ -2517,7 +2570,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_FORMS_tmp FROM &dbschema..DBT_FORMS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_FORMS_tmp as select * from &dbschema..DBT_FORMS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_FORMS_tmp , DBT_FORMS , err_macro=SYSDBRC);
@@ -2534,39 +2587,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_FORMS AS b USING &tmpdbschema..DBT_FORMS_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_FORMS USING &tmpdbschema..DBT_FORMS_tmp AS d ON (
+            DBT_FORMS.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.attempts = d.attempts, 
-            b.forms_started = d.forms_started, b.forms_completed = d.forms_completed, 
-            b.forms_not_submitted = d.forms_not_submitted, b.form_attempt_dttm = d.form_attempt_dttm, 
-            b.session_complete_load_dttm = d.session_complete_load_dttm, b.form_attempt_dttm_tz = d.form_attempt_dttm_tz, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.visitor_type = d.visitor_type, b.visit_origination_type = d.visit_origination_type, 
-            b.visit_origination_placement = d.visit_origination_placement, b.visit_origination_creative = d.visit_origination_creative, 
-            b.visit_id = d.visit_id, b.session_id = d.session_id, 
-            b.last_field = d.last_field, b.form_nm = d.form_nm, 
-            b.device_name = d.device_name, b.cu_customer_id = d.cu_customer_id, 
-            b.bouncer = d.bouncer, b.device_type = d.device_type, 
-            b.visit_origination_name = d.visit_origination_name, b.visit_origination_tracking_code = d.visit_origination_tracking_code, 
-            b.visitor_id = d.visitor_id
+            attempts = d.attempts, 
+            forms_not_submitted = d.forms_not_submitted, forms_completed = d.forms_completed, 
+            forms_started = d.forms_started, form_attempt_dttm = d.form_attempt_dttm, 
+            form_attempt_dttm_tz = d.form_attempt_dttm_tz, session_complete_load_dttm = d.session_complete_load_dttm, 
+            session_start_dttm = d.session_start_dttm, session_start_dttm_tz = d.session_start_dttm_tz, 
+            visitor_type = d.visitor_type, visit_origination_type = d.visit_origination_type, 
+            visit_origination_placement = d.visit_origination_placement, visit_origination_creative = d.visit_origination_creative, 
+            session_id = d.session_id, last_field = d.last_field, 
+            form_nm = d.form_nm, device_type = d.device_type, 
+            device_name = d.device_name, cu_customer_id = d.cu_customer_id, 
+            bouncer = d.bouncer, visit_id = d.visit_id, 
+            visit_origination_name = d.visit_origination_name, visit_origination_tracking_code = d.visit_origination_tracking_code, 
+            visitor_id = d.visitor_id
          WHEN NOT MATCHED THEN INSERT (
-            attempts, forms_started, forms_completed, 
-            forms_not_submitted, form_attempt_dttm, session_complete_load_dttm, form_attempt_dttm_tz, 
-            session_start_dttm_tz, session_start_dttm, visitor_type, visit_origination_type, 
-            visit_origination_placement, visit_origination_creative, visit_id, session_id, 
-            last_field, form_nm, device_name, detail_id, 
-            cu_customer_id, bouncer, device_type, visit_origination_name, 
+            attempts, forms_not_submitted, forms_completed, 
+            forms_started, form_attempt_dttm, form_attempt_dttm_tz, session_complete_load_dttm, 
+            session_start_dttm, session_start_dttm_tz, visitor_type, visit_origination_type, 
+            visit_origination_placement, visit_origination_creative, session_id, last_field, 
+            form_nm, device_type, device_name, detail_id, 
+            cu_customer_id, bouncer, visit_id, visit_origination_name, 
             visit_origination_tracking_code, visitor_id
          ) VALUES (
-            d.attempts, d.forms_started, d.forms_completed, 
-            d.forms_not_submitted, d.form_attempt_dttm, d.session_complete_load_dttm, d.form_attempt_dttm_tz, 
-            d.session_start_dttm_tz, d.session_start_dttm, d.visitor_type, d.visit_origination_type, 
-            d.visit_origination_placement, d.visit_origination_creative, d.visit_id, d.session_id, 
-            d.last_field, d.form_nm, d.device_name, d.detail_id, 
-            d.cu_customer_id, d.bouncer, d.device_type, d.visit_origination_name, 
-            d.visit_origination_tracking_code, d.visitor_id  );) BY &database.;
+            d.attempts, d.forms_not_submitted, d.forms_completed, 
+            d.forms_started, d.form_attempt_dttm, d.form_attempt_dttm_tz, d.session_complete_load_dttm, 
+            d.session_start_dttm, d.session_start_dttm_tz, d.visitor_type, d.visit_origination_type, 
+            d.visit_origination_placement, d.visit_origination_creative, d.session_id, d.last_field, 
+            d.form_nm, d.device_type, d.device_name, d.detail_id, 
+            d.cu_customer_id, d.bouncer, d.visit_id, d.visit_origination_name, 
+            d.visit_origination_tracking_code, d.visitor_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_FORMS_tmp , DBT_FORMS , err_macro=SYSDBRC);
@@ -2576,6 +2629,8 @@
          DROP TABLE &tmplib..DBT_FORMS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_FORMS_tmp ;run;
+   proc delete data=work.DBT_FORMS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_FORMS;
@@ -2618,7 +2673,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_GOALS_tmp FROM &dbschema..DBT_GOALS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_GOALS_tmp as select * from &dbschema..DBT_GOALS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_GOALS_tmp , DBT_GOALS , err_macro=SYSDBRC);
@@ -2635,38 +2690,38 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_GOALS AS b USING &tmpdbschema..DBT_GOALS_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_GOALS USING &tmpdbschema..DBT_GOALS_tmp AS d ON (
+            DBT_GOALS.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.goal_revenue = d.goal_revenue, 
-            b.visits = d.visits, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.session_start_dttm = d.session_start_dttm, b.goal_reached_dttm_tz = d.goal_reached_dttm_tz, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.goal_reached_dttm = d.goal_reached_dttm, 
-            b.goals = d.goals, b.visit_origination_tracking_code = d.visit_origination_tracking_code, 
-            b.visit_id = d.visit_id, b.device_name = d.device_name, 
-            b.cu_customer_id = d.cu_customer_id, b.goal_group_name = d.goal_group_name, 
-            b.bouncer = d.bouncer, b.session_id = d.session_id, 
-            b.visit_origination_name = d.visit_origination_name, b.visitor_id = d.visitor_id, 
-            b.device_type = d.device_type, b.goal_name = d.goal_name, 
-            b.visit_origination_creative = d.visit_origination_creative, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visit_origination_type = d.visit_origination_type, b.visitor_type = d.visitor_type
+            goal_revenue = d.goal_revenue, 
+            visits = d.visits, goal_reached_dttm = d.goal_reached_dttm, 
+            session_start_dttm_tz = d.session_start_dttm_tz, goal_reached_dttm_tz = d.goal_reached_dttm_tz, 
+            session_start_dttm = d.session_start_dttm, session_complete_load_dttm = d.session_complete_load_dttm, 
+            goals = d.goals, visitor_id = d.visitor_id, 
+            visit_origination_name = d.visit_origination_name, goal_group_name = d.goal_group_name, 
+            cu_customer_id = d.cu_customer_id, device_name = d.device_name, 
+            session_id = d.session_id, visit_id = d.visit_id, 
+            visit_origination_tracking_code = d.visit_origination_tracking_code, bouncer = d.bouncer, 
+            device_type = d.device_type, goal_name = d.goal_name, 
+            visit_origination_creative = d.visit_origination_creative, visit_origination_placement = d.visit_origination_placement, 
+            visit_origination_type = d.visit_origination_type, visitor_type = d.visitor_type
          WHEN NOT MATCHED THEN INSERT (
-            goal_revenue, visits, session_complete_load_dttm, 
-            session_start_dttm, goal_reached_dttm_tz, session_start_dttm_tz, goal_reached_dttm, 
-            goals, visit_origination_tracking_code, visit_id, device_name, 
-            cu_customer_id, goal_group_name, bouncer, session_id, 
-            visit_origination_name, visitor_id, detail_id, device_type, 
+            goal_revenue, visits, goal_reached_dttm, 
+            session_start_dttm_tz, goal_reached_dttm_tz, session_start_dttm, session_complete_load_dttm, 
+            goals, visitor_id, visit_origination_name, goal_group_name, 
+            cu_customer_id, device_name, session_id, visit_id, 
+            visit_origination_tracking_code, bouncer, detail_id, device_type, 
             goal_name, visit_origination_creative, visit_origination_placement, visit_origination_type, 
             visitor_type
          ) VALUES (
-            d.goal_revenue, d.visits, d.session_complete_load_dttm, 
-            d.session_start_dttm, d.goal_reached_dttm_tz, d.session_start_dttm_tz, d.goal_reached_dttm, 
-            d.goals, d.visit_origination_tracking_code, d.visit_id, d.device_name, 
-            d.cu_customer_id, d.goal_group_name, d.bouncer, d.session_id, 
-            d.visit_origination_name, d.visitor_id, d.detail_id, d.device_type, 
+            d.goal_revenue, d.visits, d.goal_reached_dttm, 
+            d.session_start_dttm_tz, d.goal_reached_dttm_tz, d.session_start_dttm, d.session_complete_load_dttm, 
+            d.goals, d.visitor_id, d.visit_origination_name, d.goal_group_name, 
+            d.cu_customer_id, d.device_name, d.session_id, d.visit_id, 
+            d.visit_origination_tracking_code, d.bouncer, d.detail_id, d.device_type, 
             d.goal_name, d.visit_origination_creative, d.visit_origination_placement, d.visit_origination_type, 
-            d.visitor_type  );) BY &database.;
+            d.visitor_type  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_GOALS_tmp , DBT_GOALS , err_macro=SYSDBRC);
@@ -2676,6 +2731,8 @@
          DROP TABLE &tmplib..DBT_GOALS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_GOALS_tmp ;run;
+   proc delete data=work.DBT_GOALS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_GOALS;
@@ -2718,7 +2775,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_MEDIA_CONSUMPTION_tmp FROM &dbschema..DBT_MEDIA_CONSUMPTION WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_MEDIA_CONSUMPTION_tmp as select * from &dbschema..DBT_MEDIA_CONSUMPTION where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_MEDIA_CONSUMPTION_tmp , DBT_MEDIA_CONSUMPTION , err_macro=SYSDBRC);
@@ -2735,47 +2792,47 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_MEDIA_CONSUMPTION AS b USING &tmpdbschema..DBT_MEDIA_CONSUMPTION_tmp AS d ON (
-            b.maximum_progress = d.maximum_progress AND 
-            b.interactions_count = d.interactions_count AND b.visit_id = d.visit_id AND 
-            b.detail_id = d.detail_id AND b.media_completion_rate = d.media_completion_rate AND 
-            b.media_section = d.media_section )
+         EXECUTE (MERGE INTO &dbschema..DBT_MEDIA_CONSUMPTION USING &tmpdbschema..DBT_MEDIA_CONSUMPTION_tmp AS d ON (
+            DBT_MEDIA_CONSUMPTION.maximum_progress = d.maximum_progress AND 
+            DBT_MEDIA_CONSUMPTION.interactions_count = d.interactions_count AND DBT_MEDIA_CONSUMPTION.visit_id = d.visit_id AND 
+            DBT_MEDIA_CONSUMPTION.detail_id = d.detail_id AND DBT_MEDIA_CONSUMPTION.media_completion_rate = d.media_completion_rate AND 
+            DBT_MEDIA_CONSUMPTION.media_section = d.media_section )
          WHEN MATCHED THEN
          UPDATE SET
-            b.time_viewing = d.time_viewing, 
-            b.duration = d.duration, b.content_viewed = d.content_viewed, 
-            b.counter = d.counter, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.media_start_dttm = d.media_start_dttm, b.media_start_dttm_tz = d.media_start_dttm_tz, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.media_section_view = d.media_section_view, b.views_completed = d.views_completed, 
-            b.views = d.views, b.views_started = d.views_started, 
-            b.visitor_id = d.visitor_id, b.visit_origination_name = d.visit_origination_name, 
-            b.media_name = d.media_name, b.device_name = d.device_name, 
-            b.cu_customer_id = d.cu_customer_id, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.bouncer = d.bouncer, 
-            b.device_type = d.device_type, b.media_uri_txt = d.media_uri_txt, 
-            b.session_id = d.session_id, b.visit_origination_creative = d.visit_origination_creative, 
-            b.visit_origination_type = d.visit_origination_type, b.visitor_type = d.visitor_type
+            time_viewing = d.time_viewing, 
+            content_viewed = d.content_viewed, duration = d.duration, 
+            counter = d.counter, session_start_dttm_tz = d.session_start_dttm_tz, 
+            session_complete_load_dttm = d.session_complete_load_dttm, media_start_dttm = d.media_start_dttm, 
+            session_start_dttm = d.session_start_dttm, media_start_dttm_tz = d.media_start_dttm_tz, 
+            views_completed = d.views_completed, media_section_view = d.media_section_view, 
+            views = d.views, views_started = d.views_started, 
+            visit_origination_tracking_code = d.visit_origination_tracking_code, device_name = d.device_name, 
+            cu_customer_id = d.cu_customer_id, media_name = d.media_name, 
+            visit_origination_name = d.visit_origination_name, visit_origination_type = d.visit_origination_type, 
+            visitor_id = d.visitor_id, bouncer = d.bouncer, 
+            device_type = d.device_type, media_uri_txt = d.media_uri_txt, 
+            session_id = d.session_id, visit_origination_creative = d.visit_origination_creative, 
+            visit_origination_placement = d.visit_origination_placement, visitor_type = d.visitor_type
          WHEN NOT MATCHED THEN INSERT (
-            maximum_progress, time_viewing, duration, 
-            content_viewed, counter, interactions_count, session_complete_load_dttm, 
-            media_start_dttm, media_start_dttm_tz, session_start_dttm_tz, session_start_dttm, 
-            media_section_view, views_completed, views, views_started, 
-            visitor_id, visit_origination_name, media_name, device_name, 
-            cu_customer_id, visit_id, visit_origination_placement, visit_origination_tracking_code, 
+            maximum_progress, time_viewing, content_viewed, 
+            duration, interactions_count, counter, session_start_dttm_tz, 
+            session_complete_load_dttm, media_start_dttm, session_start_dttm, media_start_dttm_tz, 
+            views_completed, media_section_view, views, views_started, 
+            visit_origination_tracking_code, visit_id, device_name, cu_customer_id, 
+            media_name, visit_origination_name, visit_origination_type, visitor_id, 
             bouncer, detail_id, device_type, media_completion_rate, 
             media_section, media_uri_txt, session_id, visit_origination_creative, 
-            visit_origination_type, visitor_type
+            visit_origination_placement, visitor_type
          ) VALUES (
-            d.maximum_progress, d.time_viewing, d.duration, 
-            d.content_viewed, d.counter, d.interactions_count, d.session_complete_load_dttm, 
-            d.media_start_dttm, d.media_start_dttm_tz, d.session_start_dttm_tz, d.session_start_dttm, 
-            d.media_section_view, d.views_completed, d.views, d.views_started, 
-            d.visitor_id, d.visit_origination_name, d.media_name, d.device_name, 
-            d.cu_customer_id, d.visit_id, d.visit_origination_placement, d.visit_origination_tracking_code, 
+            d.maximum_progress, d.time_viewing, d.content_viewed, 
+            d.duration, d.interactions_count, d.counter, d.session_start_dttm_tz, 
+            d.session_complete_load_dttm, d.media_start_dttm, d.session_start_dttm, d.media_start_dttm_tz, 
+            d.views_completed, d.media_section_view, d.views, d.views_started, 
+            d.visit_origination_tracking_code, d.visit_id, d.device_name, d.cu_customer_id, 
+            d.media_name, d.visit_origination_name, d.visit_origination_type, d.visitor_id, 
             d.bouncer, d.detail_id, d.device_type, d.media_completion_rate, 
             d.media_section, d.media_uri_txt, d.session_id, d.visit_origination_creative, 
-            d.visit_origination_type, d.visitor_type  );) BY &database.;
+            d.visit_origination_placement, d.visitor_type  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_MEDIA_CONSUMPTION_tmp , DBT_MEDIA_CONSUMPTION , err_macro=SYSDBRC);
@@ -2785,6 +2842,8 @@
          DROP TABLE &tmplib..DBT_MEDIA_CONSUMPTION_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_MEDIA_CONSUMPTION_tmp ;run;
+   proc delete data=work.DBT_MEDIA_CONSUMPTION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_MEDIA_CONSUMPTION;
@@ -2827,7 +2886,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_PROMOTIONS_tmp FROM &dbschema..DBT_PROMOTIONS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_PROMOTIONS_tmp as select * from &dbschema..DBT_PROMOTIONS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_PROMOTIONS_tmp , DBT_PROMOTIONS , err_macro=SYSDBRC);
@@ -2844,39 +2903,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_PROMOTIONS AS b USING &tmpdbschema..DBT_PROMOTIONS_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_PROMOTIONS USING &tmpdbschema..DBT_PROMOTIONS_tmp AS d ON (
+            DBT_PROMOTIONS.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.displays = d.displays, 
-            b.click_throughs = d.click_throughs, b.promotion_shown_dttm = d.promotion_shown_dttm, 
-            b.promotion_shown_dttm_tz = d.promotion_shown_dttm_tz, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.session_start_dttm_tz = d.session_start_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.visit_id = d.visit_id, 
-            b.cu_customer_id = d.cu_customer_id, b.bouncer = d.bouncer, 
-            b.device_name = d.device_name, b.promotion_creative = d.promotion_creative, 
-            b.promotion_name = d.promotion_name, b.promotion_tracking_code = d.promotion_tracking_code, 
-            b.visit_origination_name = d.visit_origination_name, b.visitor_id = d.visitor_id, 
-            b.device_type = d.device_type, b.promotion_placement = d.promotion_placement, 
-            b.promotion_type = d.promotion_type, b.session_id = d.session_id, 
-            b.visit_origination_creative = d.visit_origination_creative, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visit_origination_type = d.visit_origination_type, b.visitor_type = d.visitor_type
+            click_throughs = d.click_throughs, 
+            displays = d.displays, session_start_dttm = d.session_start_dttm, 
+            promotion_shown_dttm_tz = d.promotion_shown_dttm_tz, session_complete_load_dttm = d.session_complete_load_dttm, 
+            session_start_dttm_tz = d.session_start_dttm_tz, promotion_shown_dttm = d.promotion_shown_dttm, 
+            visitor_id = d.visitor_id, visit_origination_name = d.visit_origination_name, 
+            promotion_tracking_code = d.promotion_tracking_code, promotion_name = d.promotion_name, 
+            device_name = d.device_name, bouncer = d.bouncer, 
+            cu_customer_id = d.cu_customer_id, promotion_type = d.promotion_type, 
+            visit_id = d.visit_id, visit_origination_tracking_code = d.visit_origination_tracking_code, 
+            device_type = d.device_type, promotion_creative = d.promotion_creative, 
+            promotion_placement = d.promotion_placement, session_id = d.session_id, 
+            visit_origination_creative = d.visit_origination_creative, visit_origination_placement = d.visit_origination_placement, 
+            visit_origination_type = d.visit_origination_type, visitor_type = d.visitor_type
          WHEN NOT MATCHED THEN INSERT (
-            displays, click_throughs, promotion_shown_dttm, 
-            promotion_shown_dttm_tz, session_complete_load_dttm, session_start_dttm_tz, session_start_dttm, 
-            visit_origination_tracking_code, visit_id, cu_customer_id, bouncer, 
-            device_name, promotion_creative, promotion_name, promotion_tracking_code, 
-            visit_origination_name, visitor_id, detail_id, device_type, 
-            promotion_placement, promotion_type, session_id, visit_origination_creative, 
+            click_throughs, displays, session_start_dttm, 
+            promotion_shown_dttm_tz, session_complete_load_dttm, session_start_dttm_tz, promotion_shown_dttm, 
+            visitor_id, visit_origination_name, promotion_tracking_code, promotion_name, 
+            device_name, bouncer, cu_customer_id, promotion_type, 
+            visit_id, visit_origination_tracking_code, detail_id, device_type, 
+            promotion_creative, promotion_placement, session_id, visit_origination_creative, 
             visit_origination_placement, visit_origination_type, visitor_type
          ) VALUES (
-            d.displays, d.click_throughs, d.promotion_shown_dttm, 
-            d.promotion_shown_dttm_tz, d.session_complete_load_dttm, d.session_start_dttm_tz, d.session_start_dttm, 
-            d.visit_origination_tracking_code, d.visit_id, d.cu_customer_id, d.bouncer, 
-            d.device_name, d.promotion_creative, d.promotion_name, d.promotion_tracking_code, 
-            d.visit_origination_name, d.visitor_id, d.detail_id, d.device_type, 
-            d.promotion_placement, d.promotion_type, d.session_id, d.visit_origination_creative, 
-            d.visit_origination_placement, d.visit_origination_type, d.visitor_type  );) BY &database.;
+            d.click_throughs, d.displays, d.session_start_dttm, 
+            d.promotion_shown_dttm_tz, d.session_complete_load_dttm, d.session_start_dttm_tz, d.promotion_shown_dttm, 
+            d.visitor_id, d.visit_origination_name, d.promotion_tracking_code, d.promotion_name, 
+            d.device_name, d.bouncer, d.cu_customer_id, d.promotion_type, 
+            d.visit_id, d.visit_origination_tracking_code, d.detail_id, d.device_type, 
+            d.promotion_creative, d.promotion_placement, d.session_id, d.visit_origination_creative, 
+            d.visit_origination_placement, d.visit_origination_type, d.visitor_type  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_PROMOTIONS_tmp , DBT_PROMOTIONS , err_macro=SYSDBRC);
@@ -2886,6 +2945,8 @@
          DROP TABLE &tmplib..DBT_PROMOTIONS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_PROMOTIONS_tmp ;run;
+   proc delete data=work.DBT_PROMOTIONS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_PROMOTIONS;
@@ -2928,7 +2989,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DBT_SEARCH_tmp FROM &dbschema..DBT_SEARCH WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DBT_SEARCH_tmp as select * from &dbschema..DBT_SEARCH where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DBT_SEARCH_tmp , DBT_SEARCH , err_macro=SYSDBRC);
@@ -2945,43 +3006,43 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DBT_SEARCH AS b USING &tmpdbschema..DBT_SEARCH_tmp AS d ON (
-            b.detail_id = d.detail_id )
+         EXECUTE (MERGE INTO &dbschema..DBT_SEARCH USING &tmpdbschema..DBT_SEARCH_tmp AS d ON (
+            DBT_SEARCH.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.searches = d.searches, 
-            b.visits = d.visits, b.search_unknown_results = d.search_unknown_results, 
-            b.search_returned_results = d.search_returned_results, b.search_no_results_returned = d.search_no_results_returned, 
-            b.num_pages_viewed_afterwards = d.num_pages_viewed_afterwards, b.num_additional_searches = d.num_additional_searches, 
-            b.exit_pages = d.exit_pages, b.session_start_dttm_tz = d.session_start_dttm_tz, 
-            b.search_results_dttm = d.search_results_dttm, b.session_complete_load_dttm = d.session_complete_load_dttm, 
-            b.search_results_dttm_tz = d.search_results_dttm_tz, b.session_start_dttm = d.session_start_dttm, 
-            b.visit_origination_tracking_code = d.visit_origination_tracking_code, b.visit_id = d.visit_id, 
-            b.device_type = d.device_type, b.bouncer = d.bouncer, 
-            b.cu_customer_id = d.cu_customer_id, b.internal_search_term = d.internal_search_term, 
-            b.visit_origination_name = d.visit_origination_name, b.visit_origination_placement = d.visit_origination_placement, 
-            b.visitor_id = d.visitor_id, b.device_name = d.device_name, 
-            b.search_name = d.search_name, b.session_id = d.session_id, 
-            b.visit_origination_creative = d.visit_origination_creative, b.visit_origination_type = d.visit_origination_type, 
-            b.visitor_type = d.visitor_type
+            exit_pages = d.exit_pages, 
+            search_returned_results = d.search_returned_results, searches = d.searches, 
+            visits = d.visits, search_no_results_returned = d.search_no_results_returned, 
+            search_unknown_results = d.search_unknown_results, num_pages_viewed_afterwards = d.num_pages_viewed_afterwards, 
+            num_additional_searches = d.num_additional_searches, session_complete_load_dttm = d.session_complete_load_dttm, 
+            search_results_dttm = d.search_results_dttm, search_results_dttm_tz = d.search_results_dttm_tz, 
+            session_start_dttm_tz = d.session_start_dttm_tz, session_start_dttm = d.session_start_dttm, 
+            visitor_id = d.visitor_id, visit_origination_name = d.visit_origination_name, 
+            internal_search_term = d.internal_search_term, device_type = d.device_type, 
+            bouncer = d.bouncer, search_name = d.search_name, 
+            visit_id = d.visit_id, visit_origination_tracking_code = d.visit_origination_tracking_code, 
+            visitor_type = d.visitor_type, cu_customer_id = d.cu_customer_id, 
+            device_name = d.device_name, session_id = d.session_id, 
+            visit_origination_creative = d.visit_origination_creative, visit_origination_placement = d.visit_origination_placement, 
+            visit_origination_type = d.visit_origination_type
          WHEN NOT MATCHED THEN INSERT (
-            searches, visits, search_unknown_results, 
-            search_returned_results, search_no_results_returned, num_pages_viewed_afterwards, num_additional_searches, 
-            exit_pages, session_start_dttm_tz, search_results_dttm, session_complete_load_dttm, 
-            search_results_dttm_tz, session_start_dttm, visit_origination_tracking_code, visit_id, 
-            device_type, detail_id, bouncer, cu_customer_id, 
-            internal_search_term, visit_origination_name, visit_origination_placement, visitor_id, 
-            device_name, search_name, session_id, visit_origination_creative, 
-            visit_origination_type, visitor_type
+            exit_pages, search_returned_results, searches, 
+            visits, search_no_results_returned, search_unknown_results, num_pages_viewed_afterwards, 
+            num_additional_searches, session_complete_load_dttm, search_results_dttm, search_results_dttm_tz, 
+            session_start_dttm_tz, session_start_dttm, visitor_id, visit_origination_name, 
+            internal_search_term, device_type, detail_id, bouncer, 
+            search_name, visit_id, visit_origination_tracking_code, visitor_type, 
+            cu_customer_id, device_name, session_id, visit_origination_creative, 
+            visit_origination_placement, visit_origination_type
          ) VALUES (
-            d.searches, d.visits, d.search_unknown_results, 
-            d.search_returned_results, d.search_no_results_returned, d.num_pages_viewed_afterwards, d.num_additional_searches, 
-            d.exit_pages, d.session_start_dttm_tz, d.search_results_dttm, d.session_complete_load_dttm, 
-            d.search_results_dttm_tz, d.session_start_dttm, d.visit_origination_tracking_code, d.visit_id, 
-            d.device_type, d.detail_id, d.bouncer, d.cu_customer_id, 
-            d.internal_search_term, d.visit_origination_name, d.visit_origination_placement, d.visitor_id, 
-            d.device_name, d.search_name, d.session_id, d.visit_origination_creative, 
-            d.visit_origination_type, d.visitor_type  );) BY &database.;
+            d.exit_pages, d.search_returned_results, d.searches, 
+            d.visits, d.search_no_results_returned, d.search_unknown_results, d.num_pages_viewed_afterwards, 
+            d.num_additional_searches, d.session_complete_load_dttm, d.search_results_dttm, d.search_results_dttm_tz, 
+            d.session_start_dttm_tz, d.session_start_dttm, d.visitor_id, d.visit_origination_name, 
+            d.internal_search_term, d.device_type, d.detail_id, d.bouncer, 
+            d.search_name, d.visit_id, d.visit_origination_tracking_code, d.visitor_type, 
+            d.cu_customer_id, d.device_name, d.session_id, d.visit_origination_creative, 
+            d.visit_origination_placement, d.visit_origination_type  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DBT_SEARCH_tmp , DBT_SEARCH , err_macro=SYSDBRC);
@@ -2991,6 +3052,8 @@
          DROP TABLE &tmplib..DBT_SEARCH_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DBT_SEARCH_tmp ;run;
+   proc delete data=work.DBT_SEARCH;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DBT_SEARCH;
@@ -3033,7 +3096,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DECISION_EXECUTION_tmp FROM &dbschema..DECISION_EXECUTION WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DECISION_EXECUTION_tmp as select * from &dbschema..DECISION_EXECUTION where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DECISION_EXECUTION_tmp , DECISION_EXECUTION , err_macro=SYSDBRC);
@@ -3050,23 +3113,23 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DECISION_EXECUTION AS b USING &tmpdbschema..DECISION_EXECUTION_tmp AS d ON (
-            b.execution_id = d.execution_id )
+         EXECUTE (MERGE INTO &dbschema..DECISION_EXECUTION USING &tmpdbschema..DECISION_EXECUTION_tmp AS d ON (
+            DECISION_EXECUTION.execution_id = d.execution_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.input_json = d.input_json, 
-            b.output_json = d.output_json, b.execution_dttm = d.execution_dttm, 
-            b.environment = d.environment, b.hostname = d.hostname, 
-            b.decision_id = d.decision_id, b.event_nm = d.event_nm, 
-            b.image_url = d.image_url
+            input_json = d.input_json, 
+            output_json = d.output_json, execution_dttm = d.execution_dttm, 
+            hostname = d.hostname, environment = d.environment, 
+            decision_id = d.decision_id, event_nm = d.event_nm, 
+            image_url = d.image_url
          WHEN NOT MATCHED THEN INSERT (
             input_json, output_json, execution_dttm, 
-            environment, hostname, decision_id, event_nm, 
+            hostname, environment, decision_id, event_nm, 
             execution_id, image_url
          ) VALUES (
             d.input_json, d.output_json, d.execution_dttm, 
-            d.environment, d.hostname, d.decision_id, d.event_nm, 
-            d.execution_id, d.image_url  );) BY &database.;
+            d.hostname, d.environment, d.decision_id, d.event_nm, 
+            d.execution_id, d.image_url  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DECISION_EXECUTION_tmp , DECISION_EXECUTION , err_macro=SYSDBRC);
@@ -3076,6 +3139,8 @@
          DROP TABLE &tmplib..DECISION_EXECUTION_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DECISION_EXECUTION_tmp ;run;
+   proc delete data=work.DECISION_EXECUTION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DECISION_EXECUTION;
@@ -3122,7 +3187,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DIRECT_CONTACT_tmp FROM &dbschema..DIRECT_CONTACT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DIRECT_CONTACT_tmp as select * from &dbschema..DIRECT_CONTACT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DIRECT_CONTACT_tmp , DIRECT_CONTACT , err_macro=SYSDBRC);
@@ -3139,35 +3204,36 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DIRECT_CONTACT AS b USING &tmpdbschema..DIRECT_CONTACT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..DIRECT_CONTACT USING &tmpdbschema..DIRECT_CONTACT_tmp AS d ON (
+            DIRECT_CONTACT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.control_group_flg = d.control_group_flg, 
-            b.control_active_flg = d.control_active_flg, b.properties_map_doc = d.properties_map_doc, 
-            b.direct_contact_dttm = d.direct_contact_dttm, b.direct_contact_dttm_tz = d.direct_contact_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.segment_id = d.segment_id, 
-            b.message_id = d.message_id, b.event_nm = d.event_nm, 
-            b.context_type_nm = d.context_type_nm, b.channel_nm = d.channel_nm, 
-            b.event_designed_id = d.event_designed_id, b.identity_type_nm = d.identity_type_nm, 
-            b.task_version_id = d.task_version_id, b.channel_user_id = d.channel_user_id, 
-            b.context_val = d.context_val, b.identity_id = d.identity_id, 
-            b.occurrence_id = d.occurrence_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.task_id = d.task_id
+            control_group_flg = d.control_group_flg, 
+            control_active_flg = d.control_active_flg, properties_map_doc = d.properties_map_doc, 
+            direct_contact_dttm_tz = d.direct_contact_dttm_tz, load_dttm = d.load_dttm, 
+            direct_contact_dttm = d.direct_contact_dttm, segment_id = d.segment_id, 
+            message_id = d.message_id, identity_type_nm = d.identity_type_nm, 
+            event_designed_id = d.event_designed_id, channel_nm = d.channel_nm, 
+            context_type_nm = d.context_type_nm, event_nm = d.event_nm, 
+            journey_occurence_id = d.journey_occurence_id, task_version_id = d.task_version_id, 
+            channel_user_id = d.channel_user_id, context_val = d.context_val, 
+            identity_id = d.identity_id, journey_id = d.journey_id, 
+            occurrence_id = d.occurrence_id, response_tracking_cd = d.response_tracking_cd, 
+            task_id = d.task_id
          WHEN NOT MATCHED THEN INSERT (
             control_group_flg, control_active_flg, properties_map_doc, 
-            direct_contact_dttm, direct_contact_dttm_tz, load_dttm, segment_id, 
-            message_id, event_nm, context_type_nm, channel_nm, 
-            event_designed_id, identity_type_nm, task_version_id, channel_user_id, 
-            context_val, event_id, identity_id, occurrence_id, 
-            response_tracking_cd, task_id
+            direct_contact_dttm_tz, load_dttm, direct_contact_dttm, segment_id, 
+            message_id, identity_type_nm, event_designed_id, channel_nm, 
+            context_type_nm, event_nm, journey_occurence_id, task_version_id, 
+            channel_user_id, context_val, event_id, identity_id, 
+            journey_id, occurrence_id, response_tracking_cd, task_id
          ) VALUES (
             d.control_group_flg, d.control_active_flg, d.properties_map_doc, 
-            d.direct_contact_dttm, d.direct_contact_dttm_tz, d.load_dttm, d.segment_id, 
-            d.message_id, d.event_nm, d.context_type_nm, d.channel_nm, 
-            d.event_designed_id, d.identity_type_nm, d.task_version_id, d.channel_user_id, 
-            d.context_val, d.event_id, d.identity_id, d.occurrence_id, 
-            d.response_tracking_cd, d.task_id  );) BY &database.;
+            d.direct_contact_dttm_tz, d.load_dttm, d.direct_contact_dttm, d.segment_id, 
+            d.message_id, d.identity_type_nm, d.event_designed_id, d.channel_nm, 
+            d.context_type_nm, d.event_nm, d.journey_occurence_id, d.task_version_id, 
+            d.channel_user_id, d.context_val, d.event_id, d.identity_id, 
+            d.journey_id, d.occurrence_id, d.response_tracking_cd, d.task_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DIRECT_CONTACT_tmp , DIRECT_CONTACT , err_macro=SYSDBRC);
@@ -3177,6 +3243,8 @@
          DROP TABLE &tmplib..DIRECT_CONTACT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DIRECT_CONTACT_tmp ;run;
+   proc delete data=work.DIRECT_CONTACT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DIRECT_CONTACT;
@@ -3223,7 +3291,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..DOCUMENT_DETAILS_tmp FROM &dbschema..DOCUMENT_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..DOCUMENT_DETAILS_tmp as select * from &dbschema..DOCUMENT_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : DOCUMENT_DETAILS_tmp , DOCUMENT_DETAILS , err_macro=SYSDBRC);
@@ -3240,31 +3308,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..DOCUMENT_DETAILS AS b USING &tmpdbschema..DOCUMENT_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..DOCUMENT_DETAILS USING &tmpdbschema..DOCUMENT_DETAILS_tmp AS d ON (
+            DOCUMENT_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.link_event_dttm = d.link_event_dttm, 
-            b.link_event_dttm_tz = d.link_event_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.visit_id_hex = d.visit_id_hex, b.session_id = d.session_id, 
-            b.link_id = d.link_id, b.event_source_cd = d.event_source_cd, 
-            b.detail_id = d.detail_id, b.identity_id = d.identity_id, 
-            b.link_name = d.link_name, b.link_selector_path = d.link_selector_path, 
-            b.uri_txt = d.uri_txt, b.alt_txt = d.alt_txt, 
-            b.detail_id_hex = d.detail_id_hex, b.event_key_cd = d.event_key_cd, 
-            b.session_id_hex = d.session_id_hex, b.visit_id = d.visit_id
+            link_event_dttm = d.link_event_dttm, 
+            link_event_dttm_tz = d.link_event_dttm_tz, load_dttm = d.load_dttm, 
+            visit_id_hex = d.visit_id_hex, session_id = d.session_id, 
+            link_name = d.link_name, link_id = d.link_id, 
+            event_source_cd = d.event_source_cd, detail_id = d.detail_id, 
+            alt_txt = d.alt_txt, identity_id = d.identity_id, 
+            link_selector_path = d.link_selector_path, uri_txt = d.uri_txt, 
+            detail_id_hex = d.detail_id_hex, event_key_cd = d.event_key_cd, 
+            session_id_hex = d.session_id_hex, visit_id = d.visit_id
          WHEN NOT MATCHED THEN INSERT (
             link_event_dttm, link_event_dttm_tz, load_dttm, 
-            visit_id_hex, session_id, link_id, event_source_cd, 
-            detail_id, event_id, identity_id, link_name, 
-            link_selector_path, uri_txt, alt_txt, detail_id_hex, 
+            visit_id_hex, session_id, link_name, link_id, 
+            event_source_cd, detail_id, alt_txt, event_id, 
+            identity_id, link_selector_path, uri_txt, detail_id_hex, 
             event_key_cd, session_id_hex, visit_id
          ) VALUES (
             d.link_event_dttm, d.link_event_dttm_tz, d.load_dttm, 
-            d.visit_id_hex, d.session_id, d.link_id, d.event_source_cd, 
-            d.detail_id, d.event_id, d.identity_id, d.link_name, 
-            d.link_selector_path, d.uri_txt, d.alt_txt, d.detail_id_hex, 
-            d.event_key_cd, d.session_id_hex, d.visit_id  );) BY &database.;
+            d.visit_id_hex, d.session_id, d.link_name, d.link_id, 
+            d.event_source_cd, d.detail_id, d.alt_txt, d.event_id, 
+            d.identity_id, d.link_selector_path, d.uri_txt, d.detail_id_hex, 
+            d.event_key_cd, d.session_id_hex, d.visit_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : DOCUMENT_DETAILS_tmp , DOCUMENT_DETAILS , err_macro=SYSDBRC);
@@ -3274,6 +3342,8 @@
          DROP TABLE &tmplib..DOCUMENT_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.DOCUMENT_DETAILS_tmp ;run;
+   proc delete data=work.DOCUMENT_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..DOCUMENT_DETAILS;
@@ -3320,7 +3390,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_BOUNCE_tmp FROM &dbschema..EMAIL_BOUNCE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_BOUNCE_tmp as select * from &dbschema..EMAIL_BOUNCE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_BOUNCE_tmp , EMAIL_BOUNCE , err_macro=SYSDBRC);
@@ -3337,43 +3407,43 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_BOUNCE AS b USING &tmpdbschema..EMAIL_BOUNCE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_BOUNCE USING &tmpdbschema..EMAIL_BOUNCE_tmp AS d ON (
+            EMAIL_BOUNCE.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.email_bounce_dttm = d.email_bounce_dttm, 
-            b.email_bounce_dttm_tz = d.email_bounce_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.task_id = d.task_id, b.segment_version_id = d.segment_version_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.event_nm = d.event_nm, 
-            b.context_type_nm = d.context_type_nm, b.bounce_class_cd = d.bounce_class_cd, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.event_designed_id = d.event_designed_id, 
-            b.imprint_id = d.imprint_id, b.reason_txt = d.reason_txt, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.segment_id = d.segment_id, 
-            b.subject_line_txt = d.subject_line_txt, b.task_version_id = d.task_version_id, 
-            b.analysis_group_id = d.analysis_group_id, b.channel_user_id = d.channel_user_id, 
-            b.identity_id = d.identity_id, b.journey_id = d.journey_id, 
-            b.program_id = d.program_id, b.raw_reason_txt = d.raw_reason_txt
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, email_bounce_dttm = d.email_bounce_dttm, 
+            email_bounce_dttm_tz = d.email_bounce_dttm_tz, load_dttm = d.load_dttm, 
+            task_id = d.task_id, segment_version_id = d.segment_version_id, 
+            response_tracking_cd = d.response_tracking_cd, reason_txt = d.reason_txt, 
+            journey_occurrence_id = d.journey_occurrence_id, imprint_id = d.imprint_id, 
+            event_nm = d.event_nm, context_type_nm = d.context_type_nm, 
+            bounce_class_cd = d.bounce_class_cd, aud_occurrence_id = d.aud_occurrence_id, 
+            channel_user_id = d.channel_user_id, event_designed_id = d.event_designed_id, 
+            occurrence_id = d.occurrence_id, segment_id = d.segment_id, 
+            subject_line_txt = d.subject_line_txt, task_version_id = d.task_version_id, 
+            analysis_group_id = d.analysis_group_id, audience_id = d.audience_id, 
+            context_val = d.context_val, identity_id = d.identity_id, 
+            journey_id = d.journey_id, program_id = d.program_id, 
+            raw_reason_txt = d.raw_reason_txt, recipient_domain_nm = d.recipient_domain_nm
          WHEN NOT MATCHED THEN INSERT (
             test_flg, properties_map_doc, email_bounce_dttm, 
             email_bounce_dttm_tz, load_dttm, task_id, segment_version_id, 
-            response_tracking_cd, occurrence_id, journey_occurrence_id, event_nm, 
-            context_type_nm, bounce_class_cd, aud_occurrence_id, audience_id, 
-            context_val, event_designed_id, imprint_id, reason_txt, 
-            recipient_domain_nm, segment_id, subject_line_txt, task_version_id, 
-            analysis_group_id, channel_user_id, event_id, identity_id, 
-            journey_id, program_id, raw_reason_txt
+            response_tracking_cd, reason_txt, journey_occurrence_id, imprint_id, 
+            event_nm, context_type_nm, bounce_class_cd, aud_occurrence_id, 
+            channel_user_id, event_designed_id, occurrence_id, segment_id, 
+            subject_line_txt, task_version_id, analysis_group_id, audience_id, 
+            context_val, event_id, identity_id, journey_id, 
+            program_id, raw_reason_txt, recipient_domain_nm
          ) VALUES (
             d.test_flg, d.properties_map_doc, d.email_bounce_dttm, 
             d.email_bounce_dttm_tz, d.load_dttm, d.task_id, d.segment_version_id, 
-            d.response_tracking_cd, d.occurrence_id, d.journey_occurrence_id, d.event_nm, 
-            d.context_type_nm, d.bounce_class_cd, d.aud_occurrence_id, d.audience_id, 
-            d.context_val, d.event_designed_id, d.imprint_id, d.reason_txt, 
-            d.recipient_domain_nm, d.segment_id, d.subject_line_txt, d.task_version_id, 
-            d.analysis_group_id, d.channel_user_id, d.event_id, d.identity_id, 
-            d.journey_id, d.program_id, d.raw_reason_txt  );) BY &database.;
+            d.response_tracking_cd, d.reason_txt, d.journey_occurrence_id, d.imprint_id, 
+            d.event_nm, d.context_type_nm, d.bounce_class_cd, d.aud_occurrence_id, 
+            d.channel_user_id, d.event_designed_id, d.occurrence_id, d.segment_id, 
+            d.subject_line_txt, d.task_version_id, d.analysis_group_id, d.audience_id, 
+            d.context_val, d.event_id, d.identity_id, d.journey_id, 
+            d.program_id, d.raw_reason_txt, d.recipient_domain_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_BOUNCE_tmp , EMAIL_BOUNCE , err_macro=SYSDBRC);
@@ -3383,6 +3453,8 @@
          DROP TABLE &tmplib..EMAIL_BOUNCE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_BOUNCE_tmp ;run;
+   proc delete data=work.EMAIL_BOUNCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_BOUNCE;
@@ -3429,7 +3501,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_CLICK_tmp FROM &dbschema..EMAIL_CLICK WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_CLICK_tmp as select * from &dbschema..EMAIL_CLICK where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_CLICK_tmp , EMAIL_CLICK , err_macro=SYSDBRC);
@@ -3446,55 +3518,55 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_CLICK AS b USING &tmpdbschema..EMAIL_CLICK_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_CLICK USING &tmpdbschema..EMAIL_CLICK_tmp AS d ON (
+            EMAIL_CLICK.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.click_tracking_flg = d.click_tracking_flg, 
-            b.is_mobile_flg = d.is_mobile_flg, b.open_tracking_flg = d.open_tracking_flg, 
-            b.test_flg = d.test_flg, b.properties_map_doc = d.properties_map_doc, 
-            b.email_click_dttm = d.email_click_dttm, b.email_click_dttm_tz = d.email_click_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.platform_desc = d.platform_desc, 
-            b.occurrence_id = d.occurrence_id, b.mailbox_provider_nm = d.mailbox_provider_nm, 
-            b.link_tracking_label_txt = d.link_tracking_label_txt, b.link_tracking_group_txt = d.link_tracking_group_txt, 
-            b.journey_id = d.journey_id, b.imprint_id = d.imprint_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.context_val = d.context_val, b.audience_id = d.audience_id, 
-            b.analysis_group_id = d.analysis_group_id, b.agent_family_nm = d.agent_family_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.channel_user_id = d.channel_user_id, 
-            b.context_type_nm = d.context_type_nm, b.device_nm = d.device_nm, 
-            b.identity_id = d.identity_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.link_tracking_id = d.link_tracking_id, b.manufacturer_nm = d.manufacturer_nm, 
-            b.platform_version = d.platform_version, b.user_agent_nm = d.user_agent_nm, 
-            b.uri_txt = d.uri_txt, b.task_version_id = d.task_version_id, 
-            b.task_id = d.task_id, b.subject_line_txt = d.subject_line_txt, 
-            b.segment_version_id = d.segment_version_id, b.segment_id = d.segment_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.recipient_domain_nm = d.recipient_domain_nm, 
-            b.program_id = d.program_id
+            test_flg = d.test_flg, 
+            click_tracking_flg = d.click_tracking_flg, open_tracking_flg = d.open_tracking_flg, 
+            is_mobile_flg = d.is_mobile_flg, properties_map_doc = d.properties_map_doc, 
+            email_click_dttm = d.email_click_dttm, load_dttm = d.load_dttm, 
+            email_click_dttm_tz = d.email_click_dttm_tz, mailbox_provider_nm = d.mailbox_provider_nm, 
+            link_tracking_label_txt = d.link_tracking_label_txt, link_tracking_group_txt = d.link_tracking_group_txt, 
+            journey_id = d.journey_id, imprint_id = d.imprint_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, audience_id = d.audience_id, 
+            analysis_group_id = d.analysis_group_id, agent_family_nm = d.agent_family_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, channel_user_id = d.channel_user_id, 
+            context_type_nm = d.context_type_nm, device_nm = d.device_nm, 
+            identity_id = d.identity_id, journey_occurrence_id = d.journey_occurrence_id, 
+            link_tracking_id = d.link_tracking_id, manufacturer_nm = d.manufacturer_nm, 
+            user_agent_nm = d.user_agent_nm, uri_txt = d.uri_txt, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            subject_line_txt = d.subject_line_txt, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            recipient_domain_nm = d.recipient_domain_nm, program_id = d.program_id, 
+            platform_version = d.platform_version, platform_desc = d.platform_desc, 
+            occurrence_id = d.occurrence_id
          WHEN NOT MATCHED THEN INSERT (
-            click_tracking_flg, is_mobile_flg, open_tracking_flg, 
-            test_flg, properties_map_doc, email_click_dttm, email_click_dttm_tz, 
-            load_dttm, platform_desc, occurrence_id, mailbox_provider_nm, 
-            link_tracking_label_txt, link_tracking_group_txt, journey_id, imprint_id, 
-            event_nm, event_designed_id, context_val, audience_id, 
-            analysis_group_id, agent_family_nm, aud_occurrence_id, channel_user_id, 
-            context_type_nm, device_nm, event_id, identity_id, 
-            journey_occurrence_id, link_tracking_id, manufacturer_nm, platform_version, 
-            user_agent_nm, uri_txt, task_version_id, task_id, 
-            subject_line_txt, segment_version_id, segment_id, response_tracking_cd, 
-            recipient_domain_nm, program_id
+            test_flg, click_tracking_flg, open_tracking_flg, 
+            is_mobile_flg, properties_map_doc, email_click_dttm, load_dttm, 
+            email_click_dttm_tz, mailbox_provider_nm, link_tracking_label_txt, link_tracking_group_txt, 
+            journey_id, imprint_id, event_nm, event_designed_id, 
+            context_val, audience_id, analysis_group_id, agent_family_nm, 
+            aud_occurrence_id, channel_user_id, context_type_nm, device_nm, 
+            event_id, identity_id, journey_occurrence_id, link_tracking_id, 
+            manufacturer_nm, user_agent_nm, uri_txt, task_version_id, 
+            task_id, subject_line_txt, segment_version_id, segment_id, 
+            response_tracking_cd, recipient_domain_nm, program_id, platform_version, 
+            platform_desc, occurrence_id
          ) VALUES (
-            d.click_tracking_flg, d.is_mobile_flg, d.open_tracking_flg, 
-            d.test_flg, d.properties_map_doc, d.email_click_dttm, d.email_click_dttm_tz, 
-            d.load_dttm, d.platform_desc, d.occurrence_id, d.mailbox_provider_nm, 
-            d.link_tracking_label_txt, d.link_tracking_group_txt, d.journey_id, d.imprint_id, 
-            d.event_nm, d.event_designed_id, d.context_val, d.audience_id, 
-            d.analysis_group_id, d.agent_family_nm, d.aud_occurrence_id, d.channel_user_id, 
-            d.context_type_nm, d.device_nm, d.event_id, d.identity_id, 
-            d.journey_occurrence_id, d.link_tracking_id, d.manufacturer_nm, d.platform_version, 
-            d.user_agent_nm, d.uri_txt, d.task_version_id, d.task_id, 
-            d.subject_line_txt, d.segment_version_id, d.segment_id, d.response_tracking_cd, 
-            d.recipient_domain_nm, d.program_id  );) BY &database.;
+            d.test_flg, d.click_tracking_flg, d.open_tracking_flg, 
+            d.is_mobile_flg, d.properties_map_doc, d.email_click_dttm, d.load_dttm, 
+            d.email_click_dttm_tz, d.mailbox_provider_nm, d.link_tracking_label_txt, d.link_tracking_group_txt, 
+            d.journey_id, d.imprint_id, d.event_nm, d.event_designed_id, 
+            d.context_val, d.audience_id, d.analysis_group_id, d.agent_family_nm, 
+            d.aud_occurrence_id, d.channel_user_id, d.context_type_nm, d.device_nm, 
+            d.event_id, d.identity_id, d.journey_occurrence_id, d.link_tracking_id, 
+            d.manufacturer_nm, d.user_agent_nm, d.uri_txt, d.task_version_id, 
+            d.task_id, d.subject_line_txt, d.segment_version_id, d.segment_id, 
+            d.response_tracking_cd, d.recipient_domain_nm, d.program_id, d.platform_version, 
+            d.platform_desc, d.occurrence_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_CLICK_tmp , EMAIL_CLICK , err_macro=SYSDBRC);
@@ -3504,6 +3576,8 @@
          DROP TABLE &tmplib..EMAIL_CLICK_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_CLICK_tmp ;run;
+   proc delete data=work.EMAIL_CLICK;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_CLICK;
@@ -3550,7 +3624,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_COMPLAINT_tmp FROM &dbschema..EMAIL_COMPLAINT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_COMPLAINT_tmp as select * from &dbschema..EMAIL_COMPLAINT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_COMPLAINT_tmp , EMAIL_COMPLAINT , err_macro=SYSDBRC);
@@ -3567,24 +3641,24 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_COMPLAINT AS b USING &tmpdbschema..EMAIL_COMPLAINT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_COMPLAINT USING &tmpdbschema..EMAIL_COMPLAINT_tmp AS d ON (
+            EMAIL_COMPLAINT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.email_complaint_dttm_tz = d.email_complaint_dttm_tz, b.email_complaint_dttm = d.email_complaint_dttm, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.subject_line_txt = d.subject_line_txt, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.program_id = d.program_id, 
-            b.occurrence_id = d.occurrence_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.imprint_id = d.imprint_id, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            email_complaint_dttm_tz = d.email_complaint_dttm_tz, email_complaint_dttm = d.email_complaint_dttm, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            subject_line_txt = d.subject_line_txt, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            recipient_domain_nm = d.recipient_domain_nm, program_id = d.program_id, 
+            occurrence_id = d.occurrence_id, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, imprint_id = d.imprint_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
             test_flg, properties_map_doc, load_dttm, 
             email_complaint_dttm_tz, email_complaint_dttm, task_version_id, task_id, 
@@ -3600,7 +3674,7 @@
             d.recipient_domain_nm, d.program_id, d.occurrence_id, d.journey_occurrence_id, 
             d.journey_id, d.imprint_id, d.identity_id, d.event_nm, 
             d.event_id, d.event_designed_id, d.context_val, d.context_type_nm, 
-            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id  );) BY &database.;
+            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_COMPLAINT_tmp , EMAIL_COMPLAINT , err_macro=SYSDBRC);
@@ -3610,6 +3684,8 @@
          DROP TABLE &tmplib..EMAIL_COMPLAINT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_COMPLAINT_tmp ;run;
+   proc delete data=work.EMAIL_COMPLAINT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_COMPLAINT;
@@ -3656,7 +3732,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_OPEN_tmp FROM &dbschema..EMAIL_OPEN WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_OPEN_tmp as select * from &dbschema..EMAIL_OPEN where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_OPEN_tmp , EMAIL_OPEN , err_macro=SYSDBRC);
@@ -3673,33 +3749,33 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_OPEN AS b USING &tmpdbschema..EMAIL_OPEN_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_OPEN USING &tmpdbschema..EMAIL_OPEN_tmp AS d ON (
+            EMAIL_OPEN.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.prefetched_flg = d.prefetched_flg, b.is_mobile_flg = d.is_mobile_flg, 
-            b.click_tracking_flg = d.click_tracking_flg, b.open_tracking_flg = d.open_tracking_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.email_open_dttm_tz = d.email_open_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.email_open_dttm = d.email_open_dttm, 
-            b.user_agent_nm = d.user_agent_nm, b.task_version_id = d.task_version_id, 
-            b.task_id = d.task_id, b.subject_line_txt = d.subject_line_txt, 
-            b.segment_version_id = d.segment_version_id, b.segment_id = d.segment_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.recipient_domain_nm = d.recipient_domain_nm, 
-            b.program_id = d.program_id, b.platform_version = d.platform_version, 
-            b.platform_desc = d.platform_desc, b.occurrence_id = d.occurrence_id, 
-            b.manufacturer_nm = d.manufacturer_nm, b.mailbox_provider_nm = d.mailbox_provider_nm, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.imprint_id = d.imprint_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.device_nm = d.device_nm, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.analysis_group_id = d.analysis_group_id, b.agent_family_nm = d.agent_family_nm
+            is_mobile_flg = d.is_mobile_flg, 
+            open_tracking_flg = d.open_tracking_flg, test_flg = d.test_flg, 
+            click_tracking_flg = d.click_tracking_flg, prefetched_flg = d.prefetched_flg, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            email_open_dttm = d.email_open_dttm, email_open_dttm_tz = d.email_open_dttm_tz, 
+            user_agent_nm = d.user_agent_nm, task_version_id = d.task_version_id, 
+            task_id = d.task_id, subject_line_txt = d.subject_line_txt, 
+            segment_version_id = d.segment_version_id, segment_id = d.segment_id, 
+            response_tracking_cd = d.response_tracking_cd, recipient_domain_nm = d.recipient_domain_nm, 
+            program_id = d.program_id, platform_version = d.platform_version, 
+            platform_desc = d.platform_desc, occurrence_id = d.occurrence_id, 
+            manufacturer_nm = d.manufacturer_nm, mailbox_provider_nm = d.mailbox_provider_nm, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            imprint_id = d.imprint_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            device_nm = d.device_nm, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            analysis_group_id = d.analysis_group_id, agent_family_nm = d.agent_family_nm
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, prefetched_flg, is_mobile_flg, 
-            click_tracking_flg, open_tracking_flg, properties_map_doc, email_open_dttm_tz, 
-            load_dttm, email_open_dttm, user_agent_nm, task_version_id, 
+            is_mobile_flg, open_tracking_flg, test_flg, 
+            click_tracking_flg, prefetched_flg, properties_map_doc, load_dttm, 
+            email_open_dttm, email_open_dttm_tz, user_agent_nm, task_version_id, 
             task_id, subject_line_txt, segment_version_id, segment_id, 
             response_tracking_cd, recipient_domain_nm, program_id, platform_version, 
             platform_desc, occurrence_id, manufacturer_nm, mailbox_provider_nm, 
@@ -3708,16 +3784,16 @@
             context_val, context_type_nm, channel_user_id, audience_id, 
             aud_occurrence_id, analysis_group_id, agent_family_nm
          ) VALUES (
-            d.test_flg, d.prefetched_flg, d.is_mobile_flg, 
-            d.click_tracking_flg, d.open_tracking_flg, d.properties_map_doc, d.email_open_dttm_tz, 
-            d.load_dttm, d.email_open_dttm, d.user_agent_nm, d.task_version_id, 
+            d.is_mobile_flg, d.open_tracking_flg, d.test_flg, 
+            d.click_tracking_flg, d.prefetched_flg, d.properties_map_doc, d.load_dttm, 
+            d.email_open_dttm, d.email_open_dttm_tz, d.user_agent_nm, d.task_version_id, 
             d.task_id, d.subject_line_txt, d.segment_version_id, d.segment_id, 
             d.response_tracking_cd, d.recipient_domain_nm, d.program_id, d.platform_version, 
             d.platform_desc, d.occurrence_id, d.manufacturer_nm, d.mailbox_provider_nm, 
             d.journey_occurrence_id, d.journey_id, d.imprint_id, d.identity_id, 
             d.event_nm, d.event_id, d.event_designed_id, d.device_nm, 
             d.context_val, d.context_type_nm, d.channel_user_id, d.audience_id, 
-            d.aud_occurrence_id, d.analysis_group_id, d.agent_family_nm  );) BY &database.;
+            d.aud_occurrence_id, d.analysis_group_id, d.agent_family_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_OPEN_tmp , EMAIL_OPEN , err_macro=SYSDBRC);
@@ -3727,6 +3803,8 @@
          DROP TABLE &tmplib..EMAIL_OPEN_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_OPEN_tmp ;run;
+   proc delete data=work.EMAIL_OPEN;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_OPEN;
@@ -3773,7 +3851,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_OPTOUT_tmp FROM &dbschema..EMAIL_OPTOUT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_OPTOUT_tmp as select * from &dbschema..EMAIL_OPTOUT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_OPTOUT_tmp , EMAIL_OPTOUT , err_macro=SYSDBRC);
@@ -3790,29 +3868,29 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_OPTOUT AS b USING &tmpdbschema..EMAIL_OPTOUT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_OPTOUT USING &tmpdbschema..EMAIL_OPTOUT_tmp AS d ON (
+            EMAIL_OPTOUT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.email_optout_dttm_tz = d.email_optout_dttm_tz, b.email_optout_dttm = d.email_optout_dttm, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.subject_line_txt = d.subject_line_txt, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.program_id = d.program_id, 
-            b.optout_type_nm = d.optout_type_nm, b.occurrence_id = d.occurrence_id, 
-            b.link_tracking_label_txt = d.link_tracking_label_txt, b.link_tracking_id = d.link_tracking_id, 
-            b.link_tracking_group_txt = d.link_tracking_group_txt, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.imprint_id = d.imprint_id, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, email_optout_dttm_tz = d.email_optout_dttm_tz, 
+            email_optout_dttm = d.email_optout_dttm, load_dttm = d.load_dttm, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            subject_line_txt = d.subject_line_txt, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            recipient_domain_nm = d.recipient_domain_nm, program_id = d.program_id, 
+            optout_type_nm = d.optout_type_nm, occurrence_id = d.occurrence_id, 
+            link_tracking_label_txt = d.link_tracking_label_txt, link_tracking_id = d.link_tracking_id, 
+            link_tracking_group_txt = d.link_tracking_group_txt, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, imprint_id = d.imprint_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, properties_map_doc, load_dttm, 
-            email_optout_dttm_tz, email_optout_dttm, task_version_id, task_id, 
+            test_flg, properties_map_doc, email_optout_dttm_tz, 
+            email_optout_dttm, load_dttm, task_version_id, task_id, 
             subject_line_txt, segment_version_id, segment_id, response_tracking_cd, 
             recipient_domain_nm, program_id, optout_type_nm, occurrence_id, 
             link_tracking_label_txt, link_tracking_id, link_tracking_group_txt, journey_occurrence_id, 
@@ -3820,14 +3898,14 @@
             event_id, event_designed_id, context_val, context_type_nm, 
             channel_user_id, audience_id, aud_occurrence_id, analysis_group_id
          ) VALUES (
-            d.test_flg, d.properties_map_doc, d.load_dttm, 
-            d.email_optout_dttm_tz, d.email_optout_dttm, d.task_version_id, d.task_id, 
+            d.test_flg, d.properties_map_doc, d.email_optout_dttm_tz, 
+            d.email_optout_dttm, d.load_dttm, d.task_version_id, d.task_id, 
             d.subject_line_txt, d.segment_version_id, d.segment_id, d.response_tracking_cd, 
             d.recipient_domain_nm, d.program_id, d.optout_type_nm, d.occurrence_id, 
             d.link_tracking_label_txt, d.link_tracking_id, d.link_tracking_group_txt, d.journey_occurrence_id, 
             d.journey_id, d.imprint_id, d.identity_id, d.event_nm, 
             d.event_id, d.event_designed_id, d.context_val, d.context_type_nm, 
-            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id  );) BY &database.;
+            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_OPTOUT_tmp , EMAIL_OPTOUT , err_macro=SYSDBRC);
@@ -3837,6 +3915,8 @@
          DROP TABLE &tmplib..EMAIL_OPTOUT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_OPTOUT_tmp ;run;
+   proc delete data=work.EMAIL_OPTOUT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_OPTOUT;
@@ -3883,7 +3963,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_OPTOUT_DETAILS_tmp FROM &dbschema..EMAIL_OPTOUT_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_OPTOUT_DETAILS_tmp as select * from &dbschema..EMAIL_OPTOUT_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_OPTOUT_DETAILS_tmp , EMAIL_OPTOUT_DETAILS , err_macro=SYSDBRC);
@@ -3900,24 +3980,24 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_OPTOUT_DETAILS AS b USING &tmpdbschema..EMAIL_OPTOUT_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_OPTOUT_DETAILS USING &tmpdbschema..EMAIL_OPTOUT_DETAILS_tmp AS d ON (
+            EMAIL_OPTOUT_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.email_action_dttm_tz = d.email_action_dttm_tz, 
-            b.email_action_dttm = d.email_action_dttm, b.load_dttm = d.load_dttm, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.subject_line_txt = d.subject_line_txt, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.program_id = d.program_id, 
-            b.optout_type_nm = d.optout_type_nm, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.imprint_id = d.imprint_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.email_address = d.email_address, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, email_action_dttm_tz = d.email_action_dttm_tz, 
+            email_action_dttm = d.email_action_dttm, load_dttm = d.load_dttm, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            subject_line_txt = d.subject_line_txt, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            recipient_domain_nm = d.recipient_domain_nm, program_id = d.program_id, 
+            optout_type_nm = d.optout_type_nm, occurrence_id = d.occurrence_id, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            imprint_id = d.imprint_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            email_address = d.email_address, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, audience_id = d.audience_id, 
+            aud_occurrence_id = d.aud_occurrence_id, analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
             test_flg, properties_map_doc, email_action_dttm_tz, 
             email_action_dttm, load_dttm, task_version_id, task_id, 
@@ -3935,7 +4015,7 @@
             d.journey_occurrence_id, d.journey_id, d.imprint_id, d.identity_id, 
             d.event_nm, d.event_id, d.event_designed_id, d.email_address, 
             d.context_val, d.context_type_nm, d.audience_id, d.aud_occurrence_id, 
-            d.analysis_group_id  );) BY &database.;
+            d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_OPTOUT_DETAILS_tmp , EMAIL_OPTOUT_DETAILS , err_macro=SYSDBRC);
@@ -3945,6 +4025,8 @@
          DROP TABLE &tmplib..EMAIL_OPTOUT_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_OPTOUT_DETAILS_tmp ;run;
+   proc delete data=work.EMAIL_OPTOUT_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_OPTOUT_DETAILS;
@@ -3991,7 +4073,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_REPLY_tmp FROM &dbschema..EMAIL_REPLY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_REPLY_tmp as select * from &dbschema..EMAIL_REPLY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_REPLY_tmp , EMAIL_REPLY , err_macro=SYSDBRC);
@@ -4008,27 +4090,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_REPLY AS b USING &tmpdbschema..EMAIL_REPLY_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_REPLY USING &tmpdbschema..EMAIL_REPLY_tmp AS d ON (
+            EMAIL_REPLY.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.email_reply_dttm = d.email_reply_dttm, b.email_reply_dttm_tz = d.email_reply_dttm_tz, 
-            b.uri_txt = d.uri_txt, b.task_version_id = d.task_version_id, 
-            b.task_id = d.task_id, b.subject_line_txt = d.subject_line_txt, 
-            b.segment_version_id = d.segment_version_id, b.segment_id = d.segment_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.recipient_domain_nm = d.recipient_domain_nm, 
-            b.program_id = d.program_id, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.imprint_id = d.imprint_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.channel_user_id = d.channel_user_id, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, email_reply_dttm = d.email_reply_dttm, 
+            email_reply_dttm_tz = d.email_reply_dttm_tz, load_dttm = d.load_dttm, 
+            uri_txt = d.uri_txt, task_version_id = d.task_version_id, 
+            task_id = d.task_id, subject_line_txt = d.subject_line_txt, 
+            segment_version_id = d.segment_version_id, segment_id = d.segment_id, 
+            response_tracking_cd = d.response_tracking_cd, recipient_domain_nm = d.recipient_domain_nm, 
+            program_id = d.program_id, occurrence_id = d.occurrence_id, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            imprint_id = d.imprint_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm, 
+            channel_user_id = d.channel_user_id, audience_id = d.audience_id, 
+            aud_occurrence_id = d.aud_occurrence_id, analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, properties_map_doc, load_dttm, 
-            email_reply_dttm, email_reply_dttm_tz, uri_txt, task_version_id, 
+            test_flg, properties_map_doc, email_reply_dttm, 
+            email_reply_dttm_tz, load_dttm, uri_txt, task_version_id, 
             task_id, subject_line_txt, segment_version_id, segment_id, 
             response_tracking_cd, recipient_domain_nm, program_id, occurrence_id, 
             journey_occurrence_id, journey_id, imprint_id, identity_id, 
@@ -4036,14 +4118,14 @@
             context_type_nm, channel_user_id, audience_id, aud_occurrence_id, 
             analysis_group_id
          ) VALUES (
-            d.test_flg, d.properties_map_doc, d.load_dttm, 
-            d.email_reply_dttm, d.email_reply_dttm_tz, d.uri_txt, d.task_version_id, 
+            d.test_flg, d.properties_map_doc, d.email_reply_dttm, 
+            d.email_reply_dttm_tz, d.load_dttm, d.uri_txt, d.task_version_id, 
             d.task_id, d.subject_line_txt, d.segment_version_id, d.segment_id, 
             d.response_tracking_cd, d.recipient_domain_nm, d.program_id, d.occurrence_id, 
             d.journey_occurrence_id, d.journey_id, d.imprint_id, d.identity_id, 
             d.event_nm, d.event_id, d.event_designed_id, d.context_val, 
             d.context_type_nm, d.channel_user_id, d.audience_id, d.aud_occurrence_id, 
-            d.analysis_group_id  );) BY &database.;
+            d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_REPLY_tmp , EMAIL_REPLY , err_macro=SYSDBRC);
@@ -4053,6 +4135,8 @@
          DROP TABLE &tmplib..EMAIL_REPLY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_REPLY_tmp ;run;
+   proc delete data=work.EMAIL_REPLY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_REPLY;
@@ -4099,7 +4183,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_SEND_tmp FROM &dbschema..EMAIL_SEND WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_SEND_tmp as select * from &dbschema..EMAIL_SEND where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_SEND_tmp , EMAIL_SEND , err_macro=SYSDBRC);
@@ -4116,43 +4200,44 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_SEND AS b USING &tmpdbschema..EMAIL_SEND_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_SEND USING &tmpdbschema..EMAIL_SEND_tmp AS d ON (
+            EMAIL_SEND.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.email_send_dttm = d.email_send_dttm, 
-            b.load_dttm = d.load_dttm, b.email_send_dttm_tz = d.email_send_dttm_tz, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.subject_line_txt = d.subject_line_txt, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.program_id = d.program_id, 
-            b.occurrence_id = d.occurrence_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.imprint_url_txt = d.imprint_url_txt, 
-            b.imprint_id = d.imprint_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.email_send_agent_name = d.email_send_agent_name, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            tracking_disabled = d.tracking_disabled, properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, email_send_dttm_tz = d.email_send_dttm_tz, 
+            email_send_dttm = d.email_send_dttm, task_version_id = d.task_version_id, 
+            task_id = d.task_id, subject_line_txt = d.subject_line_txt, 
+            segment_version_id = d.segment_version_id, segment_id = d.segment_id, 
+            response_tracking_cd = d.response_tracking_cd, recipient_domain_nm = d.recipient_domain_nm, 
+            program_id = d.program_id, optout_shortcode = d.optout_shortcode, 
+            occurrence_id = d.occurrence_id, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, imprint_url_txt = d.imprint_url_txt, 
+            imprint_id = d.imprint_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            email_send_agent_name = d.email_send_agent_name, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, properties_map_doc, email_send_dttm, 
-            load_dttm, email_send_dttm_tz, task_version_id, task_id, 
-            subject_line_txt, segment_version_id, segment_id, response_tracking_cd, 
-            recipient_domain_nm, program_id, occurrence_id, journey_occurrence_id, 
-            journey_id, imprint_url_txt, imprint_id, identity_id, 
-            event_nm, event_id, event_designed_id, email_send_agent_name, 
-            context_val, context_type_nm, channel_user_id, audience_id, 
-            aud_occurrence_id, analysis_group_id
+            test_flg, tracking_disabled, properties_map_doc, 
+            load_dttm, email_send_dttm_tz, email_send_dttm, task_version_id, 
+            task_id, subject_line_txt, segment_version_id, segment_id, 
+            response_tracking_cd, recipient_domain_nm, program_id, optout_shortcode, 
+            occurrence_id, journey_occurrence_id, journey_id, imprint_url_txt, 
+            imprint_id, identity_id, event_nm, event_id, 
+            event_designed_id, email_send_agent_name, context_val, context_type_nm, 
+            channel_user_id, audience_id, aud_occurrence_id, analysis_group_id
          ) VALUES (
-            d.test_flg, d.properties_map_doc, d.email_send_dttm, 
-            d.load_dttm, d.email_send_dttm_tz, d.task_version_id, d.task_id, 
-            d.subject_line_txt, d.segment_version_id, d.segment_id, d.response_tracking_cd, 
-            d.recipient_domain_nm, d.program_id, d.occurrence_id, d.journey_occurrence_id, 
-            d.journey_id, d.imprint_url_txt, d.imprint_id, d.identity_id, 
-            d.event_nm, d.event_id, d.event_designed_id, d.email_send_agent_name, 
-            d.context_val, d.context_type_nm, d.channel_user_id, d.audience_id, 
-            d.aud_occurrence_id, d.analysis_group_id  );) BY &database.;
+            d.test_flg, d.tracking_disabled, d.properties_map_doc, 
+            d.load_dttm, d.email_send_dttm_tz, d.email_send_dttm, d.task_version_id, 
+            d.task_id, d.subject_line_txt, d.segment_version_id, d.segment_id, 
+            d.response_tracking_cd, d.recipient_domain_nm, d.program_id, d.optout_shortcode, 
+            d.occurrence_id, d.journey_occurrence_id, d.journey_id, d.imprint_url_txt, 
+            d.imprint_id, d.identity_id, d.event_nm, d.event_id, 
+            d.event_designed_id, d.email_send_agent_name, d.context_val, d.context_type_nm, 
+            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_SEND_tmp , EMAIL_SEND , err_macro=SYSDBRC);
@@ -4162,6 +4247,8 @@
          DROP TABLE &tmplib..EMAIL_SEND_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_SEND_tmp ;run;
+   proc delete data=work.EMAIL_SEND;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_SEND;
@@ -4208,7 +4295,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EMAIL_VIEW_tmp FROM &dbschema..EMAIL_VIEW WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EMAIL_VIEW_tmp as select * from &dbschema..EMAIL_VIEW where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EMAIL_VIEW_tmp , EMAIL_VIEW , err_macro=SYSDBRC);
@@ -4225,28 +4312,28 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EMAIL_VIEW AS b USING &tmpdbschema..EMAIL_VIEW_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EMAIL_VIEW USING &tmpdbschema..EMAIL_VIEW_tmp AS d ON (
+            EMAIL_VIEW.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.test_flg = d.test_flg, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.email_view_dttm_tz = d.email_view_dttm_tz, b.email_view_dttm = d.email_view_dttm, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.subject_line_txt = d.subject_line_txt, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.recipient_domain_nm = d.recipient_domain_nm, b.program_id = d.program_id, 
-            b.occurrence_id = d.occurrence_id, b.link_tracking_label_txt = d.link_tracking_label_txt, 
-            b.link_tracking_id = d.link_tracking_id, b.link_tracking_group_txt = d.link_tracking_group_txt, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.imprint_id = d.imprint_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.channel_user_id = d.channel_user_id, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.analysis_group_id = d.analysis_group_id
+            test_flg = d.test_flg, 
+            properties_map_doc = d.properties_map_doc, email_view_dttm_tz = d.email_view_dttm_tz, 
+            load_dttm = d.load_dttm, email_view_dttm = d.email_view_dttm, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            subject_line_txt = d.subject_line_txt, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, response_tracking_cd = d.response_tracking_cd, 
+            recipient_domain_nm = d.recipient_domain_nm, program_id = d.program_id, 
+            occurrence_id = d.occurrence_id, link_tracking_label_txt = d.link_tracking_label_txt, 
+            link_tracking_id = d.link_tracking_id, link_tracking_group_txt = d.link_tracking_group_txt, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            imprint_id = d.imprint_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm, 
+            channel_user_id = d.channel_user_id, audience_id = d.audience_id, 
+            aud_occurrence_id = d.aud_occurrence_id, analysis_group_id = d.analysis_group_id
          WHEN NOT MATCHED THEN INSERT (
-            test_flg, properties_map_doc, load_dttm, 
-            email_view_dttm_tz, email_view_dttm, task_version_id, task_id, 
+            test_flg, properties_map_doc, email_view_dttm_tz, 
+            load_dttm, email_view_dttm, task_version_id, task_id, 
             subject_line_txt, segment_version_id, segment_id, response_tracking_cd, 
             recipient_domain_nm, program_id, occurrence_id, link_tracking_label_txt, 
             link_tracking_id, link_tracking_group_txt, journey_occurrence_id, journey_id, 
@@ -4254,14 +4341,14 @@
             event_designed_id, context_val, context_type_nm, channel_user_id, 
             audience_id, aud_occurrence_id, analysis_group_id
          ) VALUES (
-            d.test_flg, d.properties_map_doc, d.load_dttm, 
-            d.email_view_dttm_tz, d.email_view_dttm, d.task_version_id, d.task_id, 
+            d.test_flg, d.properties_map_doc, d.email_view_dttm_tz, 
+            d.load_dttm, d.email_view_dttm, d.task_version_id, d.task_id, 
             d.subject_line_txt, d.segment_version_id, d.segment_id, d.response_tracking_cd, 
             d.recipient_domain_nm, d.program_id, d.occurrence_id, d.link_tracking_label_txt, 
             d.link_tracking_id, d.link_tracking_group_txt, d.journey_occurrence_id, d.journey_id, 
             d.imprint_id, d.identity_id, d.event_nm, d.event_id, 
             d.event_designed_id, d.context_val, d.context_type_nm, d.channel_user_id, 
-            d.audience_id, d.aud_occurrence_id, d.analysis_group_id  );) BY &database.;
+            d.audience_id, d.aud_occurrence_id, d.analysis_group_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EMAIL_VIEW_tmp , EMAIL_VIEW , err_macro=SYSDBRC);
@@ -4271,6 +4358,8 @@
          DROP TABLE &tmplib..EMAIL_VIEW_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EMAIL_VIEW_tmp ;run;
+   proc delete data=work.EMAIL_VIEW;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EMAIL_VIEW;
@@ -4313,7 +4402,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EVENT_ERRORS_tmp FROM &dbschema..EVENT_ERRORS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EVENT_ERRORS_tmp as select * from &dbschema..EVENT_ERRORS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EVENT_ERRORS_tmp , EVENT_ERRORS , err_macro=SYSDBRC);
@@ -4330,14 +4419,14 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EVENT_ERRORS AS b USING &tmpdbschema..EVENT_ERRORS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EVENT_ERRORS USING &tmpdbschema..EVENT_ERRORS_tmp AS d ON (
+            EVENT_ERRORS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.error_dttm_tz = d.error_dttm_tz, 
-            b.error_dttm = d.error_dttm, b.payload_txt = d.payload_txt, 
-            b.ip_address = d.ip_address, b.event_source_cd = d.event_source_cd, 
-            b.error_txt = d.error_txt, b.error_cd = d.error_cd
+            error_dttm_tz = d.error_dttm_tz, 
+            error_dttm = d.error_dttm, payload_txt = d.payload_txt, 
+            ip_address = d.ip_address, event_source_cd = d.event_source_cd, 
+            error_txt = d.error_txt, error_cd = d.error_cd
          WHEN NOT MATCHED THEN INSERT (
             error_dttm_tz, error_dttm, payload_txt, 
             ip_address, event_source_cd, event_id, error_txt, 
@@ -4345,7 +4434,7 @@
          ) VALUES (
             d.error_dttm_tz, d.error_dttm, d.payload_txt, 
             d.ip_address, d.event_source_cd, d.event_id, d.error_txt, 
-            d.error_cd  );) BY &database.;
+            d.error_cd  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EVENT_ERRORS_tmp , EVENT_ERRORS , err_macro=SYSDBRC);
@@ -4355,6 +4444,8 @@
          DROP TABLE &tmplib..EVENT_ERRORS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EVENT_ERRORS_tmp ;run;
+   proc delete data=work.EVENT_ERRORS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EVENT_ERRORS;
@@ -4401,7 +4492,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..EXTERNAL_EVENT_tmp FROM &dbschema..EXTERNAL_EVENT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..EXTERNAL_EVENT_tmp as select * from &dbschema..EXTERNAL_EVENT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : EXTERNAL_EVENT_tmp , EXTERNAL_EVENT , err_macro=SYSDBRC);
@@ -4418,27 +4509,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..EXTERNAL_EVENT AS b USING &tmpdbschema..EXTERNAL_EVENT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..EXTERNAL_EVENT USING &tmpdbschema..EXTERNAL_EVENT_tmp AS d ON (
+            EXTERNAL_EVENT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.external_event_dttm_tz = d.external_event_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.external_event_dttm = d.external_event_dttm, b.response_tracking_cd = d.response_tracking_cd, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.channel_nm = d.channel_nm
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, external_event_dttm_tz = d.external_event_dttm_tz, 
+            external_event_dttm = d.external_event_dttm, response_tracking_cd = d.response_tracking_cd, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            channel_nm = d.channel_nm
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, external_event_dttm_tz, load_dttm, 
+            properties_map_doc, load_dttm, external_event_dttm_tz, 
             external_event_dttm, response_tracking_cd, identity_id, event_nm, 
             event_id, event_designed_id, context_val, context_type_nm, 
             channel_user_id, channel_nm
          ) VALUES (
-            d.properties_map_doc, d.external_event_dttm_tz, d.load_dttm, 
+            d.properties_map_doc, d.load_dttm, d.external_event_dttm_tz, 
             d.external_event_dttm, d.response_tracking_cd, d.identity_id, d.event_nm, 
             d.event_id, d.event_designed_id, d.context_val, d.context_type_nm, 
-            d.channel_user_id, d.channel_nm  );) BY &database.;
+            d.channel_user_id, d.channel_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : EXTERNAL_EVENT_tmp , EXTERNAL_EVENT , err_macro=SYSDBRC);
@@ -4448,6 +4539,8 @@
          DROP TABLE &tmplib..EXTERNAL_EVENT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.EXTERNAL_EVENT_tmp ;run;
+   proc delete data=work.EXTERNAL_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..EXTERNAL_EVENT;
@@ -4493,6 +4586,7 @@
       RUN;
       %err_check (Failed to append to FISCAL_CC_BUDGET , FISCAL_CC_BUDGET );
    %end;
+   proc delete data=work.FISCAL_CC_BUDGET;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..FISCAL_CC_BUDGET;
@@ -4539,7 +4633,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..FORM_DETAILS_tmp FROM &dbschema..FORM_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..FORM_DETAILS_tmp as select * from &dbschema..FORM_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : FORM_DETAILS_tmp , FORM_DETAILS , err_macro=SYSDBRC);
@@ -4556,35 +4650,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..FORM_DETAILS AS b USING &tmpdbschema..FORM_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..FORM_DETAILS USING &tmpdbschema..FORM_DETAILS_tmp AS d ON (
+            FORM_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.submit_flg = d.submit_flg, 
-            b.change_index_no = d.change_index_no, b.attempt_index_cnt = d.attempt_index_cnt, 
-            b.form_field_detail_dttm = d.form_field_detail_dttm, b.form_field_detail_dttm_tz = d.form_field_detail_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.session_id = d.session_id, b.identity_id = d.identity_id, 
-            b.form_nm = d.form_nm, b.form_field_value = d.form_field_value, 
-            b.form_field_id = d.form_field_id, b.event_key_cd = d.event_key_cd, 
-            b.detail_id_hex = d.detail_id_hex, b.detail_id = d.detail_id, 
-            b.attempt_status_cd = d.attempt_status_cd, b.event_source_cd = d.event_source_cd, 
-            b.form_field_nm = d.form_field_nm, b.session_id_hex = d.session_id_hex, 
-            b.visit_id = d.visit_id
+            submit_flg = d.submit_flg, 
+            attempt_index_cnt = d.attempt_index_cnt, change_index_no = d.change_index_no, 
+            load_dttm = d.load_dttm, form_field_detail_dttm = d.form_field_detail_dttm, 
+            form_field_detail_dttm_tz = d.form_field_detail_dttm_tz, visit_id_hex = d.visit_id_hex, 
+            session_id = d.session_id, identity_id = d.identity_id, 
+            form_field_value = d.form_field_value, form_field_id = d.form_field_id, 
+            event_source_cd = d.event_source_cd, event_key_cd = d.event_key_cd, 
+            detail_id_hex = d.detail_id_hex, attempt_status_cd = d.attempt_status_cd, 
+            detail_id = d.detail_id, form_field_nm = d.form_field_nm, 
+            form_nm = d.form_nm, session_id_hex = d.session_id_hex, 
+            visit_id = d.visit_id
          WHEN NOT MATCHED THEN INSERT (
-            submit_flg, change_index_no, attempt_index_cnt, 
-            form_field_detail_dttm, form_field_detail_dttm_tz, load_dttm, visit_id_hex, 
-            session_id, identity_id, form_nm, form_field_value, 
-            form_field_id, event_key_cd, event_id, detail_id_hex, 
-            detail_id, attempt_status_cd, event_source_cd, form_field_nm, 
+            submit_flg, attempt_index_cnt, change_index_no, 
+            load_dttm, form_field_detail_dttm, form_field_detail_dttm_tz, visit_id_hex, 
+            session_id, identity_id, form_field_value, form_field_id, 
+            event_source_cd, event_key_cd, event_id, detail_id_hex, 
+            attempt_status_cd, detail_id, form_field_nm, form_nm, 
             session_id_hex, visit_id
          ) VALUES (
-            d.submit_flg, d.change_index_no, d.attempt_index_cnt, 
-            d.form_field_detail_dttm, d.form_field_detail_dttm_tz, d.load_dttm, d.visit_id_hex, 
-            d.session_id, d.identity_id, d.form_nm, d.form_field_value, 
-            d.form_field_id, d.event_key_cd, d.event_id, d.detail_id_hex, 
-            d.detail_id, d.attempt_status_cd, d.event_source_cd, d.form_field_nm, 
-            d.session_id_hex, d.visit_id  );) BY &database.;
+            d.submit_flg, d.attempt_index_cnt, d.change_index_no, 
+            d.load_dttm, d.form_field_detail_dttm, d.form_field_detail_dttm_tz, d.visit_id_hex, 
+            d.session_id, d.identity_id, d.form_field_value, d.form_field_id, 
+            d.event_source_cd, d.event_key_cd, d.event_id, d.detail_id_hex, 
+            d.attempt_status_cd, d.detail_id, d.form_field_nm, d.form_nm, 
+            d.session_id_hex, d.visit_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : FORM_DETAILS_tmp , FORM_DETAILS , err_macro=SYSDBRC);
@@ -4594,6 +4688,8 @@
          DROP TABLE &tmplib..FORM_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.FORM_DETAILS_tmp ;run;
+   proc delete data=work.FORM_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..FORM_DETAILS;
@@ -4636,7 +4732,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IDENTITY_ADDRESSABLE_DEVICES_tmp FROM &dbschema..IDENTITY_ADDRESSABLE_DEVICES WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IDENTITY_ADDRESSABLE_DEVICES_tmp as select * from &dbschema..IDENTITY_ADDRESSABLE_DEVICES where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IDENTITY_ADDRESSABLE_DEVICES_tmp , IDENTITY_ADDRESSABLE_DEVICES , err_macro=SYSDBRC);
@@ -4653,19 +4749,19 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IDENTITY_ADDRESSABLE_DEVICES AS b USING &tmpdbschema..IDENTITY_ADDRESSABLE_DEVICES_tmp AS d ON (
-            b.device_id = d.device_id )
+         EXECUTE (MERGE INTO &dbschema..IDENTITY_ADDRESSABLE_DEVICES USING &tmpdbschema..IDENTITY_ADDRESSABLE_DEVICES_tmp AS d ON (
+            IDENTITY_ADDRESSABLE_DEVICES.device_id = d.device_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.reachable_flg = d.reachable_flg, 
-            b.entrytime = d.entrytime, b.mobile_app_id = d.mobile_app_id, 
-            b.identity_id = d.identity_id
+            reachable_flg = d.reachable_flg, 
+            entrytime = d.entrytime, mobile_app_id = d.mobile_app_id, 
+            identity_id = d.identity_id
          WHEN NOT MATCHED THEN INSERT (
             reachable_flg, entrytime, mobile_app_id, 
             device_id, identity_id
          ) VALUES (
             d.reachable_flg, d.entrytime, d.mobile_app_id, 
-            d.device_id, d.identity_id  );) BY &database.;
+            d.device_id, d.identity_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IDENTITY_ADDRESSABLE_DEVICES_tmp , IDENTITY_ADDRESSABLE_DEVICES , err_macro=SYSDBRC);
@@ -4675,6 +4771,8 @@
          DROP TABLE &tmplib..IDENTITY_ADDRESSABLE_DEVICES_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IDENTITY_ADDRESSABLE_DEVICES_tmp ;run;
+   proc delete data=work.IDENTITY_ADDRESSABLE_DEVICES;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IDENTITY_ADDRESSABLE_DEVICES;
@@ -4717,7 +4815,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IDENTITY_ATTRIBUTES_tmp FROM &dbschema..IDENTITY_ATTRIBUTES WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IDENTITY_ATTRIBUTES_tmp as select * from &dbschema..IDENTITY_ATTRIBUTES where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IDENTITY_ATTRIBUTES_tmp , IDENTITY_ATTRIBUTES , err_macro=SYSDBRC);
@@ -4734,19 +4832,19 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IDENTITY_ATTRIBUTES AS b USING &tmpdbschema..IDENTITY_ATTRIBUTES_tmp AS d ON (
-            b.entrytime = d.entrytime AND 
-            b.user_identifier_val = d.user_identifier_val AND b.identifier_type_id = d.identifier_type_id )
+         EXECUTE (MERGE INTO &dbschema..IDENTITY_ATTRIBUTES USING &tmpdbschema..IDENTITY_ATTRIBUTES_tmp AS d ON (
+            IDENTITY_ATTRIBUTES.entrytime = d.entrytime AND 
+            IDENTITY_ATTRIBUTES.user_identifier_val = d.user_identifier_val AND IDENTITY_ATTRIBUTES.identifier_type_id = d.identifier_type_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.processed_dttm = d.processed_dttm, 
-            b.identity_id = d.identity_id
+            processed_dttm = d.processed_dttm, 
+            identity_id = d.identity_id
          WHEN NOT MATCHED THEN INSERT (
-            entrytime, processed_dttm, user_identifier_val, 
+            processed_dttm, entrytime, user_identifier_val, 
             identity_id, identifier_type_id
          ) VALUES (
-            d.entrytime, d.processed_dttm, d.user_identifier_val, 
-            d.identity_id, d.identifier_type_id  );) BY &database.;
+            d.processed_dttm, d.entrytime, d.user_identifier_val, 
+            d.identity_id, d.identifier_type_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IDENTITY_ATTRIBUTES_tmp , IDENTITY_ATTRIBUTES , err_macro=SYSDBRC);
@@ -4756,6 +4854,8 @@
          DROP TABLE &tmplib..IDENTITY_ATTRIBUTES_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IDENTITY_ATTRIBUTES_tmp ;run;
+   proc delete data=work.IDENTITY_ATTRIBUTES;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IDENTITY_ATTRIBUTES;
@@ -4798,7 +4898,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IDENTITY_MAP_tmp FROM &dbschema..IDENTITY_MAP WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IDENTITY_MAP_tmp as select * from &dbschema..IDENTITY_MAP where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IDENTITY_MAP_tmp , IDENTITY_MAP , err_macro=SYSDBRC);
@@ -4815,18 +4915,18 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IDENTITY_MAP AS b USING &tmpdbschema..IDENTITY_MAP_tmp AS d ON (
-            b.source_identity_id = d.source_identity_id )
+         EXECUTE (MERGE INTO &dbschema..IDENTITY_MAP USING &tmpdbschema..IDENTITY_MAP_tmp AS d ON (
+            IDENTITY_MAP.source_identity_id = d.source_identity_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.entrytime = d.entrytime, 
-            b.processed_dttm = d.processed_dttm, b.target_identity_id = d.target_identity_id
+            processed_dttm = d.processed_dttm, 
+            entrytime = d.entrytime, target_identity_id = d.target_identity_id
          WHEN NOT MATCHED THEN INSERT (
-            entrytime, processed_dttm, target_identity_id, 
+            processed_dttm, entrytime, target_identity_id, 
             source_identity_id
          ) VALUES (
-            d.entrytime, d.processed_dttm, d.target_identity_id, 
-            d.source_identity_id  );) BY &database.;
+            d.processed_dttm, d.entrytime, d.target_identity_id, 
+            d.source_identity_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IDENTITY_MAP_tmp , IDENTITY_MAP , err_macro=SYSDBRC);
@@ -4836,6 +4936,8 @@
          DROP TABLE &tmplib..IDENTITY_MAP_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IDENTITY_MAP_tmp ;run;
+   proc delete data=work.IDENTITY_MAP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IDENTITY_MAP;
@@ -4882,7 +4984,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IMPRESSION_DELIVERED_tmp FROM &dbschema..IMPRESSION_DELIVERED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IMPRESSION_DELIVERED_tmp as select * from &dbschema..IMPRESSION_DELIVERED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IMPRESSION_DELIVERED_tmp , IMPRESSION_DELIVERED , err_macro=SYSDBRC);
@@ -4899,55 +5001,55 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IMPRESSION_DELIVERED AS b USING &tmpdbschema..IMPRESSION_DELIVERED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IMPRESSION_DELIVERED USING &tmpdbschema..IMPRESSION_DELIVERED_tmp AS d ON (
+            IMPRESSION_DELIVERED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.control_group_flg = d.control_group_flg, 
-            b.product_qty_no = d.product_qty_no, b.properties_map_doc = d.properties_map_doc, 
-            b.impression_delivered_dttm_tz = d.impression_delivered_dttm_tz, b.impression_delivered_dttm = d.impression_delivered_dttm, 
-            b.load_dttm = d.load_dttm, b.task_version_id = d.task_version_id, 
-            b.task_id = d.task_id, b.spot_id = d.spot_id, 
-            b.segment_version_id = d.segment_version_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.reserved_1_txt = d.reserved_1_txt, b.rec_group_id = d.rec_group_id, 
-            b.product_sku_no = d.product_sku_no, b.product_nm = d.product_nm, 
-            b.mobile_app_id = d.mobile_app_id, b.message_version_id = d.message_version_id, 
-            b.message_id = d.message_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.detail_id_hex = d.detail_id_hex, b.creative_id = d.creative_id, 
-            b.context_val = d.context_val, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.channel_nm = d.channel_nm, b.context_type_nm = d.context_type_nm, 
-            b.creative_version_id = d.creative_version_id, b.event_key_cd = d.event_key_cd, 
-            b.event_source_cd = d.event_source_cd, b.product_id = d.product_id, 
-            b.request_id = d.request_id, b.reserved_2_txt = d.reserved_2_txt, 
-            b.segment_id = d.segment_id, b.session_id_hex = d.session_id_hex, 
-            b.visit_id_hex = d.visit_id_hex
+            control_group_flg = d.control_group_flg, 
+            product_qty_no = d.product_qty_no, properties_map_doc = d.properties_map_doc, 
+            impression_delivered_dttm_tz = d.impression_delivered_dttm_tz, load_dttm = d.load_dttm, 
+            impression_delivered_dttm = d.impression_delivered_dttm, task_version_id = d.task_version_id, 
+            spot_id = d.spot_id, segment_version_id = d.segment_version_id, 
+            response_tracking_cd = d.response_tracking_cd, reserved_1_txt = d.reserved_1_txt, 
+            rec_group_id = d.rec_group_id, product_sku_no = d.product_sku_no, 
+            product_nm = d.product_nm, product_id = d.product_id, 
+            mobile_app_id = d.mobile_app_id, message_id = d.message_id, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            detail_id_hex = d.detail_id_hex, creative_version_id = d.creative_version_id, 
+            creative_id = d.creative_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            channel_nm = d.channel_nm, event_designed_id = d.event_designed_id, 
+            event_key_cd = d.event_key_cd, event_source_cd = d.event_source_cd, 
+            message_version_id = d.message_version_id, request_id = d.request_id, 
+            reserved_2_txt = d.reserved_2_txt, segment_id = d.segment_id, 
+            session_id_hex = d.session_id_hex, task_id = d.task_id, 
+            visit_id_hex = d.visit_id_hex
          WHEN NOT MATCHED THEN INSERT (
             control_group_flg, product_qty_no, properties_map_doc, 
-            impression_delivered_dttm_tz, impression_delivered_dttm, load_dttm, task_version_id, 
-            task_id, spot_id, segment_version_id, response_tracking_cd, 
-            reserved_1_txt, rec_group_id, product_sku_no, product_nm, 
-            mobile_app_id, message_version_id, message_id, journey_occurrence_id, 
-            journey_id, identity_id, event_nm, event_id, 
-            event_designed_id, detail_id_hex, creative_id, context_val, 
+            impression_delivered_dttm_tz, load_dttm, impression_delivered_dttm, task_version_id, 
+            spot_id, segment_version_id, response_tracking_cd, reserved_1_txt, 
+            rec_group_id, product_sku_no, product_nm, product_id, 
+            mobile_app_id, message_id, journey_occurrence_id, journey_id, 
+            identity_id, event_nm, event_id, detail_id_hex, 
+            creative_version_id, creative_id, context_val, context_type_nm, 
             channel_user_id, audience_id, aud_occurrence_id, channel_nm, 
-            context_type_nm, creative_version_id, event_key_cd, event_source_cd, 
-            product_id, request_id, reserved_2_txt, segment_id, 
-            session_id_hex, visit_id_hex
+            event_designed_id, event_key_cd, event_source_cd, message_version_id, 
+            request_id, reserved_2_txt, segment_id, session_id_hex, 
+            task_id, visit_id_hex
          ) VALUES (
             d.control_group_flg, d.product_qty_no, d.properties_map_doc, 
-            d.impression_delivered_dttm_tz, d.impression_delivered_dttm, d.load_dttm, d.task_version_id, 
-            d.task_id, d.spot_id, d.segment_version_id, d.response_tracking_cd, 
-            d.reserved_1_txt, d.rec_group_id, d.product_sku_no, d.product_nm, 
-            d.mobile_app_id, d.message_version_id, d.message_id, d.journey_occurrence_id, 
-            d.journey_id, d.identity_id, d.event_nm, d.event_id, 
-            d.event_designed_id, d.detail_id_hex, d.creative_id, d.context_val, 
+            d.impression_delivered_dttm_tz, d.load_dttm, d.impression_delivered_dttm, d.task_version_id, 
+            d.spot_id, d.segment_version_id, d.response_tracking_cd, d.reserved_1_txt, 
+            d.rec_group_id, d.product_sku_no, d.product_nm, d.product_id, 
+            d.mobile_app_id, d.message_id, d.journey_occurrence_id, d.journey_id, 
+            d.identity_id, d.event_nm, d.event_id, d.detail_id_hex, 
+            d.creative_version_id, d.creative_id, d.context_val, d.context_type_nm, 
             d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.channel_nm, 
-            d.context_type_nm, d.creative_version_id, d.event_key_cd, d.event_source_cd, 
-            d.product_id, d.request_id, d.reserved_2_txt, d.segment_id, 
-            d.session_id_hex, d.visit_id_hex  );) BY &database.;
+            d.event_designed_id, d.event_key_cd, d.event_source_cd, d.message_version_id, 
+            d.request_id, d.reserved_2_txt, d.segment_id, d.session_id_hex, 
+            d.task_id, d.visit_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IMPRESSION_DELIVERED_tmp , IMPRESSION_DELIVERED , err_macro=SYSDBRC);
@@ -4957,6 +5059,8 @@
          DROP TABLE &tmplib..IMPRESSION_DELIVERED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IMPRESSION_DELIVERED_tmp ;run;
+   proc delete data=work.IMPRESSION_DELIVERED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IMPRESSION_DELIVERED;
@@ -5003,7 +5107,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IMPRESSION_SPOT_VIEWABLE_tmp FROM &dbschema..IMPRESSION_SPOT_VIEWABLE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IMPRESSION_SPOT_VIEWABLE_tmp as select * from &dbschema..IMPRESSION_SPOT_VIEWABLE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IMPRESSION_SPOT_VIEWABLE_tmp , IMPRESSION_SPOT_VIEWABLE , err_macro=SYSDBRC);
@@ -5020,56 +5124,56 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IMPRESSION_SPOT_VIEWABLE AS b USING &tmpdbschema..IMPRESSION_SPOT_VIEWABLE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IMPRESSION_SPOT_VIEWABLE USING &tmpdbschema..IMPRESSION_SPOT_VIEWABLE_tmp AS d ON (
+            IMPRESSION_SPOT_VIEWABLE.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.control_group_flg = d.control_group_flg, 
-            b.product_qty_no = d.product_qty_no, b.properties_map_doc = d.properties_map_doc, 
-            b.impression_viewable_dttm_tz = d.impression_viewable_dttm_tz, b.impression_viewable_dttm = d.impression_viewable_dttm, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.session_id_hex = d.session_id_hex, b.segment_id = d.segment_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.request_id = d.request_id, 
-            b.rec_group_id = d.rec_group_id, b.product_id = d.product_id, 
-            b.mobile_app_id = d.mobile_app_id, b.message_id = d.message_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.detail_id_hex = d.detail_id_hex, 
-            b.creative_id = d.creative_id, b.context_val = d.context_val, 
-            b.channel_user_id = d.channel_user_id, b.audience_id = d.audience_id, 
-            b.analysis_group_id = d.analysis_group_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.channel_nm = d.channel_nm, b.context_type_nm = d.context_type_nm, 
-            b.creative_version_id = d.creative_version_id, b.event_designed_id = d.event_designed_id, 
-            b.event_key_cd = d.event_key_cd, b.event_source_cd = d.event_source_cd, 
-            b.journey_id = d.journey_id, b.message_version_id = d.message_version_id, 
-            b.occurrence_id = d.occurrence_id, b.product_nm = d.product_nm, 
-            b.product_sku_no = d.product_sku_no, b.reserved_1_txt = d.reserved_1_txt, 
-            b.response_tracking_cd = d.response_tracking_cd, b.segment_version_id = d.segment_version_id, 
-            b.spot_id = d.spot_id
+            control_group_flg = d.control_group_flg, 
+            product_qty_no = d.product_qty_no, properties_map_doc = d.properties_map_doc, 
+            impression_viewable_dttm = d.impression_viewable_dttm, impression_viewable_dttm_tz = d.impression_viewable_dttm_tz, 
+            load_dttm = d.load_dttm, visit_id_hex = d.visit_id_hex, 
+            task_id = d.task_id, session_id_hex = d.session_id_hex, 
+            segment_id = d.segment_id, reserved_2_txt = d.reserved_2_txt, 
+            request_id = d.request_id, product_id = d.product_id, 
+            mobile_app_id = d.mobile_app_id, message_id = d.message_id, 
+            journey_occurrence_id = d.journey_occurrence_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, detail_id_hex = d.detail_id_hex, 
+            creative_id = d.creative_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            analysis_group_id = d.analysis_group_id, channel_nm = d.channel_nm, 
+            creative_version_id = d.creative_version_id, event_designed_id = d.event_designed_id, 
+            event_key_cd = d.event_key_cd, event_source_cd = d.event_source_cd, 
+            journey_id = d.journey_id, message_version_id = d.message_version_id, 
+            occurrence_id = d.occurrence_id, product_nm = d.product_nm, 
+            product_sku_no = d.product_sku_no, rec_group_id = d.rec_group_id, 
+            reserved_1_txt = d.reserved_1_txt, response_tracking_cd = d.response_tracking_cd, 
+            segment_version_id = d.segment_version_id, spot_id = d.spot_id, 
+            task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
             control_group_flg, product_qty_no, properties_map_doc, 
-            impression_viewable_dttm_tz, impression_viewable_dttm, load_dttm, visit_id_hex, 
-            task_version_id, task_id, session_id_hex, segment_id, 
-            reserved_2_txt, request_id, rec_group_id, product_id, 
-            mobile_app_id, message_id, journey_occurrence_id, identity_id, 
-            event_nm, event_id, detail_id_hex, creative_id, 
-            context_val, channel_user_id, audience_id, analysis_group_id, 
-            aud_occurrence_id, channel_nm, context_type_nm, creative_version_id, 
-            event_designed_id, event_key_cd, event_source_cd, journey_id, 
-            message_version_id, occurrence_id, product_nm, product_sku_no, 
-            reserved_1_txt, response_tracking_cd, segment_version_id, spot_id
+            impression_viewable_dttm, impression_viewable_dttm_tz, load_dttm, visit_id_hex, 
+            task_id, session_id_hex, segment_id, reserved_2_txt, 
+            request_id, product_id, mobile_app_id, message_id, 
+            journey_occurrence_id, identity_id, event_nm, event_id, 
+            detail_id_hex, creative_id, context_val, context_type_nm, 
+            channel_user_id, audience_id, aud_occurrence_id, analysis_group_id, 
+            channel_nm, creative_version_id, event_designed_id, event_key_cd, 
+            event_source_cd, journey_id, message_version_id, occurrence_id, 
+            product_nm, product_sku_no, rec_group_id, reserved_1_txt, 
+            response_tracking_cd, segment_version_id, spot_id, task_version_id
          ) VALUES (
             d.control_group_flg, d.product_qty_no, d.properties_map_doc, 
-            d.impression_viewable_dttm_tz, d.impression_viewable_dttm, d.load_dttm, d.visit_id_hex, 
-            d.task_version_id, d.task_id, d.session_id_hex, d.segment_id, 
-            d.reserved_2_txt, d.request_id, d.rec_group_id, d.product_id, 
-            d.mobile_app_id, d.message_id, d.journey_occurrence_id, d.identity_id, 
-            d.event_nm, d.event_id, d.detail_id_hex, d.creative_id, 
-            d.context_val, d.channel_user_id, d.audience_id, d.analysis_group_id, 
-            d.aud_occurrence_id, d.channel_nm, d.context_type_nm, d.creative_version_id, 
-            d.event_designed_id, d.event_key_cd, d.event_source_cd, d.journey_id, 
-            d.message_version_id, d.occurrence_id, d.product_nm, d.product_sku_no, 
-            d.reserved_1_txt, d.response_tracking_cd, d.segment_version_id, d.spot_id  );) BY &database.;
+            d.impression_viewable_dttm, d.impression_viewable_dttm_tz, d.load_dttm, d.visit_id_hex, 
+            d.task_id, d.session_id_hex, d.segment_id, d.reserved_2_txt, 
+            d.request_id, d.product_id, d.mobile_app_id, d.message_id, 
+            d.journey_occurrence_id, d.identity_id, d.event_nm, d.event_id, 
+            d.detail_id_hex, d.creative_id, d.context_val, d.context_type_nm, 
+            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.analysis_group_id, 
+            d.channel_nm, d.creative_version_id, d.event_designed_id, d.event_key_cd, 
+            d.event_source_cd, d.journey_id, d.message_version_id, d.occurrence_id, 
+            d.product_nm, d.product_sku_no, d.rec_group_id, d.reserved_1_txt, 
+            d.response_tracking_cd, d.segment_version_id, d.spot_id, d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IMPRESSION_SPOT_VIEWABLE_tmp , IMPRESSION_SPOT_VIEWABLE , err_macro=SYSDBRC);
@@ -5079,6 +5183,8 @@
          DROP TABLE &tmplib..IMPRESSION_SPOT_VIEWABLE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IMPRESSION_SPOT_VIEWABLE_tmp ;run;
+   proc delete data=work.IMPRESSION_SPOT_VIEWABLE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IMPRESSION_SPOT_VIEWABLE;
@@ -5124,6 +5230,7 @@
       RUN;
       %err_check (Failed to append to INVOICE_DETAILS , INVOICE_DETAILS );
    %end;
+   proc delete data=work.INVOICE_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..INVOICE_DETAILS;
@@ -5169,6 +5276,7 @@
       RUN;
       %err_check (Failed to append to INVOICE_LINE_ITEMS , INVOICE_LINE_ITEMS );
    %end;
+   proc delete data=work.INVOICE_LINE_ITEMS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..INVOICE_LINE_ITEMS;
@@ -5214,6 +5322,7 @@
       RUN;
       %err_check (Failed to append to INVOICE_LINE_ITEMS_CCBDGT , INVOICE_LINE_ITEMS_CCBDGT );
    %end;
+   proc delete data=work.INVOICE_LINE_ITEMS_CCBDGT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..INVOICE_LINE_ITEMS_CCBDGT;
@@ -5260,7 +5369,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IN_APP_FAILED_tmp FROM &dbschema..IN_APP_FAILED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IN_APP_FAILED_tmp as select * from &dbschema..IN_APP_FAILED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IN_APP_FAILED_tmp , IN_APP_FAILED , err_macro=SYSDBRC);
@@ -5277,42 +5386,42 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IN_APP_FAILED AS b USING &tmpdbschema..IN_APP_FAILED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IN_APP_FAILED USING &tmpdbschema..IN_APP_FAILED_tmp AS d ON (
+            IN_APP_FAILED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.load_dttm = d.load_dttm, b.in_app_failed_dttm_tz = d.in_app_failed_dttm_tz, 
-            b.in_app_failed_dttm = d.in_app_failed_dttm, b.task_version_id = d.task_version_id, 
-            b.spot_id = d.spot_id, b.segment_version_id = d.segment_version_id, 
-            b.segment_id = d.segment_id, b.reserved_2_txt = d.reserved_2_txt, 
-            b.occurrence_id = d.occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.message_id = d.message_id, b.identity_id = d.identity_id, 
-            b.error_message_txt = d.error_message_txt, b.error_cd = d.error_cd, 
-            b.creative_version_id = d.creative_version_id, b.context_val = d.context_val, 
-            b.channel_user_id = d.channel_user_id, b.channel_nm = d.channel_nm, 
-            b.context_type_nm = d.context_type_nm, b.creative_id = d.creative_id, 
-            b.event_designed_id = d.event_designed_id, b.event_nm = d.event_nm, 
-            b.message_version_id = d.message_version_id, b.reserved_1_txt = d.reserved_1_txt, 
-            b.response_tracking_cd = d.response_tracking_cd, b.task_id = d.task_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, in_app_failed_dttm_tz = d.in_app_failed_dttm_tz, 
+            in_app_failed_dttm = d.in_app_failed_dttm, task_version_id = d.task_version_id, 
+            spot_id = d.spot_id, segment_id = d.segment_id, 
+            reserved_2_txt = d.reserved_2_txt, reserved_1_txt = d.reserved_1_txt, 
+            occurrence_id = d.occurrence_id, mobile_app_id = d.mobile_app_id, 
+            message_version_id = d.message_version_id, message_id = d.message_id, 
+            identity_id = d.identity_id, error_message_txt = d.error_message_txt, 
+            error_cd = d.error_cd, creative_version_id = d.creative_version_id, 
+            context_val = d.context_val, channel_user_id = d.channel_user_id, 
+            channel_nm = d.channel_nm, context_type_nm = d.context_type_nm, 
+            creative_id = d.creative_id, event_designed_id = d.event_designed_id, 
+            event_nm = d.event_nm, response_tracking_cd = d.response_tracking_cd, 
+            segment_version_id = d.segment_version_id, task_id = d.task_id
          WHEN NOT MATCHED THEN INSERT (
             properties_map_doc, load_dttm, in_app_failed_dttm_tz, 
-            in_app_failed_dttm, task_version_id, spot_id, segment_version_id, 
-            segment_id, reserved_2_txt, occurrence_id, mobile_app_id, 
-            message_id, identity_id, event_id, error_message_txt, 
-            error_cd, creative_version_id, context_val, channel_user_id, 
-            channel_nm, context_type_nm, creative_id, event_designed_id, 
-            event_nm, message_version_id, reserved_1_txt, response_tracking_cd, 
+            in_app_failed_dttm, task_version_id, spot_id, segment_id, 
+            reserved_2_txt, reserved_1_txt, occurrence_id, mobile_app_id, 
+            message_version_id, message_id, identity_id, event_id, 
+            error_message_txt, error_cd, creative_version_id, context_val, 
+            channel_user_id, channel_nm, context_type_nm, creative_id, 
+            event_designed_id, event_nm, response_tracking_cd, segment_version_id, 
             task_id
          ) VALUES (
             d.properties_map_doc, d.load_dttm, d.in_app_failed_dttm_tz, 
-            d.in_app_failed_dttm, d.task_version_id, d.spot_id, d.segment_version_id, 
-            d.segment_id, d.reserved_2_txt, d.occurrence_id, d.mobile_app_id, 
-            d.message_id, d.identity_id, d.event_id, d.error_message_txt, 
-            d.error_cd, d.creative_version_id, d.context_val, d.channel_user_id, 
-            d.channel_nm, d.context_type_nm, d.creative_id, d.event_designed_id, 
-            d.event_nm, d.message_version_id, d.reserved_1_txt, d.response_tracking_cd, 
-            d.task_id  );) BY &database.;
+            d.in_app_failed_dttm, d.task_version_id, d.spot_id, d.segment_id, 
+            d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, d.mobile_app_id, 
+            d.message_version_id, d.message_id, d.identity_id, d.event_id, 
+            d.error_message_txt, d.error_cd, d.creative_version_id, d.context_val, 
+            d.channel_user_id, d.channel_nm, d.context_type_nm, d.creative_id, 
+            d.event_designed_id, d.event_nm, d.response_tracking_cd, d.segment_version_id, 
+            d.task_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IN_APP_FAILED_tmp , IN_APP_FAILED , err_macro=SYSDBRC);
@@ -5322,6 +5431,8 @@
          DROP TABLE &tmplib..IN_APP_FAILED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IN_APP_FAILED_tmp ;run;
+   proc delete data=work.IN_APP_FAILED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IN_APP_FAILED;
@@ -5368,7 +5479,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IN_APP_MESSAGE_tmp FROM &dbschema..IN_APP_MESSAGE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IN_APP_MESSAGE_tmp as select * from &dbschema..IN_APP_MESSAGE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IN_APP_MESSAGE_tmp , IN_APP_MESSAGE , err_macro=SYSDBRC);
@@ -5385,40 +5496,40 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IN_APP_MESSAGE AS b USING &tmpdbschema..IN_APP_MESSAGE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IN_APP_MESSAGE USING &tmpdbschema..IN_APP_MESSAGE_tmp AS d ON (
+            IN_APP_MESSAGE.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.in_app_action_dttm = d.in_app_action_dttm, b.in_app_action_dttm_tz = d.in_app_action_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.task_id = d.task_id, 
-            b.segment_version_id = d.segment_version_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.occurrence_id = d.occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.message_version_id = d.message_version_id, b.message_id = d.message_id, 
-            b.identity_id = d.identity_id, b.creative_version_id = d.creative_version_id, 
-            b.context_val = d.context_val, b.channel_user_id = d.channel_user_id, 
-            b.channel_nm = d.channel_nm, b.context_type_nm = d.context_type_nm, 
-            b.creative_id = d.creative_id, b.event_designed_id = d.event_designed_id, 
-            b.event_nm = d.event_nm, b.reserved_3_txt = d.reserved_3_txt, 
-            b.segment_id = d.segment_id, b.spot_id = d.spot_id, 
-            b.task_version_id = d.task_version_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, in_app_action_dttm_tz = d.in_app_action_dttm_tz, 
+            in_app_action_dttm = d.in_app_action_dttm, task_id = d.task_id, 
+            segment_version_id = d.segment_version_id, response_tracking_cd = d.response_tracking_cd, 
+            reserved_2_txt = d.reserved_2_txt, reserved_1_txt = d.reserved_1_txt, 
+            occurrence_id = d.occurrence_id, mobile_app_id = d.mobile_app_id, 
+            message_version_id = d.message_version_id, message_id = d.message_id, 
+            identity_id = d.identity_id, creative_version_id = d.creative_version_id, 
+            context_val = d.context_val, channel_user_id = d.channel_user_id, 
+            channel_nm = d.channel_nm, context_type_nm = d.context_type_nm, 
+            creative_id = d.creative_id, event_designed_id = d.event_designed_id, 
+            event_nm = d.event_nm, reserved_3_txt = d.reserved_3_txt, 
+            segment_id = d.segment_id, spot_id = d.spot_id, 
+            task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, in_app_action_dttm, in_app_action_dttm_tz, 
-            load_dttm, task_id, segment_version_id, response_tracking_cd, 
+            properties_map_doc, load_dttm, in_app_action_dttm_tz, 
+            in_app_action_dttm, task_id, segment_version_id, response_tracking_cd, 
             reserved_2_txt, reserved_1_txt, occurrence_id, mobile_app_id, 
             message_version_id, message_id, identity_id, event_id, 
             creative_version_id, context_val, channel_user_id, channel_nm, 
             context_type_nm, creative_id, event_designed_id, event_nm, 
             reserved_3_txt, segment_id, spot_id, task_version_id
          ) VALUES (
-            d.properties_map_doc, d.in_app_action_dttm, d.in_app_action_dttm_tz, 
-            d.load_dttm, d.task_id, d.segment_version_id, d.response_tracking_cd, 
+            d.properties_map_doc, d.load_dttm, d.in_app_action_dttm_tz, 
+            d.in_app_action_dttm, d.task_id, d.segment_version_id, d.response_tracking_cd, 
             d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, d.mobile_app_id, 
             d.message_version_id, d.message_id, d.identity_id, d.event_id, 
             d.creative_version_id, d.context_val, d.channel_user_id, d.channel_nm, 
             d.context_type_nm, d.creative_id, d.event_designed_id, d.event_nm, 
-            d.reserved_3_txt, d.segment_id, d.spot_id, d.task_version_id  );) BY &database.;
+            d.reserved_3_txt, d.segment_id, d.spot_id, d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IN_APP_MESSAGE_tmp , IN_APP_MESSAGE , err_macro=SYSDBRC);
@@ -5428,6 +5539,8 @@
          DROP TABLE &tmplib..IN_APP_MESSAGE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IN_APP_MESSAGE_tmp ;run;
+   proc delete data=work.IN_APP_MESSAGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IN_APP_MESSAGE;
@@ -5474,7 +5587,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IN_APP_SEND_tmp FROM &dbschema..IN_APP_SEND WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IN_APP_SEND_tmp as select * from &dbschema..IN_APP_SEND where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IN_APP_SEND_tmp , IN_APP_SEND , err_macro=SYSDBRC);
@@ -5491,39 +5604,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IN_APP_SEND AS b USING &tmpdbschema..IN_APP_SEND_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IN_APP_SEND USING &tmpdbschema..IN_APP_SEND_tmp AS d ON (
+            IN_APP_SEND.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.in_app_send_dttm_tz = d.in_app_send_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.in_app_send_dttm = d.in_app_send_dttm, b.task_id = d.task_id, 
-            b.segment_version_id = d.segment_version_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.occurrence_id = d.occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.message_version_id = d.message_version_id, b.message_id = d.message_id, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.creative_version_id = d.creative_version_id, 
-            b.creative_id = d.creative_id, b.context_type_nm = d.context_type_nm, 
-            b.channel_nm = d.channel_nm, b.channel_user_id = d.channel_user_id, 
-            b.context_val = d.context_val, b.segment_id = d.segment_id, 
-            b.spot_id = d.spot_id, b.task_version_id = d.task_version_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, in_app_send_dttm_tz = d.in_app_send_dttm_tz, 
+            in_app_send_dttm = d.in_app_send_dttm, task_id = d.task_id, 
+            segment_version_id = d.segment_version_id, segment_id = d.segment_id, 
+            response_tracking_cd = d.response_tracking_cd, reserved_2_txt = d.reserved_2_txt, 
+            reserved_1_txt = d.reserved_1_txt, occurrence_id = d.occurrence_id, 
+            mobile_app_id = d.mobile_app_id, message_version_id = d.message_version_id, 
+            message_id = d.message_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            creative_id = d.creative_id, context_type_nm = d.context_type_nm, 
+            channel_nm = d.channel_nm, channel_user_id = d.channel_user_id, 
+            context_val = d.context_val, creative_version_id = d.creative_version_id, 
+            spot_id = d.spot_id, task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, in_app_send_dttm_tz, load_dttm, 
-            in_app_send_dttm, task_id, segment_version_id, response_tracking_cd, 
-            reserved_2_txt, reserved_1_txt, occurrence_id, mobile_app_id, 
-            message_version_id, message_id, identity_id, event_nm, 
-            event_id, event_designed_id, creative_version_id, creative_id, 
+            properties_map_doc, load_dttm, in_app_send_dttm_tz, 
+            in_app_send_dttm, task_id, segment_version_id, segment_id, 
+            response_tracking_cd, reserved_2_txt, reserved_1_txt, occurrence_id, 
+            mobile_app_id, message_version_id, message_id, identity_id, 
+            event_nm, event_id, event_designed_id, creative_id, 
             context_type_nm, channel_nm, channel_user_id, context_val, 
-            segment_id, spot_id, task_version_id
+            creative_version_id, spot_id, task_version_id
          ) VALUES (
-            d.properties_map_doc, d.in_app_send_dttm_tz, d.load_dttm, 
-            d.in_app_send_dttm, d.task_id, d.segment_version_id, d.response_tracking_cd, 
-            d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, d.mobile_app_id, 
-            d.message_version_id, d.message_id, d.identity_id, d.event_nm, 
-            d.event_id, d.event_designed_id, d.creative_version_id, d.creative_id, 
+            d.properties_map_doc, d.load_dttm, d.in_app_send_dttm_tz, 
+            d.in_app_send_dttm, d.task_id, d.segment_version_id, d.segment_id, 
+            d.response_tracking_cd, d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, 
+            d.mobile_app_id, d.message_version_id, d.message_id, d.identity_id, 
+            d.event_nm, d.event_id, d.event_designed_id, d.creative_id, 
             d.context_type_nm, d.channel_nm, d.channel_user_id, d.context_val, 
-            d.segment_id, d.spot_id, d.task_version_id  );) BY &database.;
+            d.creative_version_id, d.spot_id, d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IN_APP_SEND_tmp , IN_APP_SEND , err_macro=SYSDBRC);
@@ -5533,6 +5646,8 @@
          DROP TABLE &tmplib..IN_APP_SEND_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IN_APP_SEND_tmp ;run;
+   proc delete data=work.IN_APP_SEND;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IN_APP_SEND;
@@ -5579,7 +5694,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..IN_APP_TARGETING_REQUEST_tmp FROM &dbschema..IN_APP_TARGETING_REQUEST WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..IN_APP_TARGETING_REQUEST_tmp as select * from &dbschema..IN_APP_TARGETING_REQUEST where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : IN_APP_TARGETING_REQUEST_tmp , IN_APP_TARGETING_REQUEST , err_macro=SYSDBRC);
@@ -5596,27 +5711,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..IN_APP_TARGETING_REQUEST AS b USING &tmpdbschema..IN_APP_TARGETING_REQUEST_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..IN_APP_TARGETING_REQUEST USING &tmpdbschema..IN_APP_TARGETING_REQUEST_tmp AS d ON (
+            IN_APP_TARGETING_REQUEST.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.eligibility_flg = d.eligibility_flg, 
-            b.in_app_tgt_request_dttm_tz = d.in_app_tgt_request_dttm_tz, b.in_app_tgt_request_dttm = d.in_app_tgt_request_dttm, 
-            b.load_dttm = d.load_dttm, b.mobile_app_id = d.mobile_app_id, 
-            b.identity_id = d.identity_id, b.event_designed_id = d.event_designed_id, 
-            b.context_type_nm = d.context_type_nm, b.channel_nm = d.channel_nm, 
-            b.channel_user_id = d.channel_user_id, b.context_val = d.context_val, 
-            b.event_nm = d.event_nm
+            eligibility_flg = d.eligibility_flg, 
+            in_app_tgt_request_dttm = d.in_app_tgt_request_dttm, in_app_tgt_request_dttm_tz = d.in_app_tgt_request_dttm_tz, 
+            load_dttm = d.load_dttm, mobile_app_id = d.mobile_app_id, 
+            identity_id = d.identity_id, context_type_nm = d.context_type_nm, 
+            channel_nm = d.channel_nm, channel_user_id = d.channel_user_id, 
+            context_val = d.context_val, event_designed_id = d.event_designed_id, 
+            event_nm = d.event_nm
          WHEN NOT MATCHED THEN INSERT (
-            eligibility_flg, in_app_tgt_request_dttm_tz, in_app_tgt_request_dttm, 
+            eligibility_flg, in_app_tgt_request_dttm, in_app_tgt_request_dttm_tz, 
             load_dttm, mobile_app_id, identity_id, event_id, 
-            event_designed_id, context_type_nm, channel_nm, channel_user_id, 
-            context_val, event_nm
+            context_type_nm, channel_nm, channel_user_id, context_val, 
+            event_designed_id, event_nm
          ) VALUES (
-            d.eligibility_flg, d.in_app_tgt_request_dttm_tz, d.in_app_tgt_request_dttm, 
+            d.eligibility_flg, d.in_app_tgt_request_dttm, d.in_app_tgt_request_dttm_tz, 
             d.load_dttm, d.mobile_app_id, d.identity_id, d.event_id, 
-            d.event_designed_id, d.context_type_nm, d.channel_nm, d.channel_user_id, 
-            d.context_val, d.event_nm  );) BY &database.;
+            d.context_type_nm, d.channel_nm, d.channel_user_id, d.context_val, 
+            d.event_designed_id, d.event_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : IN_APP_TARGETING_REQUEST_tmp , IN_APP_TARGETING_REQUEST , err_macro=SYSDBRC);
@@ -5626,6 +5741,8 @@
          DROP TABLE &tmplib..IN_APP_TARGETING_REQUEST_tmp ;
       QUIT;
    %end;
+      proc delete data=work.IN_APP_TARGETING_REQUEST_tmp ;run;
+   proc delete data=work.IN_APP_TARGETING_REQUEST;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..IN_APP_TARGETING_REQUEST;
@@ -5672,7 +5789,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_ENTRY_tmp FROM &dbschema..JOURNEY_ENTRY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_ENTRY_tmp as select * from &dbschema..JOURNEY_ENTRY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_ENTRY_tmp , JOURNEY_ENTRY , err_macro=SYSDBRC);
@@ -5689,27 +5806,28 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_ENTRY AS b USING &tmpdbschema..JOURNEY_ENTRY_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_ENTRY USING &tmpdbschema..JOURNEY_ENTRY_tmp AS d ON (
+            JOURNEY_ENTRY.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.entry_dttm = d.entry_dttm, b.entry_dttm_tz = d.entry_dttm_tz, 
-            b.identity_type_val = d.identity_type_val, b.context_type_nm = d.context_type_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.context_val = d.context_val, 
-            b.identity_id = d.identity_id, b.identity_type_nm = d.identity_type_nm, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.audience_id = d.audience_id, 
-            b.event_nm = d.event_nm, b.journey_id = d.journey_id
+            entry_dttm = d.entry_dttm, 
+            entry_dttm_tz = d.entry_dttm_tz, load_dttm = d.load_dttm, 
+            journey_occurrence_id = d.journey_occurrence_id, identity_id = d.identity_id, 
+            aud_occurrence_id = d.aud_occurrence_id, context_type_nm = d.context_type_nm, 
+            identity_type_val = d.identity_type_val, journey_id = d.journey_id, 
+            segment_id = d.segment_id, audience_id = d.audience_id, 
+            context_val = d.context_val, event_nm = d.event_nm, 
+            identity_type_nm = d.identity_type_nm
          WHEN NOT MATCHED THEN INSERT (
-            load_dttm, entry_dttm, entry_dttm_tz, 
-            identity_type_val, event_id, context_type_nm, aud_occurrence_id, 
-            context_val, identity_id, identity_type_nm, journey_occurrence_id, 
-            audience_id, event_nm, journey_id
+            entry_dttm, entry_dttm_tz, load_dttm, 
+            journey_occurrence_id, identity_id, aud_occurrence_id, context_type_nm, 
+            event_id, identity_type_val, journey_id, segment_id, 
+            audience_id, context_val, event_nm, identity_type_nm
          ) VALUES (
-            d.load_dttm, d.entry_dttm, d.entry_dttm_tz, 
-            d.identity_type_val, d.event_id, d.context_type_nm, d.aud_occurrence_id, 
-            d.context_val, d.identity_id, d.identity_type_nm, d.journey_occurrence_id, 
-            d.audience_id, d.event_nm, d.journey_id  );) BY &database.;
+            d.entry_dttm, d.entry_dttm_tz, d.load_dttm, 
+            d.journey_occurrence_id, d.identity_id, d.aud_occurrence_id, d.context_type_nm, 
+            d.event_id, d.identity_type_val, d.journey_id, d.segment_id, 
+            d.audience_id, d.context_val, d.event_nm, d.identity_type_nm  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_ENTRY_tmp , JOURNEY_ENTRY , err_macro=SYSDBRC);
@@ -5719,6 +5837,8 @@
          DROP TABLE &tmplib..JOURNEY_ENTRY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_ENTRY_tmp ;run;
+   proc delete data=work.JOURNEY_ENTRY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_ENTRY;
@@ -5765,7 +5885,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_EXIT_tmp FROM &dbschema..JOURNEY_EXIT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_EXIT_tmp as select * from &dbschema..JOURNEY_EXIT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_EXIT_tmp , JOURNEY_EXIT , err_macro=SYSDBRC);
@@ -5782,34 +5902,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_EXIT AS b USING &tmpdbschema..JOURNEY_EXIT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_EXIT USING &tmpdbschema..JOURNEY_EXIT_tmp AS d ON (
+            JOURNEY_EXIT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.exit_dttm_tz = d.exit_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.exit_dttm = d.exit_dttm, 
-            b.last_node_id = d.last_node_id, b.identity_type_nm = d.identity_type_nm, 
-            b.drop_aud_occurrence_id = d.drop_aud_occurrence_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_type_nm = d.context_type_nm, b.drop_audience_id = d.drop_audience_id, 
-            b.event_nm = d.event_nm, b.group_id = d.group_id, 
-            b.journey_id = d.journey_id, b.reason_cd = d.reason_cd, 
-            b.audience_id = d.audience_id, b.context_val = d.context_val, 
-            b.identity_id = d.identity_id, b.identity_type_val = d.identity_type_val, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.reason_txt = d.reason_txt
+            load_dttm = d.load_dttm, 
+            exit_dttm = d.exit_dttm, exit_dttm_tz = d.exit_dttm_tz, 
+            identity_type_val = d.identity_type_val, group_id = d.group_id, 
+            drop_audience_id = d.drop_audience_id, context_type_nm = d.context_type_nm, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            context_val = d.context_val, event_nm = d.event_nm, 
+            identity_id = d.identity_id, identity_type_nm = d.identity_type_nm, 
+            journey_occurrence_id = d.journey_occurrence_id, reason_txt = d.reason_txt, 
+            drop_aud_occurrence_id = d.drop_aud_occurrence_id, journey_id = d.journey_id, 
+            last_node_id = d.last_node_id, reason_cd = d.reason_cd, 
+            segment_id = d.segment_id
          WHEN NOT MATCHED THEN INSERT (
-            exit_dttm_tz, load_dttm, exit_dttm, 
-            last_node_id, identity_type_nm, drop_aud_occurrence_id, aud_occurrence_id, 
-            context_type_nm, drop_audience_id, event_id, event_nm, 
-            group_id, journey_id, reason_cd, audience_id, 
-            context_val, identity_id, identity_type_val, journey_occurrence_id, 
-            reason_txt
+            load_dttm, exit_dttm, exit_dttm_tz, 
+            identity_type_val, group_id, drop_audience_id, context_type_nm, 
+            audience_id, aud_occurrence_id, context_val, event_nm, 
+            identity_id, identity_type_nm, journey_occurrence_id, reason_txt, 
+            drop_aud_occurrence_id, event_id, journey_id, last_node_id, 
+            reason_cd, segment_id
          ) VALUES (
-            d.exit_dttm_tz, d.load_dttm, d.exit_dttm, 
-            d.last_node_id, d.identity_type_nm, d.drop_aud_occurrence_id, d.aud_occurrence_id, 
-            d.context_type_nm, d.drop_audience_id, d.event_id, d.event_nm, 
-            d.group_id, d.journey_id, d.reason_cd, d.audience_id, 
-            d.context_val, d.identity_id, d.identity_type_val, d.journey_occurrence_id, 
-            d.reason_txt  );) BY &database.;
+            d.load_dttm, d.exit_dttm, d.exit_dttm_tz, 
+            d.identity_type_val, d.group_id, d.drop_audience_id, d.context_type_nm, 
+            d.audience_id, d.aud_occurrence_id, d.context_val, d.event_nm, 
+            d.identity_id, d.identity_type_nm, d.journey_occurrence_id, d.reason_txt, 
+            d.drop_aud_occurrence_id, d.event_id, d.journey_id, d.last_node_id, 
+            d.reason_cd, d.segment_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_EXIT_tmp , JOURNEY_EXIT , err_macro=SYSDBRC);
@@ -5819,6 +5940,8 @@
          DROP TABLE &tmplib..JOURNEY_EXIT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_EXIT_tmp ;run;
+   proc delete data=work.JOURNEY_EXIT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_EXIT;
@@ -5865,7 +5988,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_HOLDOUT_tmp FROM &dbschema..JOURNEY_HOLDOUT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_HOLDOUT_tmp as select * from &dbschema..JOURNEY_HOLDOUT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_HOLDOUT_tmp , JOURNEY_HOLDOUT , err_macro=SYSDBRC);
@@ -5882,27 +6005,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_HOLDOUT AS b USING &tmpdbschema..JOURNEY_HOLDOUT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_HOLDOUT USING &tmpdbschema..JOURNEY_HOLDOUT_tmp AS d ON (
+            JOURNEY_HOLDOUT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.holdout_dttm_tz = d.holdout_dttm_tz, 
-            b.holdout_dttm = d.holdout_dttm, b.load_dttm = d.load_dttm, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.identity_id = d.identity_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.context_type_nm = d.context_type_nm, 
-            b.identity_type_val = d.identity_type_val, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.event_nm = d.event_nm, 
-            b.identity_type_nm = d.identity_type_nm, b.journey_id = d.journey_id
+            holdout_dttm = d.holdout_dttm, 
+            holdout_dttm_tz = d.holdout_dttm_tz, load_dttm = d.load_dttm, 
+            journey_occurrence_id = d.journey_occurrence_id, identity_id = d.identity_id, 
+            aud_occurrence_id = d.aud_occurrence_id, context_type_nm = d.context_type_nm, 
+            identity_type_val = d.identity_type_val, audience_id = d.audience_id, 
+            context_val = d.context_val, event_nm = d.event_nm, 
+            identity_type_nm = d.identity_type_nm, journey_id = d.journey_id
          WHEN NOT MATCHED THEN INSERT (
-            holdout_dttm_tz, holdout_dttm, load_dttm, 
+            holdout_dttm, holdout_dttm_tz, load_dttm, 
             journey_occurrence_id, identity_id, event_id, aud_occurrence_id, 
             context_type_nm, identity_type_val, audience_id, context_val, 
             event_nm, identity_type_nm, journey_id
          ) VALUES (
-            d.holdout_dttm_tz, d.holdout_dttm, d.load_dttm, 
+            d.holdout_dttm, d.holdout_dttm_tz, d.load_dttm, 
             d.journey_occurrence_id, d.identity_id, d.event_id, d.aud_occurrence_id, 
             d.context_type_nm, d.identity_type_val, d.audience_id, d.context_val, 
-            d.event_nm, d.identity_type_nm, d.journey_id  );) BY &database.;
+            d.event_nm, d.identity_type_nm, d.journey_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_HOLDOUT_tmp , JOURNEY_HOLDOUT , err_macro=SYSDBRC);
@@ -5912,6 +6035,8 @@
          DROP TABLE &tmplib..JOURNEY_HOLDOUT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_HOLDOUT_tmp ;run;
+   proc delete data=work.JOURNEY_HOLDOUT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_HOLDOUT;
@@ -5958,7 +6083,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_NODE_ENTRY_tmp FROM &dbschema..JOURNEY_NODE_ENTRY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_NODE_ENTRY_tmp as select * from &dbschema..JOURNEY_NODE_ENTRY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_NODE_ENTRY_tmp , JOURNEY_NODE_ENTRY , err_macro=SYSDBRC);
@@ -5975,31 +6100,32 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_NODE_ENTRY AS b USING &tmpdbschema..JOURNEY_NODE_ENTRY_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_NODE_ENTRY USING &tmpdbschema..JOURNEY_NODE_ENTRY_tmp AS d ON (
+            JOURNEY_NODE_ENTRY.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.node_entry_dttm = d.node_entry_dttm, 
-            b.node_entry_dttm_tz = d.node_entry_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.journey_id = d.journey_id, b.group_id = d.group_id, 
-            b.context_type_nm = d.context_type_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_val = d.context_val, b.identity_type_nm = d.identity_type_nm, 
-            b.node_type_nm = d.node_type_nm, b.audience_id = d.audience_id, 
-            b.event_nm = d.event_nm, b.identity_id = d.identity_id, 
-            b.identity_type_val = d.identity_type_val, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.node_id = d.node_id, b.previous_node_id = d.previous_node_id
+            node_entry_dttm = d.node_entry_dttm, 
+            node_entry_dttm_tz = d.node_entry_dttm_tz, load_dttm = d.load_dttm, 
+            segment_id = d.segment_id, journey_id = d.journey_id, 
+            group_id = d.group_id, context_type_nm = d.context_type_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, identity_type_nm = d.identity_type_nm, 
+            node_type_nm = d.node_type_nm, audience_id = d.audience_id, 
+            context_val = d.context_val, event_nm = d.event_nm, 
+            identity_id = d.identity_id, identity_type_val = d.identity_type_val, 
+            journey_occurrence_id = d.journey_occurrence_id, node_id = d.node_id, 
+            previous_node_id = d.previous_node_id
          WHEN NOT MATCHED THEN INSERT (
             node_entry_dttm, node_entry_dttm_tz, load_dttm, 
-            journey_id, group_id, context_type_nm, aud_occurrence_id, 
-            context_val, event_id, identity_type_nm, node_type_nm, 
-            audience_id, event_nm, identity_id, identity_type_val, 
-            journey_occurrence_id, node_id, previous_node_id
+            segment_id, journey_id, group_id, context_type_nm, 
+            aud_occurrence_id, event_id, identity_type_nm, node_type_nm, 
+            audience_id, context_val, event_nm, identity_id, 
+            identity_type_val, journey_occurrence_id, node_id, previous_node_id
          ) VALUES (
             d.node_entry_dttm, d.node_entry_dttm_tz, d.load_dttm, 
-            d.journey_id, d.group_id, d.context_type_nm, d.aud_occurrence_id, 
-            d.context_val, d.event_id, d.identity_type_nm, d.node_type_nm, 
-            d.audience_id, d.event_nm, d.identity_id, d.identity_type_val, 
-            d.journey_occurrence_id, d.node_id, d.previous_node_id  );) BY &database.;
+            d.segment_id, d.journey_id, d.group_id, d.context_type_nm, 
+            d.aud_occurrence_id, d.event_id, d.identity_type_nm, d.node_type_nm, 
+            d.audience_id, d.context_val, d.event_nm, d.identity_id, 
+            d.identity_type_val, d.journey_occurrence_id, d.node_id, d.previous_node_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_NODE_ENTRY_tmp , JOURNEY_NODE_ENTRY , err_macro=SYSDBRC);
@@ -6009,6 +6135,8 @@
          DROP TABLE &tmplib..JOURNEY_NODE_ENTRY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_NODE_ENTRY_tmp ;run;
+   proc delete data=work.JOURNEY_NODE_ENTRY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_NODE_ENTRY;
@@ -6055,7 +6183,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_SUCCESS_tmp FROM &dbschema..JOURNEY_SUCCESS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_SUCCESS_tmp as select * from &dbschema..JOURNEY_SUCCESS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_SUCCESS_tmp , JOURNEY_SUCCESS , err_macro=SYSDBRC);
@@ -6072,34 +6200,34 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_SUCCESS AS b USING &tmpdbschema..JOURNEY_SUCCESS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_SUCCESS USING &tmpdbschema..JOURNEY_SUCCESS_tmp AS d ON (
+            JOURNEY_SUCCESS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.unit_qty = d.unit_qty, 
-            b.success_val = d.success_val, b.success_dttm = d.success_dttm, 
-            b.load_dttm = d.load_dttm, b.success_dttm_tz = d.success_dttm_tz, 
-            b.identity_type_nm = d.identity_type_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_type_nm = d.context_type_nm, b.group_id = d.group_id, 
-            b.journey_id = d.journey_id, b.success_aud_occurrence_id = d.success_aud_occurrence_id, 
-            b.audience_id = d.audience_id, b.context_val = d.context_val, 
-            b.event_nm = d.event_nm, b.identity_id = d.identity_id, 
-            b.identity_type_val = d.identity_type_val, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.parent_event_designed_id = d.parent_event_designed_id, b.success_audience_id = d.success_audience_id
+            success_val = d.success_val, 
+            unit_qty = d.unit_qty, success_dttm = d.success_dttm, 
+            success_dttm_tz = d.success_dttm_tz, load_dttm = d.load_dttm, 
+            success_audience_id = d.success_audience_id, journey_occurrence_id = d.journey_occurrence_id, 
+            identity_id = d.identity_id, context_val = d.context_val, 
+            audience_id = d.audience_id, event_nm = d.event_nm, 
+            identity_type_val = d.identity_type_val, parent_event_designed_id = d.parent_event_designed_id, 
+            success_aud_occurrence_id = d.success_aud_occurrence_id, aud_occurrence_id = d.aud_occurrence_id, 
+            context_type_nm = d.context_type_nm, group_id = d.group_id, 
+            identity_type_nm = d.identity_type_nm, journey_id = d.journey_id
          WHEN NOT MATCHED THEN INSERT (
-            unit_qty, success_val, success_dttm, 
-            load_dttm, success_dttm_tz, identity_type_nm, event_id, 
-            aud_occurrence_id, context_type_nm, group_id, journey_id, 
-            success_aud_occurrence_id, audience_id, context_val, event_nm, 
-            identity_id, identity_type_val, journey_occurrence_id, parent_event_designed_id, 
-            success_audience_id
+            success_val, unit_qty, success_dttm, 
+            success_dttm_tz, load_dttm, success_audience_id, journey_occurrence_id, 
+            identity_id, context_val, audience_id, event_id, 
+            event_nm, identity_type_val, parent_event_designed_id, success_aud_occurrence_id, 
+            aud_occurrence_id, context_type_nm, group_id, identity_type_nm, 
+            journey_id
          ) VALUES (
-            d.unit_qty, d.success_val, d.success_dttm, 
-            d.load_dttm, d.success_dttm_tz, d.identity_type_nm, d.event_id, 
-            d.aud_occurrence_id, d.context_type_nm, d.group_id, d.journey_id, 
-            d.success_aud_occurrence_id, d.audience_id, d.context_val, d.event_nm, 
-            d.identity_id, d.identity_type_val, d.journey_occurrence_id, d.parent_event_designed_id, 
-            d.success_audience_id  );) BY &database.;
+            d.success_val, d.unit_qty, d.success_dttm, 
+            d.success_dttm_tz, d.load_dttm, d.success_audience_id, d.journey_occurrence_id, 
+            d.identity_id, d.context_val, d.audience_id, d.event_id, 
+            d.event_nm, d.identity_type_val, d.parent_event_designed_id, d.success_aud_occurrence_id, 
+            d.aud_occurrence_id, d.context_type_nm, d.group_id, d.identity_type_nm, 
+            d.journey_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_SUCCESS_tmp , JOURNEY_SUCCESS , err_macro=SYSDBRC);
@@ -6109,6 +6237,8 @@
          DROP TABLE &tmplib..JOURNEY_SUCCESS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_SUCCESS_tmp ;run;
+   proc delete data=work.JOURNEY_SUCCESS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_SUCCESS;
@@ -6155,7 +6285,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_SUPPRESSION_tmp FROM &dbschema..JOURNEY_SUPPRESSION WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_SUPPRESSION_tmp as select * from &dbschema..JOURNEY_SUPPRESSION where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_SUPPRESSION_tmp , JOURNEY_SUPPRESSION , err_macro=SYSDBRC);
@@ -6172,30 +6302,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_SUPPRESSION AS b USING &tmpdbschema..JOURNEY_SUPPRESSION_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_SUPPRESSION USING &tmpdbschema..JOURNEY_SUPPRESSION_tmp AS d ON (
+            JOURNEY_SUPPRESSION.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.suppression_dttm_tz = d.suppression_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.suppression_dttm = d.suppression_dttm, 
-            b.reason_txt = d.reason_txt, b.reason_cd = d.reason_cd, 
-            b.identity_type_val = d.identity_type_val, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_type_nm = d.context_type_nm, b.identity_id = d.identity_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.event_nm = d.event_nm, 
-            b.identity_type_nm = d.identity_type_nm, b.journey_id = d.journey_id
+            load_dttm = d.load_dttm, 
+            suppression_dttm = d.suppression_dttm, suppression_dttm_tz = d.suppression_dttm_tz, 
+            reason_txt = d.reason_txt, reason_cd = d.reason_cd, 
+            identity_type_nm = d.identity_type_nm, event_nm = d.event_nm, 
+            context_val = d.context_val, audience_id = d.audience_id, 
+            context_type_nm = d.context_type_nm, journey_id = d.journey_id, 
+            aud_occurrence_id = d.aud_occurrence_id, identity_id = d.identity_id, 
+            identity_type_val = d.identity_type_val, journey_occurrence_id = d.journey_occurrence_id, 
+            segment_id = d.segment_id
          WHEN NOT MATCHED THEN INSERT (
-            suppression_dttm_tz, load_dttm, suppression_dttm, 
-            reason_txt, reason_cd, identity_type_val, event_id, 
-            aud_occurrence_id, context_type_nm, identity_id, journey_occurrence_id, 
-            audience_id, context_val, event_nm, identity_type_nm, 
-            journey_id
+            load_dttm, suppression_dttm, suppression_dttm_tz, 
+            reason_txt, reason_cd, identity_type_nm, event_nm, 
+            context_val, audience_id, context_type_nm, journey_id, 
+            aud_occurrence_id, event_id, identity_id, identity_type_val, 
+            journey_occurrence_id, segment_id
          ) VALUES (
-            d.suppression_dttm_tz, d.load_dttm, d.suppression_dttm, 
-            d.reason_txt, d.reason_cd, d.identity_type_val, d.event_id, 
-            d.aud_occurrence_id, d.context_type_nm, d.identity_id, d.journey_occurrence_id, 
-            d.audience_id, d.context_val, d.event_nm, d.identity_type_nm, 
-            d.journey_id  );) BY &database.;
+            d.load_dttm, d.suppression_dttm, d.suppression_dttm_tz, 
+            d.reason_txt, d.reason_cd, d.identity_type_nm, d.event_nm, 
+            d.context_val, d.audience_id, d.context_type_nm, d.journey_id, 
+            d.aud_occurrence_id, d.event_id, d.identity_id, d.identity_type_val, 
+            d.journey_occurrence_id, d.segment_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_SUPPRESSION_tmp , JOURNEY_SUPPRESSION , err_macro=SYSDBRC);
@@ -6205,6 +6336,8 @@
          DROP TABLE &tmplib..JOURNEY_SUPPRESSION_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_SUPPRESSION_tmp ;run;
+   proc delete data=work.JOURNEY_SUPPRESSION;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_SUPPRESSION;
@@ -6247,7 +6380,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..JOURNEY_TEST_SUCCESS_tmp FROM &dbschema..JOURNEY_TEST_SUCCESS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..JOURNEY_TEST_SUCCESS_tmp as select * from &dbschema..JOURNEY_TEST_SUCCESS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : JOURNEY_TEST_SUCCESS_tmp , JOURNEY_TEST_SUCCESS , err_macro=SYSDBRC);
@@ -6264,27 +6397,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..JOURNEY_TEST_SUCCESS AS b USING &tmpdbschema..JOURNEY_TEST_SUCCESS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..JOURNEY_TEST_SUCCESS USING &tmpdbschema..JOURNEY_TEST_SUCCESS_tmp AS d ON (
+            JOURNEY_TEST_SUCCESS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.success_dttm = d.success_dttm, 
-            b.success_dttm_tz = d.success_dttm_tz, b.parent_event_designed_id = d.parent_event_designed_id, 
-            b.identity_id = d.identity_id, b.group_id = d.group_id, 
-            b.context_type_nm = d.context_type_nm, b.event_nm = d.event_nm, 
-            b.journey_id = d.journey_id, b.success_audience_id = d.success_audience_id, 
-            b.context_val = d.context_val, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.success_aud_occurrence_id = d.success_aud_occurrence_id
+            success_dttm = d.success_dttm, 
+            success_dttm_tz = d.success_dttm_tz, success_audience_id = d.success_audience_id, 
+            journey_id = d.journey_id, context_type_nm = d.context_type_nm, 
+            context_val = d.context_val, event_nm = d.event_nm, 
+            group_id = d.group_id, parent_event_designed_id = d.parent_event_designed_id, 
+            identity_id = d.identity_id, journey_occurrence_id = d.journey_occurrence_id, 
+            success_aud_occurrence_id = d.success_aud_occurrence_id
          WHEN NOT MATCHED THEN INSERT (
-            success_dttm, success_dttm_tz, parent_event_designed_id, 
-            identity_id, group_id, context_type_nm, event_id, 
-            event_nm, journey_id, success_audience_id, context_val, 
+            success_dttm, success_dttm_tz, success_audience_id, 
+            journey_id, event_id, context_type_nm, context_val, 
+            event_nm, group_id, parent_event_designed_id, identity_id, 
             journey_occurrence_id, success_aud_occurrence_id
          ) VALUES (
-            d.success_dttm, d.success_dttm_tz, d.parent_event_designed_id, 
-            d.identity_id, d.group_id, d.context_type_nm, d.event_id, 
-            d.event_nm, d.journey_id, d.success_audience_id, d.context_val, 
-            d.journey_occurrence_id, d.success_aud_occurrence_id  );) BY &database.;
+            d.success_dttm, d.success_dttm_tz, d.success_audience_id, 
+            d.journey_id, d.event_id, d.context_type_nm, d.context_val, 
+            d.event_nm, d.group_id, d.parent_event_designed_id, d.identity_id, 
+            d.journey_occurrence_id, d.success_aud_occurrence_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : JOURNEY_TEST_SUCCESS_tmp , JOURNEY_TEST_SUCCESS , err_macro=SYSDBRC);
@@ -6294,6 +6427,8 @@
          DROP TABLE &tmplib..JOURNEY_TEST_SUCCESS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.JOURNEY_TEST_SUCCESS_tmp ;run;
+   proc delete data=work.JOURNEY_TEST_SUCCESS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..JOURNEY_TEST_SUCCESS;
@@ -6339,6 +6474,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY , MD_ACTIVITY );
    %end;
+   proc delete data=work.MD_ACTIVITY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY;
@@ -6384,6 +6520,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_ABTESTPATH , MD_ACTIVITY_ABTESTPATH );
    %end;
+   proc delete data=work.MD_ACTIVITY_ABTESTPATH;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_ABTESTPATH;
@@ -6429,6 +6566,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_ABTESTPATH_ALL , MD_ACTIVITY_ABTESTPATH_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_ABTESTPATH_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_ABTESTPATH_ALL;
@@ -6474,6 +6612,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_ALL , MD_ACTIVITY_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_ALL;
@@ -6519,6 +6658,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_CUSTOM_PROP , MD_ACTIVITY_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_ACTIVITY_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_CUSTOM_PROP;
@@ -6564,6 +6704,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_CUSTOM_PROP_ALL , MD_ACTIVITY_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_CUSTOM_PROP_ALL;
@@ -6609,6 +6750,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_NODE , MD_ACTIVITY_NODE );
    %end;
+   proc delete data=work.MD_ACTIVITY_NODE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_NODE;
@@ -6654,6 +6796,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_NODE_ALL , MD_ACTIVITY_NODE_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_NODE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_NODE_ALL;
@@ -6699,6 +6842,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_X_ACTIVITY_NODE , MD_ACTIVITY_X_ACTIVITY_NODE );
    %end;
+   proc delete data=work.MD_ACTIVITY_X_ACTIVITY_NODE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_X_ACTIVITY_NODE;
@@ -6744,6 +6888,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_X_ACTIVITY_NODE_ALL , MD_ACTIVITY_X_ACTIVITY_NODE_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_X_ACTIVITY_NODE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_X_ACTIVITY_NODE_ALL;
@@ -6789,6 +6934,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_X_TASK , MD_ACTIVITY_X_TASK );
    %end;
+   proc delete data=work.MD_ACTIVITY_X_TASK;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_X_TASK;
@@ -6834,6 +6980,7 @@
       RUN;
       %err_check (Failed to append to MD_ACTIVITY_X_TASK_ALL , MD_ACTIVITY_X_TASK_ALL );
    %end;
+   proc delete data=work.MD_ACTIVITY_X_TASK_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ACTIVITY_X_TASK_ALL;
@@ -6879,6 +7026,7 @@
       RUN;
       %err_check (Failed to append to MD_ASSET , MD_ASSET );
    %end;
+   proc delete data=work.MD_ASSET;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ASSET;
@@ -6924,6 +7072,7 @@
       RUN;
       %err_check (Failed to append to MD_ASSET_ALL , MD_ASSET_ALL );
    %end;
+   proc delete data=work.MD_ASSET_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_ASSET_ALL;
@@ -6969,6 +7118,7 @@
       RUN;
       %err_check (Failed to append to MD_AUDIENCE , MD_AUDIENCE );
    %end;
+   proc delete data=work.MD_AUDIENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_AUDIENCE;
@@ -7014,6 +7164,7 @@
       RUN;
       %err_check (Failed to append to MD_AUDIENCE_OCCURRENCE , MD_AUDIENCE_OCCURRENCE );
    %end;
+   proc delete data=work.MD_AUDIENCE_OCCURRENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_AUDIENCE_OCCURRENCE;
@@ -7059,6 +7210,7 @@
       RUN;
       %err_check (Failed to append to MD_AUDIENCE_X_SEGMENT , MD_AUDIENCE_X_SEGMENT );
    %end;
+   proc delete data=work.MD_AUDIENCE_X_SEGMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_AUDIENCE_X_SEGMENT;
@@ -7104,6 +7256,7 @@
       RUN;
       %err_check (Failed to append to MD_BU , MD_BU );
    %end;
+   proc delete data=work.MD_BU;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_BU;
@@ -7149,6 +7302,7 @@
       RUN;
       %err_check (Failed to append to MD_BUSINESS_CONTEXT , MD_BUSINESS_CONTEXT );
    %end;
+   proc delete data=work.MD_BUSINESS_CONTEXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_BUSINESS_CONTEXT;
@@ -7194,6 +7348,7 @@
       RUN;
       %err_check (Failed to append to MD_BUSINESS_CONTEXT_ALL , MD_BUSINESS_CONTEXT_ALL );
    %end;
+   proc delete data=work.MD_BUSINESS_CONTEXT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_BUSINESS_CONTEXT_ALL;
@@ -7239,6 +7394,7 @@
       RUN;
       %err_check (Failed to append to MD_COSTCENTER , MD_COSTCENTER );
    %end;
+   proc delete data=work.MD_COSTCENTER;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_COSTCENTER;
@@ -7284,6 +7440,7 @@
       RUN;
       %err_check (Failed to append to MD_COST_CATEGORY , MD_COST_CATEGORY );
    %end;
+   proc delete data=work.MD_COST_CATEGORY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_COST_CATEGORY;
@@ -7329,6 +7486,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE , MD_CREATIVE );
    %end;
+   proc delete data=work.MD_CREATIVE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE;
@@ -7374,6 +7532,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE_ALL , MD_CREATIVE_ALL );
    %end;
+   proc delete data=work.MD_CREATIVE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE_ALL;
@@ -7419,6 +7578,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE_CUSTOM_PROP , MD_CREATIVE_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_CREATIVE_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE_CUSTOM_PROP;
@@ -7464,6 +7624,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE_CUSTOM_PROP_ALL , MD_CREATIVE_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_CREATIVE_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE_CUSTOM_PROP_ALL;
@@ -7509,6 +7670,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE_X_ASSET , MD_CREATIVE_X_ASSET );
    %end;
+   proc delete data=work.MD_CREATIVE_X_ASSET;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE_X_ASSET;
@@ -7554,6 +7716,7 @@
       RUN;
       %err_check (Failed to append to MD_CREATIVE_X_ASSET_ALL , MD_CREATIVE_X_ASSET_ALL );
    %end;
+   proc delete data=work.MD_CREATIVE_X_ASSET_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CREATIVE_X_ASSET_ALL;
@@ -7599,6 +7762,7 @@
       RUN;
       %err_check (Failed to append to MD_CUSTATTRIB_TABLE_VALUES , MD_CUSTATTRIB_TABLE_VALUES );
    %end;
+   proc delete data=work.MD_CUSTATTRIB_TABLE_VALUES;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CUSTATTRIB_TABLE_VALUES;
@@ -7644,6 +7808,7 @@
       RUN;
       %err_check (Failed to append to MD_CUST_ATTRIB , MD_CUST_ATTRIB );
    %end;
+   proc delete data=work.MD_CUST_ATTRIB;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_CUST_ATTRIB;
@@ -7689,6 +7854,7 @@
       RUN;
       %err_check (Failed to append to MD_DATAVIEW , MD_DATAVIEW );
    %end;
+   proc delete data=work.MD_DATAVIEW;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_DATAVIEW;
@@ -7734,6 +7900,7 @@
       RUN;
       %err_check (Failed to append to MD_DATAVIEW_ALL , MD_DATAVIEW_ALL );
    %end;
+   proc delete data=work.MD_DATAVIEW_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_DATAVIEW_ALL;
@@ -7779,6 +7946,7 @@
       RUN;
       %err_check (Failed to append to MD_DATAVIEW_X_EVENT , MD_DATAVIEW_X_EVENT );
    %end;
+   proc delete data=work.MD_DATAVIEW_X_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_DATAVIEW_X_EVENT;
@@ -7824,6 +7992,7 @@
       RUN;
       %err_check (Failed to append to MD_DATAVIEW_X_EVENT_ALL , MD_DATAVIEW_X_EVENT_ALL );
    %end;
+   proc delete data=work.MD_DATAVIEW_X_EVENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_DATAVIEW_X_EVENT_ALL;
@@ -7869,6 +8038,7 @@
       RUN;
       %err_check (Failed to append to MD_EVENT , MD_EVENT );
    %end;
+   proc delete data=work.MD_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_EVENT;
@@ -7914,6 +8084,7 @@
       RUN;
       %err_check (Failed to append to MD_EVENT_ALL , MD_EVENT_ALL );
    %end;
+   proc delete data=work.MD_EVENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_EVENT_ALL;
@@ -7959,6 +8130,7 @@
       RUN;
       %err_check (Failed to append to MD_FISCAL_PERIOD , MD_FISCAL_PERIOD );
    %end;
+   proc delete data=work.MD_FISCAL_PERIOD;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_FISCAL_PERIOD;
@@ -8004,6 +8176,7 @@
       RUN;
       %err_check (Failed to append to MD_GRID_ATTR_DEFN , MD_GRID_ATTR_DEFN );
    %end;
+   proc delete data=work.MD_GRID_ATTR_DEFN;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_GRID_ATTR_DEFN;
@@ -8049,6 +8222,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY , MD_JOURNEY );
    %end;
+   proc delete data=work.MD_JOURNEY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY;
@@ -8094,6 +8268,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_ALL , MD_JOURNEY_ALL );
    %end;
+   proc delete data=work.MD_JOURNEY_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_ALL;
@@ -8139,6 +8314,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_NODE , MD_JOURNEY_NODE );
    %end;
+   proc delete data=work.MD_JOURNEY_NODE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_NODE;
@@ -8184,6 +8360,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_NODE_OCCURRENCE , MD_JOURNEY_NODE_OCCURRENCE );
    %end;
+   proc delete data=work.MD_JOURNEY_NODE_OCCURRENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_NODE_OCCURRENCE;
@@ -8229,6 +8406,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_NODE_X_NEXT_NODE , MD_JOURNEY_NODE_X_NEXT_NODE );
    %end;
+   proc delete data=work.MD_JOURNEY_NODE_X_NEXT_NODE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_NODE_X_NEXT_NODE;
@@ -8274,6 +8452,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_NODE_X_PREVIOUS_NODE , MD_JOURNEY_NODE_X_PREVIOUS_NODE );
    %end;
+   proc delete data=work.MD_JOURNEY_NODE_X_PREVIOUS_NODE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_NODE_X_PREVIOUS_NODE;
@@ -8319,6 +8498,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_NODE_X_VARIANT , MD_JOURNEY_NODE_X_VARIANT );
    %end;
+   proc delete data=work.MD_JOURNEY_NODE_X_VARIANT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_NODE_X_VARIANT;
@@ -8364,6 +8544,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_OCCURRENCE , MD_JOURNEY_OCCURRENCE );
    %end;
+   proc delete data=work.MD_JOURNEY_OCCURRENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_OCCURRENCE;
@@ -8409,6 +8590,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_X_AUDIENCE , MD_JOURNEY_X_AUDIENCE );
    %end;
+   proc delete data=work.MD_JOURNEY_X_AUDIENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_X_AUDIENCE;
@@ -8454,6 +8636,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_X_EVENT , MD_JOURNEY_X_EVENT );
    %end;
+   proc delete data=work.MD_JOURNEY_X_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_X_EVENT;
@@ -8499,6 +8682,7 @@
       RUN;
       %err_check (Failed to append to MD_JOURNEY_X_TASK , MD_JOURNEY_X_TASK );
    %end;
+   proc delete data=work.MD_JOURNEY_X_TASK;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_JOURNEY_X_TASK;
@@ -8544,6 +8728,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE , MD_MESSAGE );
    %end;
+   proc delete data=work.MD_MESSAGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE;
@@ -8589,6 +8774,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE_ALL , MD_MESSAGE_ALL );
    %end;
+   proc delete data=work.MD_MESSAGE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE_ALL;
@@ -8634,6 +8820,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE_CUSTOM_PROP , MD_MESSAGE_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_MESSAGE_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE_CUSTOM_PROP;
@@ -8679,6 +8866,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE_CUSTOM_PROP_ALL , MD_MESSAGE_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_MESSAGE_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE_CUSTOM_PROP_ALL;
@@ -8724,6 +8912,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE_X_CREATIVE , MD_MESSAGE_X_CREATIVE );
    %end;
+   proc delete data=work.MD_MESSAGE_X_CREATIVE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE_X_CREATIVE;
@@ -8769,6 +8958,7 @@
       RUN;
       %err_check (Failed to append to MD_MESSAGE_X_CREATIVE_ALL , MD_MESSAGE_X_CREATIVE_ALL );
    %end;
+   proc delete data=work.MD_MESSAGE_X_CREATIVE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_MESSAGE_X_CREATIVE_ALL;
@@ -8814,6 +9004,7 @@
       RUN;
       %err_check (Failed to append to MD_OBJECT_TYPE , MD_OBJECT_TYPE );
    %end;
+   proc delete data=work.MD_OBJECT_TYPE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_OBJECT_TYPE;
@@ -8859,6 +9050,7 @@
       RUN;
       %err_check (Failed to append to MD_OCCURRENCE , MD_OCCURRENCE );
    %end;
+   proc delete data=work.MD_OCCURRENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_OCCURRENCE;
@@ -8904,6 +9096,7 @@
       RUN;
       %err_check (Failed to append to MD_PICKLIST , MD_PICKLIST );
    %end;
+   proc delete data=work.MD_PICKLIST;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_PICKLIST;
@@ -8949,6 +9142,7 @@
       RUN;
       %err_check (Failed to append to MD_PURPOSE , MD_PURPOSE );
    %end;
+   proc delete data=work.MD_PURPOSE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_PURPOSE;
@@ -8994,6 +9188,7 @@
       RUN;
       %err_check (Failed to append to MD_RTC , MD_RTC );
    %end;
+   proc delete data=work.MD_RTC;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_RTC;
@@ -9039,6 +9234,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT , MD_SEGMENT );
    %end;
+   proc delete data=work.MD_SEGMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT;
@@ -9084,6 +9280,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_ALL , MD_SEGMENT_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_ALL;
@@ -9129,6 +9326,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_CUSTOM_PROP , MD_SEGMENT_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_SEGMENT_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_CUSTOM_PROP;
@@ -9174,6 +9372,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_CUSTOM_PROP_ALL , MD_SEGMENT_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_CUSTOM_PROP_ALL;
@@ -9219,6 +9418,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP , MD_SEGMENT_MAP );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP;
@@ -9264,6 +9464,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP_ALL , MD_SEGMENT_MAP_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP_ALL;
@@ -9309,6 +9510,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP_CUSTOM_PROP , MD_SEGMENT_MAP_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP_CUSTOM_PROP;
@@ -9354,6 +9556,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP_CUSTOM_PROP_ALL , MD_SEGMENT_MAP_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP_CUSTOM_PROP_ALL;
@@ -9399,6 +9602,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP_X_SEGMENT , MD_SEGMENT_MAP_X_SEGMENT );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP_X_SEGMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP_X_SEGMENT;
@@ -9444,6 +9648,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_MAP_X_SEGMENT_ALL , MD_SEGMENT_MAP_X_SEGMENT_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_MAP_X_SEGMENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_MAP_X_SEGMENT_ALL;
@@ -9489,6 +9694,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_TEST , MD_SEGMENT_TEST );
    %end;
+   proc delete data=work.MD_SEGMENT_TEST;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_TEST;
@@ -9534,6 +9740,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_TEST_ALL , MD_SEGMENT_TEST_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_TEST_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_TEST_ALL;
@@ -9579,6 +9786,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_TEST_X_SEGMENT , MD_SEGMENT_TEST_X_SEGMENT );
    %end;
+   proc delete data=work.MD_SEGMENT_TEST_X_SEGMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_TEST_X_SEGMENT;
@@ -9624,6 +9832,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_TEST_X_SEGMENT_ALL , MD_SEGMENT_TEST_X_SEGMENT_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_TEST_X_SEGMENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_TEST_X_SEGMENT_ALL;
@@ -9669,6 +9878,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_X_EVENT , MD_SEGMENT_X_EVENT );
    %end;
+   proc delete data=work.MD_SEGMENT_X_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_X_EVENT;
@@ -9714,6 +9924,7 @@
       RUN;
       %err_check (Failed to append to MD_SEGMENT_X_EVENT_ALL , MD_SEGMENT_X_EVENT_ALL );
    %end;
+   proc delete data=work.MD_SEGMENT_X_EVENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SEGMENT_X_EVENT_ALL;
@@ -9759,6 +9970,7 @@
       RUN;
       %err_check (Failed to append to MD_SPOT , MD_SPOT );
    %end;
+   proc delete data=work.MD_SPOT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SPOT;
@@ -9804,6 +10016,7 @@
       RUN;
       %err_check (Failed to append to MD_SPOT_ALL , MD_SPOT_ALL );
    %end;
+   proc delete data=work.MD_SPOT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_SPOT_ALL;
@@ -9849,6 +10062,7 @@
       RUN;
       %err_check (Failed to append to MD_TARGET_ASSIST , MD_TARGET_ASSIST );
    %end;
+   proc delete data=work.MD_TARGET_ASSIST;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TARGET_ASSIST;
@@ -9894,6 +10108,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK , MD_TASK );
    %end;
+   proc delete data=work.MD_TASK;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK;
@@ -9939,6 +10154,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_ALL , MD_TASK_ALL );
    %end;
+   proc delete data=work.MD_TASK_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_ALL;
@@ -9984,6 +10200,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_CUSTOM_PROP , MD_TASK_CUSTOM_PROP );
    %end;
+   proc delete data=work.MD_TASK_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_CUSTOM_PROP;
@@ -10029,6 +10246,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_CUSTOM_PROP_ALL , MD_TASK_CUSTOM_PROP_ALL );
    %end;
+   proc delete data=work.MD_TASK_CUSTOM_PROP_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_CUSTOM_PROP_ALL;
@@ -10074,6 +10292,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_AUDIENCE , MD_TASK_X_AUDIENCE );
    %end;
+   proc delete data=work.MD_TASK_X_AUDIENCE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_AUDIENCE;
@@ -10119,6 +10338,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_CREATIVE , MD_TASK_X_CREATIVE );
    %end;
+   proc delete data=work.MD_TASK_X_CREATIVE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_CREATIVE;
@@ -10164,6 +10384,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_CREATIVE_ALL , MD_TASK_X_CREATIVE_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_CREATIVE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_CREATIVE_ALL;
@@ -10209,6 +10430,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_DATAVIEW , MD_TASK_X_DATAVIEW );
    %end;
+   proc delete data=work.MD_TASK_X_DATAVIEW;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_DATAVIEW;
@@ -10254,6 +10476,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_DATAVIEW_ALL , MD_TASK_X_DATAVIEW_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_DATAVIEW_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_DATAVIEW_ALL;
@@ -10299,6 +10522,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_EVENT , MD_TASK_X_EVENT );
    %end;
+   proc delete data=work.MD_TASK_X_EVENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_EVENT;
@@ -10344,6 +10568,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_EVENT_ALL , MD_TASK_X_EVENT_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_EVENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_EVENT_ALL;
@@ -10389,6 +10614,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_MESSAGE , MD_TASK_X_MESSAGE );
    %end;
+   proc delete data=work.MD_TASK_X_MESSAGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_MESSAGE;
@@ -10434,6 +10660,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_MESSAGE_ALL , MD_TASK_X_MESSAGE_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_MESSAGE_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_MESSAGE_ALL;
@@ -10479,6 +10706,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_SEGMENT , MD_TASK_X_SEGMENT );
    %end;
+   proc delete data=work.MD_TASK_X_SEGMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_SEGMENT;
@@ -10524,6 +10752,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_SEGMENT_ALL , MD_TASK_X_SEGMENT_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_SEGMENT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_SEGMENT_ALL;
@@ -10569,6 +10798,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_SPOT , MD_TASK_X_SPOT );
    %end;
+   proc delete data=work.MD_TASK_X_SPOT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_SPOT;
@@ -10614,6 +10844,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_SPOT_ALL , MD_TASK_X_SPOT_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_SPOT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_SPOT_ALL;
@@ -10659,6 +10890,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_VARIANT , MD_TASK_X_VARIANT );
    %end;
+   proc delete data=work.MD_TASK_X_VARIANT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_VARIANT;
@@ -10704,6 +10936,7 @@
       RUN;
       %err_check (Failed to append to MD_TASK_X_VARIANT_ALL , MD_TASK_X_VARIANT_ALL );
    %end;
+   proc delete data=work.MD_TASK_X_VARIANT_ALL;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_TASK_X_VARIANT_ALL;
@@ -10749,6 +10982,7 @@
       RUN;
       %err_check (Failed to append to MD_VENDOR , MD_VENDOR );
    %end;
+   proc delete data=work.MD_VENDOR;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_VENDOR;
@@ -10794,6 +11028,7 @@
       RUN;
       %err_check (Failed to append to MD_WF_PROCESS_DEF , MD_WF_PROCESS_DEF );
    %end;
+   proc delete data=work.MD_WF_PROCESS_DEF;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_WF_PROCESS_DEF;
@@ -10839,6 +11074,7 @@
       RUN;
       %err_check (Failed to append to MD_WF_PROCESS_DEF_ATTR_GRP , MD_WF_PROCESS_DEF_ATTR_GRP );
    %end;
+   proc delete data=work.MD_WF_PROCESS_DEF_ATTR_GRP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_WF_PROCESS_DEF_ATTR_GRP;
@@ -10884,6 +11120,7 @@
       RUN;
       %err_check (Failed to append to MD_WF_PROCESS_DEF_CATEGORIES , MD_WF_PROCESS_DEF_CATEGORIES );
    %end;
+   proc delete data=work.MD_WF_PROCESS_DEF_CATEGORIES;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_WF_PROCESS_DEF_CATEGORIES;
@@ -10929,6 +11166,7 @@
       RUN;
       %err_check (Failed to append to MD_WF_PROCESS_DEF_TASKS , MD_WF_PROCESS_DEF_TASKS );
    %end;
+   proc delete data=work.MD_WF_PROCESS_DEF_TASKS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_WF_PROCESS_DEF_TASKS;
@@ -10974,6 +11212,7 @@
       RUN;
       %err_check (Failed to append to MD_WF_PROCESS_DEF_TASK_ASSG , MD_WF_PROCESS_DEF_TASK_ASSG );
    %end;
+   proc delete data=work.MD_WF_PROCESS_DEF_TASK_ASSG;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MD_WF_PROCESS_DEF_TASK_ASSG;
@@ -11020,7 +11259,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MEDIA_ACTIVITY_DETAILS_tmp FROM &dbschema..MEDIA_ACTIVITY_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MEDIA_ACTIVITY_DETAILS_tmp as select * from &dbschema..MEDIA_ACTIVITY_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MEDIA_ACTIVITY_DETAILS_tmp , MEDIA_ACTIVITY_DETAILS , err_macro=SYSDBRC);
@@ -11037,23 +11276,23 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MEDIA_ACTIVITY_DETAILS AS b USING &tmpdbschema..MEDIA_ACTIVITY_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..MEDIA_ACTIVITY_DETAILS USING &tmpdbschema..MEDIA_ACTIVITY_DETAILS_tmp AS d ON (
+            MEDIA_ACTIVITY_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.action_dttm_tz = d.action_dttm_tz, b.action_dttm = d.action_dttm, 
-            b.playhead_position = d.playhead_position, b.media_nm = d.media_nm, 
-            b.detail_id = d.detail_id, b.action = d.action, 
-            b.detail_id_hex = d.detail_id_hex, b.media_uri_txt = d.media_uri_txt
+            action_dttm = d.action_dttm, 
+            action_dttm_tz = d.action_dttm_tz, load_dttm = d.load_dttm, 
+            playhead_position = d.playhead_position, media_nm = d.media_nm, 
+            detail_id = d.detail_id, action = d.action, 
+            detail_id_hex = d.detail_id_hex, media_uri_txt = d.media_uri_txt
          WHEN NOT MATCHED THEN INSERT (
-            load_dttm, action_dttm_tz, action_dttm, 
+            action_dttm, action_dttm_tz, load_dttm, 
             playhead_position, media_nm, event_id, detail_id, 
             action, detail_id_hex, media_uri_txt
          ) VALUES (
-            d.load_dttm, d.action_dttm_tz, d.action_dttm, 
+            d.action_dttm, d.action_dttm_tz, d.load_dttm, 
             d.playhead_position, d.media_nm, d.event_id, d.detail_id, 
-            d.action, d.detail_id_hex, d.media_uri_txt  );) BY &database.;
+            d.action, d.detail_id_hex, d.media_uri_txt  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MEDIA_ACTIVITY_DETAILS_tmp , MEDIA_ACTIVITY_DETAILS , err_macro=SYSDBRC);
@@ -11063,6 +11302,8 @@
          DROP TABLE &tmplib..MEDIA_ACTIVITY_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MEDIA_ACTIVITY_DETAILS_tmp ;run;
+   proc delete data=work.MEDIA_ACTIVITY_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MEDIA_ACTIVITY_DETAILS;
@@ -11109,7 +11350,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MEDIA_DETAILS_tmp FROM &dbschema..MEDIA_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MEDIA_DETAILS_tmp as select * from &dbschema..MEDIA_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MEDIA_DETAILS_tmp , MEDIA_DETAILS , err_macro=SYSDBRC);
@@ -11126,31 +11367,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MEDIA_DETAILS AS b USING &tmpdbschema..MEDIA_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..MEDIA_DETAILS USING &tmpdbschema..MEDIA_DETAILS_tmp AS d ON (
+            MEDIA_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.media_duration_secs = d.media_duration_secs, 
-            b.play_start_dttm_tz = d.play_start_dttm_tz, b.play_start_dttm = d.play_start_dttm, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.media_uri_txt = d.media_uri_txt, b.media_player_nm = d.media_player_nm, 
-            b.media_nm = d.media_nm, b.identity_id = d.identity_id, 
-            b.event_key_cd = d.event_key_cd, b.detail_id_hex = d.detail_id_hex, 
-            b.detail_id = d.detail_id, b.event_source_cd = d.event_source_cd, 
-            b.media_player_version_txt = d.media_player_version_txt, b.visit_id = d.visit_id
+            media_duration_secs = d.media_duration_secs, 
+            play_start_dttm = d.play_start_dttm, play_start_dttm_tz = d.play_start_dttm_tz, 
+            load_dttm = d.load_dttm, visit_id_hex = d.visit_id_hex, 
+            session_id_hex = d.session_id_hex, session_id = d.session_id, 
+            media_uri_txt = d.media_uri_txt, media_player_nm = d.media_player_nm, 
+            media_nm = d.media_nm, identity_id = d.identity_id, 
+            event_source_cd = d.event_source_cd, event_key_cd = d.event_key_cd, 
+            detail_id_hex = d.detail_id_hex, detail_id = d.detail_id, 
+            media_player_version_txt = d.media_player_version_txt, visit_id = d.visit_id
          WHEN NOT MATCHED THEN INSERT (
-            media_duration_secs, play_start_dttm_tz, play_start_dttm, 
+            media_duration_secs, play_start_dttm, play_start_dttm_tz, 
             load_dttm, visit_id_hex, session_id_hex, session_id, 
             media_uri_txt, media_player_nm, media_nm, identity_id, 
-            event_key_cd, detail_id_hex, detail_id, event_id, 
-            event_source_cd, media_player_version_txt, visit_id
+            event_source_cd, event_key_cd, detail_id_hex, detail_id, 
+            event_id, media_player_version_txt, visit_id
          ) VALUES (
-            d.media_duration_secs, d.play_start_dttm_tz, d.play_start_dttm, 
+            d.media_duration_secs, d.play_start_dttm, d.play_start_dttm_tz, 
             d.load_dttm, d.visit_id_hex, d.session_id_hex, d.session_id, 
             d.media_uri_txt, d.media_player_nm, d.media_nm, d.identity_id, 
-            d.event_key_cd, d.detail_id_hex, d.detail_id, d.event_id, 
-            d.event_source_cd, d.media_player_version_txt, d.visit_id  );) BY &database.;
+            d.event_source_cd, d.event_key_cd, d.detail_id_hex, d.detail_id, 
+            d.event_id, d.media_player_version_txt, d.visit_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MEDIA_DETAILS_tmp , MEDIA_DETAILS , err_macro=SYSDBRC);
@@ -11160,6 +11401,8 @@
          DROP TABLE &tmplib..MEDIA_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MEDIA_DETAILS_tmp ;run;
+   proc delete data=work.MEDIA_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MEDIA_DETAILS;
@@ -11206,7 +11449,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MEDIA_DETAILS_EXT_tmp FROM &dbschema..MEDIA_DETAILS_EXT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MEDIA_DETAILS_EXT_tmp as select * from &dbschema..MEDIA_DETAILS_EXT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MEDIA_DETAILS_EXT_tmp , MEDIA_DETAILS_EXT , err_macro=SYSDBRC);
@@ -11223,28 +11466,28 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MEDIA_DETAILS_EXT AS b USING &tmpdbschema..MEDIA_DETAILS_EXT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..MEDIA_DETAILS_EXT USING &tmpdbschema..MEDIA_DETAILS_EXT_tmp AS d ON (
+            MEDIA_DETAILS_EXT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.exit_point_secs = d.exit_point_secs, 
-            b.max_play_secs = d.max_play_secs, b.view_duration_secs = d.view_duration_secs, 
-            b.end_tm = d.end_tm, b.media_display_duration_secs = d.media_display_duration_secs, 
-            b.start_tm = d.start_tm, b.interaction_cnt = d.interaction_cnt, 
-            b.play_end_dttm_tz = d.play_end_dttm_tz, b.play_end_dttm = d.play_end_dttm, 
-            b.load_dttm = d.load_dttm, b.media_nm = d.media_nm, 
-            b.detail_id_hex = d.detail_id_hex, b.detail_id = d.detail_id, 
-            b.media_uri_txt = d.media_uri_txt
+            end_tm = d.end_tm, 
+            exit_point_secs = d.exit_point_secs, media_display_duration_secs = d.media_display_duration_secs, 
+            view_duration_secs = d.view_duration_secs, start_tm = d.start_tm, 
+            max_play_secs = d.max_play_secs, interaction_cnt = d.interaction_cnt, 
+            play_end_dttm_tz = d.play_end_dttm_tz, load_dttm = d.load_dttm, 
+            play_end_dttm = d.play_end_dttm, media_uri_txt = d.media_uri_txt, 
+            media_nm = d.media_nm, detail_id_hex = d.detail_id_hex, 
+            detail_id = d.detail_id
          WHEN NOT MATCHED THEN INSERT (
-            exit_point_secs, max_play_secs, view_duration_secs, 
-            end_tm, media_display_duration_secs, start_tm, interaction_cnt, 
-            play_end_dttm_tz, play_end_dttm, load_dttm, media_nm, 
-            event_id, detail_id_hex, detail_id, media_uri_txt
+            end_tm, exit_point_secs, media_display_duration_secs, 
+            view_duration_secs, start_tm, max_play_secs, interaction_cnt, 
+            play_end_dttm_tz, load_dttm, play_end_dttm, media_uri_txt, 
+            media_nm, event_id, detail_id_hex, detail_id
          ) VALUES (
-            d.exit_point_secs, d.max_play_secs, d.view_duration_secs, 
-            d.end_tm, d.media_display_duration_secs, d.start_tm, d.interaction_cnt, 
-            d.play_end_dttm_tz, d.play_end_dttm, d.load_dttm, d.media_nm, 
-            d.event_id, d.detail_id_hex, d.detail_id, d.media_uri_txt  );) BY &database.;
+            d.end_tm, d.exit_point_secs, d.media_display_duration_secs, 
+            d.view_duration_secs, d.start_tm, d.max_play_secs, d.interaction_cnt, 
+            d.play_end_dttm_tz, d.load_dttm, d.play_end_dttm, d.media_uri_txt, 
+            d.media_nm, d.event_id, d.detail_id_hex, d.detail_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MEDIA_DETAILS_EXT_tmp , MEDIA_DETAILS_EXT , err_macro=SYSDBRC);
@@ -11254,6 +11497,8 @@
          DROP TABLE &tmplib..MEDIA_DETAILS_EXT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MEDIA_DETAILS_EXT_tmp ;run;
+   proc delete data=work.MEDIA_DETAILS_EXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MEDIA_DETAILS_EXT;
@@ -11300,7 +11545,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MOBILE_FOCUS_DEFOCUS_tmp FROM &dbschema..MOBILE_FOCUS_DEFOCUS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MOBILE_FOCUS_DEFOCUS_tmp as select * from &dbschema..MOBILE_FOCUS_DEFOCUS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MOBILE_FOCUS_DEFOCUS_tmp , MOBILE_FOCUS_DEFOCUS , err_macro=SYSDBRC);
@@ -11317,27 +11562,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MOBILE_FOCUS_DEFOCUS AS b USING &tmpdbschema..MOBILE_FOCUS_DEFOCUS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..MOBILE_FOCUS_DEFOCUS USING &tmpdbschema..MOBILE_FOCUS_DEFOCUS_tmp AS d ON (
+            MOBILE_FOCUS_DEFOCUS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.action_dttm = d.action_dttm, 
-            b.load_dttm = d.load_dttm, b.action_dttm_tz = d.action_dttm_tz, 
-            b.visit_id_hex = d.visit_id_hex, b.reserved_1_txt = d.reserved_1_txt, 
-            b.mobile_app_id = d.mobile_app_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.detail_id_hex = d.detail_id_hex, 
-            b.channel_user_id = d.channel_user_id, b.identity_id = d.identity_id, 
-            b.session_id_hex = d.session_id_hex
+            action_dttm_tz = d.action_dttm_tz, 
+            action_dttm = d.action_dttm, load_dttm = d.load_dttm, 
+            visit_id_hex = d.visit_id_hex, reserved_1_txt = d.reserved_1_txt, 
+            mobile_app_id = d.mobile_app_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, detail_id_hex = d.detail_id_hex, 
+            channel_user_id = d.channel_user_id, identity_id = d.identity_id, 
+            session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            action_dttm, load_dttm, action_dttm_tz, 
+            action_dttm_tz, action_dttm, load_dttm, 
             visit_id_hex, reserved_1_txt, mobile_app_id, event_nm, 
             event_designed_id, detail_id_hex, channel_user_id, event_id, 
             identity_id, session_id_hex
          ) VALUES (
-            d.action_dttm, d.load_dttm, d.action_dttm_tz, 
+            d.action_dttm_tz, d.action_dttm, d.load_dttm, 
             d.visit_id_hex, d.reserved_1_txt, d.mobile_app_id, d.event_nm, 
             d.event_designed_id, d.detail_id_hex, d.channel_user_id, d.event_id, 
-            d.identity_id, d.session_id_hex  );) BY &database.;
+            d.identity_id, d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MOBILE_FOCUS_DEFOCUS_tmp , MOBILE_FOCUS_DEFOCUS , err_macro=SYSDBRC);
@@ -11347,6 +11592,8 @@
          DROP TABLE &tmplib..MOBILE_FOCUS_DEFOCUS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MOBILE_FOCUS_DEFOCUS_tmp ;run;
+   proc delete data=work.MOBILE_FOCUS_DEFOCUS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MOBILE_FOCUS_DEFOCUS;
@@ -11393,7 +11640,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MOBILE_SPOTS_tmp FROM &dbschema..MOBILE_SPOTS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MOBILE_SPOTS_tmp as select * from &dbschema..MOBILE_SPOTS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MOBILE_SPOTS_tmp , MOBILE_SPOTS , err_macro=SYSDBRC);
@@ -11410,30 +11657,30 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MOBILE_SPOTS AS b USING &tmpdbschema..MOBILE_SPOTS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..MOBILE_SPOTS USING &tmpdbschema..MOBILE_SPOTS_tmp AS d ON (
+            MOBILE_SPOTS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.action_dttm_tz = d.action_dttm_tz, b.action_dttm = d.action_dttm, 
-            b.visit_id_hex = d.visit_id_hex, b.session_id_hex = d.session_id_hex, 
-            b.mobile_app_id = d.mobile_app_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.creative_id = d.creative_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.channel_user_id = d.channel_user_id, b.detail_id_hex = d.detail_id_hex, 
-            b.identity_id = d.identity_id, b.spot_id = d.spot_id
+            action_dttm = d.action_dttm, 
+            load_dttm = d.load_dttm, action_dttm_tz = d.action_dttm_tz, 
+            visit_id_hex = d.visit_id_hex, session_id_hex = d.session_id_hex, 
+            mobile_app_id = d.mobile_app_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, detail_id_hex = d.detail_id_hex, 
+            creative_id = d.creative_id, context_type_nm = d.context_type_nm, 
+            channel_user_id = d.channel_user_id, context_val = d.context_val, 
+            identity_id = d.identity_id, spot_id = d.spot_id
          WHEN NOT MATCHED THEN INSERT (
-            load_dttm, action_dttm_tz, action_dttm, 
+            action_dttm, load_dttm, action_dttm_tz, 
             visit_id_hex, session_id_hex, mobile_app_id, event_nm, 
-            event_designed_id, creative_id, context_val, context_type_nm, 
-            channel_user_id, detail_id_hex, event_id, identity_id, 
+            event_designed_id, detail_id_hex, creative_id, context_type_nm, 
+            channel_user_id, context_val, event_id, identity_id, 
             spot_id
          ) VALUES (
-            d.load_dttm, d.action_dttm_tz, d.action_dttm, 
+            d.action_dttm, d.load_dttm, d.action_dttm_tz, 
             d.visit_id_hex, d.session_id_hex, d.mobile_app_id, d.event_nm, 
-            d.event_designed_id, d.creative_id, d.context_val, d.context_type_nm, 
-            d.channel_user_id, d.detail_id_hex, d.event_id, d.identity_id, 
-            d.spot_id  );) BY &database.;
+            d.event_designed_id, d.detail_id_hex, d.creative_id, d.context_type_nm, 
+            d.channel_user_id, d.context_val, d.event_id, d.identity_id, 
+            d.spot_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MOBILE_SPOTS_tmp , MOBILE_SPOTS , err_macro=SYSDBRC);
@@ -11443,6 +11690,8 @@
          DROP TABLE &tmplib..MOBILE_SPOTS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MOBILE_SPOTS_tmp ;run;
+   proc delete data=work.MOBILE_SPOTS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MOBILE_SPOTS;
@@ -11485,7 +11734,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..MONTHLY_USAGE_tmp FROM &dbschema..MONTHLY_USAGE WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..MONTHLY_USAGE_tmp as select * from &dbschema..MONTHLY_USAGE where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : MONTHLY_USAGE_tmp , MONTHLY_USAGE , err_macro=SYSDBRC);
@@ -11502,44 +11751,47 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..MONTHLY_USAGE AS b USING &tmpdbschema..MONTHLY_USAGE_tmp AS d ON (
-            b.event_month = d.event_month )
+         EXECUTE (MERGE INTO &dbschema..MONTHLY_USAGE USING &tmpdbschema..MONTHLY_USAGE_tmp AS d ON (
+            MONTHLY_USAGE.event_month = d.event_month )
          WHEN MATCHED THEN
          UPDATE SET
-            b.advertising_members_cnt_str = d.advertising_members_cnt_str, 
-            b.api_usage_str = d.api_usage_str, b.customer_profiles_processed_str = d.customer_profiles_processed_str, 
-            b.bc_subjcnt_str = d.bc_subjcnt_str, b.mobile_push_cnt = d.mobile_push_cnt, 
-            b.sms_frag_cnt = d.sms_frag_cnt, b.google_ads_cnt = d.google_ads_cnt, 
-            b.dm_destinations_total_id_cnt = d.dm_destinations_total_id_cnt, b.mai_scored_project_cnt = d.mai_scored_project_cnt, 
-            b.linkedin_ads_cnt = d.linkedin_ads_cnt, b.mobile_in_app_msg_cnt = d.mobile_in_app_msg_cnt, 
-            b.plan_users_cnt = d.plan_users_cnt, b.sms_output_result_cnt = d.sms_output_result_cnt, 
-            b.web_impr_cnt = d.web_impr_cnt, b.mob_impr_cnt = d.mob_impr_cnt, 
-            b.mob_sesn_cnt = d.mob_sesn_cnt, b.email_send_cnt = d.email_send_cnt, 
-            b.facebook_ads_cnt = d.facebook_ads_cnt, b.outbound_api_cnt = d.outbound_api_cnt, 
-            b.web_sesn_cnt = d.web_sesn_cnt, b.sms_send_cnt = d.sms_send_cnt, 
-            b.email_preview_cnt = d.email_preview_cnt, b.dm_destinations_total_row_cnt = d.dm_destinations_total_row_cnt, 
-            b.audience_usage_cnt = d.audience_usage_cnt, b.asset_size = d.asset_size, 
-            b.db_size = d.db_size, b.admin_user_cnt = d.admin_user_cnt, 
-            b.sms_send_str = d.sms_send_str, b.sms_frag_str = d.sms_frag_str, 
-            b.sms_output_result_str = d.sms_output_result_str
+            api_usage_str = d.api_usage_str, 
+            bc_subjcnt_str = d.bc_subjcnt_str, customer_profiles_processed_str = d.customer_profiles_processed_str, 
+            advertising_members_cnt_str = d.advertising_members_cnt_str, mob_impr_cnt = d.mob_impr_cnt, 
+            web_sesn_cnt = d.web_sesn_cnt, google_ads_cnt = d.google_ads_cnt, 
+            sms_send_cnt = d.sms_send_cnt, dm_destinations_total_id_cnt = d.dm_destinations_total_id_cnt, 
+            email_send_cnt = d.email_send_cnt, ae_destinations_total_row_cnt = d.ae_destinations_total_row_cnt, 
+            mobile_push_cnt = d.mobile_push_cnt, email_preview_cnt = d.email_preview_cnt, 
+            sms_output_result_cnt = d.sms_output_result_cnt, mob_sesn_cnt = d.mob_sesn_cnt, 
+            ae_destinations_total_id_cnt = d.ae_destinations_total_id_cnt, web_impr_cnt = d.web_impr_cnt, 
+            linkedin_ads_cnt = d.linkedin_ads_cnt, mobile_in_app_msg_cnt = d.mobile_in_app_msg_cnt, 
+            sms_frag_cnt = d.sms_frag_cnt, facebook_ads_cnt = d.facebook_ads_cnt, 
+            audience_usage_cnt = d.audience_usage_cnt, mai_scored_project_cnt = d.mai_scored_project_cnt, 
+            dm_destinations_total_row_cnt = d.dm_destinations_total_row_cnt, plan_users_cnt = d.plan_users_cnt, 
+            outbound_api_cnt = d.outbound_api_cnt, asset_size = d.asset_size, 
+            db_size = d.db_size, admin_user_cnt = d.admin_user_cnt, 
+            sms_send_str = d.sms_send_str, sms_frag_str = d.sms_frag_str, 
+            sms_output_result_str = d.sms_output_result_str
          WHEN NOT MATCHED THEN INSERT (
-            advertising_members_cnt_str, api_usage_str, customer_profiles_processed_str, 
-            bc_subjcnt_str, mobile_push_cnt, sms_frag_cnt, google_ads_cnt, 
-            dm_destinations_total_id_cnt, mai_scored_project_cnt, linkedin_ads_cnt, mobile_in_app_msg_cnt, 
-            plan_users_cnt, sms_output_result_cnt, web_impr_cnt, mob_impr_cnt, 
-            mob_sesn_cnt, email_send_cnt, facebook_ads_cnt, outbound_api_cnt, 
-            web_sesn_cnt, sms_send_cnt, email_preview_cnt, dm_destinations_total_row_cnt, 
-            audience_usage_cnt, asset_size, db_size, admin_user_cnt, 
-            sms_send_str, sms_frag_str, sms_output_result_str, event_month
+            api_usage_str, bc_subjcnt_str, customer_profiles_processed_str, 
+            advertising_members_cnt_str, mob_impr_cnt, web_sesn_cnt, google_ads_cnt, 
+            sms_send_cnt, dm_destinations_total_id_cnt, email_send_cnt, ae_destinations_total_row_cnt, 
+            mobile_push_cnt, email_preview_cnt, sms_output_result_cnt, mob_sesn_cnt, 
+            ae_destinations_total_id_cnt, web_impr_cnt, linkedin_ads_cnt, mobile_in_app_msg_cnt, 
+            sms_frag_cnt, facebook_ads_cnt, audience_usage_cnt, mai_scored_project_cnt, 
+            dm_destinations_total_row_cnt, plan_users_cnt, outbound_api_cnt, asset_size, 
+            db_size, admin_user_cnt, sms_send_str, sms_frag_str, 
+            sms_output_result_str, event_month
          ) VALUES (
-            d.advertising_members_cnt_str, d.api_usage_str, d.customer_profiles_processed_str, 
-            d.bc_subjcnt_str, d.mobile_push_cnt, d.sms_frag_cnt, d.google_ads_cnt, 
-            d.dm_destinations_total_id_cnt, d.mai_scored_project_cnt, d.linkedin_ads_cnt, d.mobile_in_app_msg_cnt, 
-            d.plan_users_cnt, d.sms_output_result_cnt, d.web_impr_cnt, d.mob_impr_cnt, 
-            d.mob_sesn_cnt, d.email_send_cnt, d.facebook_ads_cnt, d.outbound_api_cnt, 
-            d.web_sesn_cnt, d.sms_send_cnt, d.email_preview_cnt, d.dm_destinations_total_row_cnt, 
-            d.audience_usage_cnt, d.asset_size, d.db_size, d.admin_user_cnt, 
-            d.sms_send_str, d.sms_frag_str, d.sms_output_result_str, d.event_month  );) BY &database.;
+            d.api_usage_str, d.bc_subjcnt_str, d.customer_profiles_processed_str, 
+            d.advertising_members_cnt_str, d.mob_impr_cnt, d.web_sesn_cnt, d.google_ads_cnt, 
+            d.sms_send_cnt, d.dm_destinations_total_id_cnt, d.email_send_cnt, d.ae_destinations_total_row_cnt, 
+            d.mobile_push_cnt, d.email_preview_cnt, d.sms_output_result_cnt, d.mob_sesn_cnt, 
+            d.ae_destinations_total_id_cnt, d.web_impr_cnt, d.linkedin_ads_cnt, d.mobile_in_app_msg_cnt, 
+            d.sms_frag_cnt, d.facebook_ads_cnt, d.audience_usage_cnt, d.mai_scored_project_cnt, 
+            d.dm_destinations_total_row_cnt, d.plan_users_cnt, d.outbound_api_cnt, d.asset_size, 
+            d.db_size, d.admin_user_cnt, d.sms_send_str, d.sms_frag_str, 
+            d.sms_output_result_str, d.event_month  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : MONTHLY_USAGE_tmp , MONTHLY_USAGE , err_macro=SYSDBRC);
@@ -11549,6 +11801,8 @@
          DROP TABLE &tmplib..MONTHLY_USAGE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.MONTHLY_USAGE_tmp ;run;
+   proc delete data=work.MONTHLY_USAGE;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..MONTHLY_USAGE;
@@ -11595,7 +11849,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..NOTIFICATION_FAILED_tmp FROM &dbschema..NOTIFICATION_FAILED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..NOTIFICATION_FAILED_tmp as select * from &dbschema..NOTIFICATION_FAILED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : NOTIFICATION_FAILED_tmp , NOTIFICATION_FAILED , err_macro=SYSDBRC);
@@ -11612,46 +11866,46 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_FAILED AS b USING &tmpdbschema..NOTIFICATION_FAILED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_FAILED USING &tmpdbschema..NOTIFICATION_FAILED_tmp AS d ON (
+            NOTIFICATION_FAILED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.notification_failed_dttm = d.notification_failed_dttm, b.notification_failed_dttm_tz = d.notification_failed_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.task_id = d.task_id, 
-            b.segment_version_id = d.segment_version_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.reserved_1_txt = d.reserved_1_txt, b.occurrence_id = d.occurrence_id, 
-            b.message_version_id = d.message_version_id, b.message_id = d.message_id, 
-            b.journey_id = d.journey_id, b.identity_id = d.identity_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.error_cd = d.error_cd, b.creative_id = d.creative_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.channel_nm = d.channel_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.audience_id = d.audience_id, b.channel_user_id = d.channel_user_id, 
-            b.creative_version_id = d.creative_version_id, b.error_message_txt = d.error_message_txt, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.segment_id = d.segment_id, 
-            b.spot_id = d.spot_id, b.task_version_id = d.task_version_id
+            properties_map_doc = d.properties_map_doc, 
+            notification_failed_dttm = d.notification_failed_dttm, load_dttm = d.load_dttm, 
+            notification_failed_dttm_tz = d.notification_failed_dttm_tz, task_id = d.task_id, 
+            spot_id = d.spot_id, segment_version_id = d.segment_version_id, 
+            response_tracking_cd = d.response_tracking_cd, reserved_1_txt = d.reserved_1_txt, 
+            occurrence_id = d.occurrence_id, message_version_id = d.message_version_id, 
+            message_id = d.message_id, journey_id = d.journey_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            event_designed_id = d.event_designed_id, error_cd = d.error_cd, 
+            creative_id = d.creative_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_nm = d.channel_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, audience_id = d.audience_id, 
+            channel_user_id = d.channel_user_id, creative_version_id = d.creative_version_id, 
+            error_message_txt = d.error_message_txt, journey_occurrence_id = d.journey_occurrence_id, 
+            mobile_app_id = d.mobile_app_id, reserved_2_txt = d.reserved_2_txt, 
+            segment_id = d.segment_id, task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, notification_failed_dttm, notification_failed_dttm_tz, 
-            load_dttm, task_id, segment_version_id, response_tracking_cd, 
-            reserved_1_txt, occurrence_id, message_version_id, message_id, 
-            journey_id, identity_id, event_nm, event_designed_id, 
-            error_cd, creative_id, context_val, context_type_nm, 
-            channel_nm, aud_occurrence_id, audience_id, channel_user_id, 
-            creative_version_id, error_message_txt, event_id, journey_occurrence_id, 
-            mobile_app_id, reserved_2_txt, segment_id, spot_id, 
+            properties_map_doc, notification_failed_dttm, load_dttm, 
+            notification_failed_dttm_tz, task_id, spot_id, segment_version_id, 
+            response_tracking_cd, reserved_1_txt, occurrence_id, message_version_id, 
+            message_id, journey_id, identity_id, event_nm, 
+            event_designed_id, error_cd, creative_id, context_val, 
+            context_type_nm, channel_nm, aud_occurrence_id, audience_id, 
+            channel_user_id, creative_version_id, error_message_txt, event_id, 
+            journey_occurrence_id, mobile_app_id, reserved_2_txt, segment_id, 
             task_version_id
          ) VALUES (
-            d.properties_map_doc, d.notification_failed_dttm, d.notification_failed_dttm_tz, 
-            d.load_dttm, d.task_id, d.segment_version_id, d.response_tracking_cd, 
-            d.reserved_1_txt, d.occurrence_id, d.message_version_id, d.message_id, 
-            d.journey_id, d.identity_id, d.event_nm, d.event_designed_id, 
-            d.error_cd, d.creative_id, d.context_val, d.context_type_nm, 
-            d.channel_nm, d.aud_occurrence_id, d.audience_id, d.channel_user_id, 
-            d.creative_version_id, d.error_message_txt, d.event_id, d.journey_occurrence_id, 
-            d.mobile_app_id, d.reserved_2_txt, d.segment_id, d.spot_id, 
-            d.task_version_id  );) BY &database.;
+            d.properties_map_doc, d.notification_failed_dttm, d.load_dttm, 
+            d.notification_failed_dttm_tz, d.task_id, d.spot_id, d.segment_version_id, 
+            d.response_tracking_cd, d.reserved_1_txt, d.occurrence_id, d.message_version_id, 
+            d.message_id, d.journey_id, d.identity_id, d.event_nm, 
+            d.event_designed_id, d.error_cd, d.creative_id, d.context_val, 
+            d.context_type_nm, d.channel_nm, d.aud_occurrence_id, d.audience_id, 
+            d.channel_user_id, d.creative_version_id, d.error_message_txt, d.event_id, 
+            d.journey_occurrence_id, d.mobile_app_id, d.reserved_2_txt, d.segment_id, 
+            d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : NOTIFICATION_FAILED_tmp , NOTIFICATION_FAILED , err_macro=SYSDBRC);
@@ -11661,6 +11915,8 @@
          DROP TABLE &tmplib..NOTIFICATION_FAILED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.NOTIFICATION_FAILED_tmp ;run;
+   proc delete data=work.NOTIFICATION_FAILED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..NOTIFICATION_FAILED;
@@ -11707,7 +11963,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..NOTIFICATION_OPENED_tmp FROM &dbschema..NOTIFICATION_OPENED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..NOTIFICATION_OPENED_tmp as select * from &dbschema..NOTIFICATION_OPENED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : NOTIFICATION_OPENED_tmp , NOTIFICATION_OPENED , err_macro=SYSDBRC);
@@ -11724,44 +11980,44 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_OPENED AS b USING &tmpdbschema..NOTIFICATION_OPENED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_OPENED USING &tmpdbschema..NOTIFICATION_OPENED_tmp AS d ON (
+            NOTIFICATION_OPENED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.notification_opened_dttm = d.notification_opened_dttm, b.load_dttm = d.load_dttm, 
-            b.notification_opened_dttm_tz = d.notification_opened_dttm_tz, b.task_version_id = d.task_version_id, 
-            b.spot_id = d.spot_id, b.segment_id = d.segment_id, 
-            b.reserved_3_txt = d.reserved_3_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.occurrence_id = d.occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.message_version_id = d.message_version_id, b.message_id = d.message_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.event_nm = d.event_nm, b.event_designed_id = d.event_designed_id, 
-            b.creative_id = d.creative_id, b.context_type_nm = d.context_type_nm, 
-            b.channel_nm = d.channel_nm, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.channel_user_id = d.channel_user_id, 
-            b.context_val = d.context_val, b.creative_version_id = d.creative_version_id, 
-            b.identity_id = d.identity_id, b.reserved_2_txt = d.reserved_2_txt, 
-            b.response_tracking_cd = d.response_tracking_cd, b.segment_version_id = d.segment_version_id, 
-            b.task_id = d.task_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, notification_opened_dttm_tz = d.notification_opened_dttm_tz, 
+            notification_opened_dttm = d.notification_opened_dttm, task_version_id = d.task_version_id, 
+            task_id = d.task_id, spot_id = d.spot_id, 
+            segment_id = d.segment_id, reserved_3_txt = d.reserved_3_txt, 
+            reserved_1_txt = d.reserved_1_txt, occurrence_id = d.occurrence_id, 
+            message_version_id = d.message_version_id, message_id = d.message_id, 
+            journey_occurrence_id = d.journey_occurrence_id, journey_id = d.journey_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            creative_id = d.creative_id, context_val = d.context_val, 
+            context_type_nm = d.context_type_nm, channel_nm = d.channel_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, audience_id = d.audience_id, 
+            channel_user_id = d.channel_user_id, creative_version_id = d.creative_version_id, 
+            identity_id = d.identity_id, mobile_app_id = d.mobile_app_id, 
+            reserved_2_txt = d.reserved_2_txt, response_tracking_cd = d.response_tracking_cd, 
+            segment_version_id = d.segment_version_id
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, notification_opened_dttm, load_dttm, 
-            notification_opened_dttm_tz, task_version_id, spot_id, segment_id, 
-            reserved_3_txt, reserved_1_txt, occurrence_id, mobile_app_id, 
+            properties_map_doc, load_dttm, notification_opened_dttm_tz, 
+            notification_opened_dttm, task_version_id, task_id, spot_id, 
+            segment_id, reserved_3_txt, reserved_1_txt, occurrence_id, 
             message_version_id, message_id, journey_occurrence_id, journey_id, 
-            event_nm, event_designed_id, creative_id, context_type_nm, 
-            channel_nm, audience_id, aud_occurrence_id, channel_user_id, 
-            context_val, creative_version_id, event_id, identity_id, 
-            reserved_2_txt, response_tracking_cd, segment_version_id, task_id
+            event_nm, event_id, event_designed_id, creative_id, 
+            context_val, context_type_nm, channel_nm, aud_occurrence_id, 
+            audience_id, channel_user_id, creative_version_id, identity_id, 
+            mobile_app_id, reserved_2_txt, response_tracking_cd, segment_version_id
          ) VALUES (
-            d.properties_map_doc, d.notification_opened_dttm, d.load_dttm, 
-            d.notification_opened_dttm_tz, d.task_version_id, d.spot_id, d.segment_id, 
-            d.reserved_3_txt, d.reserved_1_txt, d.occurrence_id, d.mobile_app_id, 
+            d.properties_map_doc, d.load_dttm, d.notification_opened_dttm_tz, 
+            d.notification_opened_dttm, d.task_version_id, d.task_id, d.spot_id, 
+            d.segment_id, d.reserved_3_txt, d.reserved_1_txt, d.occurrence_id, 
             d.message_version_id, d.message_id, d.journey_occurrence_id, d.journey_id, 
-            d.event_nm, d.event_designed_id, d.creative_id, d.context_type_nm, 
-            d.channel_nm, d.audience_id, d.aud_occurrence_id, d.channel_user_id, 
-            d.context_val, d.creative_version_id, d.event_id, d.identity_id, 
-            d.reserved_2_txt, d.response_tracking_cd, d.segment_version_id, d.task_id  );) BY &database.;
+            d.event_nm, d.event_id, d.event_designed_id, d.creative_id, 
+            d.context_val, d.context_type_nm, d.channel_nm, d.aud_occurrence_id, 
+            d.audience_id, d.channel_user_id, d.creative_version_id, d.identity_id, 
+            d.mobile_app_id, d.reserved_2_txt, d.response_tracking_cd, d.segment_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : NOTIFICATION_OPENED_tmp , NOTIFICATION_OPENED , err_macro=SYSDBRC);
@@ -11771,6 +12027,8 @@
          DROP TABLE &tmplib..NOTIFICATION_OPENED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.NOTIFICATION_OPENED_tmp ;run;
+   proc delete data=work.NOTIFICATION_OPENED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..NOTIFICATION_OPENED;
@@ -11817,7 +12075,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..NOTIFICATION_SEND_tmp FROM &dbschema..NOTIFICATION_SEND WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..NOTIFICATION_SEND_tmp as select * from &dbschema..NOTIFICATION_SEND where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : NOTIFICATION_SEND_tmp , NOTIFICATION_SEND , err_macro=SYSDBRC);
@@ -11834,43 +12092,43 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_SEND AS b USING &tmpdbschema..NOTIFICATION_SEND_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_SEND USING &tmpdbschema..NOTIFICATION_SEND_tmp AS d ON (
+            NOTIFICATION_SEND.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.notification_send_dttm = d.notification_send_dttm, b.load_dttm = d.load_dttm, 
-            b.notification_send_dttm_tz = d.notification_send_dttm_tz, b.task_version_id = d.task_version_id, 
-            b.spot_id = d.spot_id, b.segment_id = d.segment_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.occurrence_id = d.occurrence_id, b.mobile_app_id = d.mobile_app_id, 
-            b.message_id = d.message_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.identity_id = d.identity_id, b.creative_version_id = d.creative_version_id, 
-            b.creative_id = d.creative_id, b.context_val = d.context_val, 
-            b.channel_user_id = d.channel_user_id, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.channel_nm = d.channel_nm, 
-            b.context_type_nm = d.context_type_nm, b.event_designed_id = d.event_designed_id, 
-            b.event_nm = d.event_nm, b.journey_id = d.journey_id, 
-            b.message_version_id = d.message_version_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.segment_version_id = d.segment_version_id, b.task_id = d.task_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, notification_send_dttm = d.notification_send_dttm, 
+            notification_send_dttm_tz = d.notification_send_dttm_tz, task_version_id = d.task_version_id, 
+            spot_id = d.spot_id, segment_version_id = d.segment_version_id, 
+            segment_id = d.segment_id, reserved_2_txt = d.reserved_2_txt, 
+            reserved_1_txt = d.reserved_1_txt, occurrence_id = d.occurrence_id, 
+            mobile_app_id = d.mobile_app_id, message_id = d.message_id, 
+            journey_occurrence_id = d.journey_occurrence_id, identity_id = d.identity_id, 
+            event_nm = d.event_nm, creative_version_id = d.creative_version_id, 
+            creative_id = d.creative_id, context_val = d.context_val, 
+            channel_user_id = d.channel_user_id, channel_nm = d.channel_nm, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            context_type_nm = d.context_type_nm, event_designed_id = d.event_designed_id, 
+            journey_id = d.journey_id, message_version_id = d.message_version_id, 
+            response_tracking_cd = d.response_tracking_cd, task_id = d.task_id
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, notification_send_dttm, load_dttm, 
-            notification_send_dttm_tz, task_version_id, spot_id, segment_id, 
-            reserved_2_txt, reserved_1_txt, occurrence_id, mobile_app_id, 
-            message_id, journey_occurrence_id, identity_id, event_id, 
-            creative_version_id, creative_id, context_val, channel_user_id, 
-            audience_id, aud_occurrence_id, channel_nm, context_type_nm, 
-            event_designed_id, event_nm, journey_id, message_version_id, 
-            response_tracking_cd, segment_version_id, task_id
+            properties_map_doc, load_dttm, notification_send_dttm, 
+            notification_send_dttm_tz, task_version_id, spot_id, segment_version_id, 
+            segment_id, reserved_2_txt, reserved_1_txt, occurrence_id, 
+            mobile_app_id, message_id, journey_occurrence_id, identity_id, 
+            event_nm, event_id, creative_version_id, creative_id, 
+            context_val, channel_user_id, channel_nm, audience_id, 
+            aud_occurrence_id, context_type_nm, event_designed_id, journey_id, 
+            message_version_id, response_tracking_cd, task_id
          ) VALUES (
-            d.properties_map_doc, d.notification_send_dttm, d.load_dttm, 
-            d.notification_send_dttm_tz, d.task_version_id, d.spot_id, d.segment_id, 
-            d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, d.mobile_app_id, 
-            d.message_id, d.journey_occurrence_id, d.identity_id, d.event_id, 
-            d.creative_version_id, d.creative_id, d.context_val, d.channel_user_id, 
-            d.audience_id, d.aud_occurrence_id, d.channel_nm, d.context_type_nm, 
-            d.event_designed_id, d.event_nm, d.journey_id, d.message_version_id, 
-            d.response_tracking_cd, d.segment_version_id, d.task_id  );) BY &database.;
+            d.properties_map_doc, d.load_dttm, d.notification_send_dttm, 
+            d.notification_send_dttm_tz, d.task_version_id, d.spot_id, d.segment_version_id, 
+            d.segment_id, d.reserved_2_txt, d.reserved_1_txt, d.occurrence_id, 
+            d.mobile_app_id, d.message_id, d.journey_occurrence_id, d.identity_id, 
+            d.event_nm, d.event_id, d.creative_version_id, d.creative_id, 
+            d.context_val, d.channel_user_id, d.channel_nm, d.audience_id, 
+            d.aud_occurrence_id, d.context_type_nm, d.event_designed_id, d.journey_id, 
+            d.message_version_id, d.response_tracking_cd, d.task_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : NOTIFICATION_SEND_tmp , NOTIFICATION_SEND , err_macro=SYSDBRC);
@@ -11880,6 +12138,8 @@
          DROP TABLE &tmplib..NOTIFICATION_SEND_tmp ;
       QUIT;
    %end;
+      proc delete data=work.NOTIFICATION_SEND_tmp ;run;
+   proc delete data=work.NOTIFICATION_SEND;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..NOTIFICATION_SEND;
@@ -11926,7 +12186,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..NOTIFICATION_TARGETING_REQUE_tmp FROM &dbschema..NOTIFICATION_TARGETING_REQUEST WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..NOTIFICATION_TARGETING_REQUE_tmp as select * from &dbschema..NOTIFICATION_TARGETING_REQUEST where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : NOTIFICATION_TARGETING_REQUE_tmp , NOTIFICATION_TARGETING_REQUEST , err_macro=SYSDBRC);
@@ -11943,31 +12203,31 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_TARGETING_REQUEST AS b USING &tmpdbschema..NOTIFICATION_TARGETING_REQUE_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..NOTIFICATION_TARGETING_REQUEST USING &tmpdbschema..NOTIFICATION_TARGETING_REQUE_tmp AS d ON (
+            NOTIFICATION_TARGETING_REQUEST.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.eligibility_flg = d.eligibility_flg, 
-            b.notification_tgt_req_dttm = d.notification_tgt_req_dttm, b.notification_tgt_req_dttm_tz = d.notification_tgt_req_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.task_id = d.task_id, 
-            b.mobile_app_id = d.mobile_app_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.journey_id = d.journey_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.context_val = d.context_val, 
-            b.context_type_nm = d.context_type_nm, b.channel_user_id = d.channel_user_id, 
-            b.audience_id = d.audience_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.channel_nm = d.channel_nm, b.identity_id = d.identity_id
+            eligibility_flg = d.eligibility_flg, 
+            notification_tgt_req_dttm = d.notification_tgt_req_dttm, notification_tgt_req_dttm_tz = d.notification_tgt_req_dttm_tz, 
+            load_dttm = d.load_dttm, task_id = d.task_id, 
+            mobile_app_id = d.mobile_app_id, journey_id = d.journey_id, 
+            event_nm = d.event_nm, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, channel_user_id = d.channel_user_id, 
+            audience_id = d.audience_id, aud_occurrence_id = d.aud_occurrence_id, 
+            channel_nm = d.channel_nm, context_type_nm = d.context_type_nm, 
+            identity_id = d.identity_id, journey_occurrence_id = d.journey_occurrence_id
          WHEN NOT MATCHED THEN INSERT (
             eligibility_flg, notification_tgt_req_dttm, notification_tgt_req_dttm_tz, 
-            load_dttm, task_id, mobile_app_id, journey_occurrence_id, 
-            journey_id, event_nm, event_designed_id, context_val, 
-            context_type_nm, channel_user_id, audience_id, aud_occurrence_id, 
-            channel_nm, event_id, identity_id
+            load_dttm, task_id, mobile_app_id, journey_id, 
+            event_nm, event_id, event_designed_id, context_val, 
+            channel_user_id, audience_id, aud_occurrence_id, channel_nm, 
+            context_type_nm, identity_id, journey_occurrence_id
          ) VALUES (
             d.eligibility_flg, d.notification_tgt_req_dttm, d.notification_tgt_req_dttm_tz, 
-            d.load_dttm, d.task_id, d.mobile_app_id, d.journey_occurrence_id, 
-            d.journey_id, d.event_nm, d.event_designed_id, d.context_val, 
-            d.context_type_nm, d.channel_user_id, d.audience_id, d.aud_occurrence_id, 
-            d.channel_nm, d.event_id, d.identity_id  );) BY &database.;
+            d.load_dttm, d.task_id, d.mobile_app_id, d.journey_id, 
+            d.event_nm, d.event_id, d.event_designed_id, d.context_val, 
+            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.channel_nm, 
+            d.context_type_nm, d.identity_id, d.journey_occurrence_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : NOTIFICATION_TARGETING_REQUE_tmp , NOTIFICATION_TARGETING_REQUEST , err_macro=SYSDBRC);
@@ -11977,6 +12237,8 @@
          DROP TABLE &tmplib..NOTIFICATION_TARGETING_REQUE_tmp ;
       QUIT;
    %end;
+      proc delete data=work.NOTIFICATION_TARGETING_REQUE_tmp ;run;
+   proc delete data=work.NOTIFICATION_TARGETING_REQUEST;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..NOTIFICATION_TARGETING_REQUEST;
@@ -12009,21 +12271,21 @@
       %err_check (Failed to drop temporary DB table ORDER_DETAILS_tmp , ORDER_DETAILS_tmp );
    %end;
    %if &errFlag = 0 %then %do;
-      %check_duplicate_from_source(table_nm=ORDER_DETAILS , table_keys=%str(EVENT_ID), out_table=work.ORDER_DETAILS );
+      %check_duplicate_from_source(table_nm=ORDER_DETAILS , table_keys=%str(EVENT_ID,ROW_NO), out_table=work.ORDER_DETAILS );
       DATA work.ORDER_DETAILS_tmp ;
          SET work.ORDER_DETAILS ;
          IF load_dttm = . THEN DO; 
             IF datekey < 30001231 THEN datekey=datekey*10;
             load_dttm=dhms(mdy(mod(int(datekey/10000),100),mod(int(datekey/100),100),int(datekey/1000000)),mod(datekey,100),0,0);
          END;
-         WHERE 1=1 AND EVENT_ID IS NOT NULL;
+         WHERE 1=1 AND EVENT_ID IS NOT NULL AND ROW_NO IS NOT NULL;
       RUN;
       %err_check (Failed to prepare staging table : ORDER_DETAILS_tmp , ORDER_DETAILS_tmp );
    %end;
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ORDER_DETAILS_tmp FROM &dbschema..ORDER_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ORDER_DETAILS_tmp as select * from &dbschema..ORDER_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ORDER_DETAILS_tmp , ORDER_DETAILS , err_macro=SYSDBRC);
@@ -12040,47 +12302,48 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ORDER_DETAILS AS b USING &tmpdbschema..ORDER_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ORDER_DETAILS USING &tmpdbschema..ORDER_DETAILS_tmp AS d ON (
+            ORDER_DETAILS.row_no = d.row_no AND 
+            ORDER_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.unit_price_amt = d.unit_price_amt, 
-            b.quantity_amt = d.quantity_amt, b.properties_map_doc = d.properties_map_doc, 
-            b.activity_dttm = d.activity_dttm, b.load_dttm = d.load_dttm, 
-            b.activity_dttm_tz = d.activity_dttm_tz, b.visit_id = d.visit_id, 
-            b.shipping_message_txt = d.shipping_message_txt, b.session_id = d.session_id, 
-            b.saving_message_txt = d.saving_message_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.record_type = d.record_type, b.product_sku = d.product_sku, 
-            b.product_id = d.product_id, b.order_id = d.order_id, 
-            b.mobile_app_id = d.mobile_app_id, b.identity_id = d.identity_id, 
-            b.event_source_cd = d.event_source_cd, b.event_key_cd = d.event_key_cd, 
-            b.event_designed_id = d.event_designed_id, b.detail_id = d.detail_id, 
-            b.currency_cd = d.currency_cd, b.channel_nm = d.channel_nm, 
-            b.cart_id = d.cart_id, b.availability_message_txt = d.availability_message_txt, 
-            b.cart_nm = d.cart_nm, b.detail_id_hex = d.detail_id_hex, 
-            b.event_nm = d.event_nm, b.product_group_nm = d.product_group_nm, 
-            b.product_nm = d.product_nm, b.session_id_hex = d.session_id_hex, 
-            b.visit_id_hex = d.visit_id_hex
+            unit_price_amt = d.unit_price_amt, 
+            quantity_amt = d.quantity_amt, properties_map_doc = d.properties_map_doc, 
+            activity_dttm = d.activity_dttm, load_dttm = d.load_dttm, 
+            activity_dttm_tz = d.activity_dttm_tz, visit_id_hex = d.visit_id_hex, 
+            visit_id = d.visit_id, session_id_hex = d.session_id_hex, 
+            saving_message_txt = d.saving_message_txt, reserved_1_txt = d.reserved_1_txt, 
+            record_type = d.record_type, product_sku = d.product_sku, 
+            product_id = d.product_id, order_id = d.order_id, 
+            mobile_app_id = d.mobile_app_id, identity_id = d.identity_id, 
+            event_source_cd = d.event_source_cd, event_key_cd = d.event_key_cd, 
+            event_designed_id = d.event_designed_id, detail_id = d.detail_id, 
+            channel_nm = d.channel_nm, cart_id = d.cart_id, 
+            availability_message_txt = d.availability_message_txt, cart_nm = d.cart_nm, 
+            currency_cd = d.currency_cd, detail_id_hex = d.detail_id_hex, 
+            event_nm = d.event_nm, product_group_nm = d.product_group_nm, 
+            product_nm = d.product_nm, session_id = d.session_id, 
+            shipping_message_txt = d.shipping_message_txt
          WHEN NOT MATCHED THEN INSERT (
             unit_price_amt, quantity_amt, properties_map_doc, 
-            activity_dttm, load_dttm, activity_dttm_tz, visit_id, 
-            shipping_message_txt, session_id, saving_message_txt, reserved_1_txt, 
-            record_type, product_sku, product_id, order_id, 
-            mobile_app_id, identity_id, event_source_cd, event_key_cd, 
-            event_designed_id, detail_id, currency_cd, channel_nm, 
-            cart_id, availability_message_txt, cart_nm, detail_id_hex, 
-            event_id, event_nm, product_group_nm, product_nm, 
-            session_id_hex, visit_id_hex
+            row_no, activity_dttm, load_dttm, activity_dttm_tz, 
+            visit_id_hex, visit_id, session_id_hex, saving_message_txt, 
+            reserved_1_txt, record_type, product_sku, product_id, 
+            order_id, mobile_app_id, identity_id, event_source_cd, 
+            event_key_cd, event_id, event_designed_id, detail_id, 
+            channel_nm, cart_id, availability_message_txt, cart_nm, 
+            currency_cd, detail_id_hex, event_nm, product_group_nm, 
+            product_nm, session_id, shipping_message_txt
          ) VALUES (
             d.unit_price_amt, d.quantity_amt, d.properties_map_doc, 
-            d.activity_dttm, d.load_dttm, d.activity_dttm_tz, d.visit_id, 
-            d.shipping_message_txt, d.session_id, d.saving_message_txt, d.reserved_1_txt, 
-            d.record_type, d.product_sku, d.product_id, d.order_id, 
-            d.mobile_app_id, d.identity_id, d.event_source_cd, d.event_key_cd, 
-            d.event_designed_id, d.detail_id, d.currency_cd, d.channel_nm, 
-            d.cart_id, d.availability_message_txt, d.cart_nm, d.detail_id_hex, 
-            d.event_id, d.event_nm, d.product_group_nm, d.product_nm, 
-            d.session_id_hex, d.visit_id_hex  );) BY &database.;
+            d.row_no, d.activity_dttm, d.load_dttm, d.activity_dttm_tz, 
+            d.visit_id_hex, d.visit_id, d.session_id_hex, d.saving_message_txt, 
+            d.reserved_1_txt, d.record_type, d.product_sku, d.product_id, 
+            d.order_id, d.mobile_app_id, d.identity_id, d.event_source_cd, 
+            d.event_key_cd, d.event_id, d.event_designed_id, d.detail_id, 
+            d.channel_nm, d.cart_id, d.availability_message_txt, d.cart_nm, 
+            d.currency_cd, d.detail_id_hex, d.event_nm, d.product_group_nm, 
+            d.product_nm, d.session_id, d.shipping_message_txt  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ORDER_DETAILS_tmp , ORDER_DETAILS , err_macro=SYSDBRC);
@@ -12090,6 +12353,8 @@
          DROP TABLE &tmplib..ORDER_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ORDER_DETAILS_tmp ;run;
+   proc delete data=work.ORDER_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ORDER_DETAILS;
@@ -12136,7 +12401,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..ORDER_SUMMARY_tmp FROM &dbschema..ORDER_SUMMARY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..ORDER_SUMMARY_tmp as select * from &dbschema..ORDER_SUMMARY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : ORDER_SUMMARY_tmp , ORDER_SUMMARY , err_macro=SYSDBRC);
@@ -12153,51 +12418,51 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..ORDER_SUMMARY AS b USING &tmpdbschema..ORDER_SUMMARY_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..ORDER_SUMMARY USING &tmpdbschema..ORDER_SUMMARY_tmp AS d ON (
+            ORDER_SUMMARY.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.shipping_amt = d.shipping_amt, 
-            b.total_tax_amt = d.total_tax_amt, b.total_price_amt = d.total_price_amt, 
-            b.total_unit_qty = d.total_unit_qty, b.properties_map_doc = d.properties_map_doc, 
-            b.activity_dttm = d.activity_dttm, b.activity_dttm_tz = d.activity_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.visit_id = d.visit_id, b.shipping_postal_cd = d.shipping_postal_cd, 
-            b.shipping_country_nm = d.shipping_country_nm, b.shipping_city_nm = d.shipping_city_nm, 
-            b.session_id_hex = d.session_id_hex, b.record_type = d.record_type, 
-            b.payment_type_desc = d.payment_type_desc, b.order_id = d.order_id, 
-            b.mobile_app_id = d.mobile_app_id, b.identity_id = d.identity_id, 
-            b.event_source_cd = d.event_source_cd, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.detail_id_hex = d.detail_id_hex, 
-            b.delivery_type_desc = d.delivery_type_desc, b.currency_cd = d.currency_cd, 
-            b.channel_nm = d.channel_nm, b.cart_nm = d.cart_nm, 
-            b.cart_id = d.cart_id, b.billing_state_region_cd = d.billing_state_region_cd, 
-            b.billing_postal_cd = d.billing_postal_cd, b.billing_city_nm = d.billing_city_nm, 
-            b.billing_country_nm = d.billing_country_nm, b.detail_id = d.detail_id, 
-            b.event_key_cd = d.event_key_cd, b.session_id = d.session_id, 
-            b.shipping_state_region_cd = d.shipping_state_region_cd
+            shipping_amt = d.shipping_amt, 
+            total_price_amt = d.total_price_amt, total_tax_amt = d.total_tax_amt, 
+            total_unit_qty = d.total_unit_qty, properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, activity_dttm_tz = d.activity_dttm_tz, 
+            activity_dttm = d.activity_dttm, visit_id_hex = d.visit_id_hex, 
+            visit_id = d.visit_id, shipping_state_region_cd = d.shipping_state_region_cd, 
+            shipping_country_nm = d.shipping_country_nm, shipping_city_nm = d.shipping_city_nm, 
+            session_id = d.session_id, record_type = d.record_type, 
+            payment_type_desc = d.payment_type_desc, order_id = d.order_id, 
+            mobile_app_id = d.mobile_app_id, event_source_cd = d.event_source_cd, 
+            event_key_cd = d.event_key_cd, event_designed_id = d.event_designed_id, 
+            detail_id_hex = d.detail_id_hex, detail_id = d.detail_id, 
+            currency_cd = d.currency_cd, channel_nm = d.channel_nm, 
+            cart_nm = d.cart_nm, cart_id = d.cart_id, 
+            billing_state_region_cd = d.billing_state_region_cd, billing_postal_cd = d.billing_postal_cd, 
+            billing_country_nm = d.billing_country_nm, billing_city_nm = d.billing_city_nm, 
+            delivery_type_desc = d.delivery_type_desc, event_nm = d.event_nm, 
+            identity_id = d.identity_id, session_id_hex = d.session_id_hex, 
+            shipping_postal_cd = d.shipping_postal_cd
          WHEN NOT MATCHED THEN INSERT (
-            shipping_amt, total_tax_amt, total_price_amt, 
-            total_unit_qty, properties_map_doc, activity_dttm, activity_dttm_tz, 
-            load_dttm, visit_id_hex, visit_id, shipping_postal_cd, 
-            shipping_country_nm, shipping_city_nm, session_id_hex, record_type, 
-            payment_type_desc, order_id, mobile_app_id, identity_id, 
-            event_source_cd, event_nm, event_id, event_designed_id, 
-            detail_id_hex, delivery_type_desc, currency_cd, channel_nm, 
-            cart_nm, cart_id, billing_state_region_cd, billing_postal_cd, 
-            billing_city_nm, billing_country_nm, detail_id, event_key_cd, 
-            session_id, shipping_state_region_cd
+            shipping_amt, total_price_amt, total_tax_amt, 
+            total_unit_qty, properties_map_doc, load_dttm, activity_dttm_tz, 
+            activity_dttm, visit_id_hex, visit_id, shipping_state_region_cd, 
+            shipping_country_nm, shipping_city_nm, session_id, record_type, 
+            payment_type_desc, order_id, mobile_app_id, event_source_cd, 
+            event_key_cd, event_designed_id, detail_id_hex, detail_id, 
+            currency_cd, channel_nm, cart_nm, cart_id, 
+            billing_state_region_cd, billing_postal_cd, billing_country_nm, billing_city_nm, 
+            delivery_type_desc, event_id, event_nm, identity_id, 
+            session_id_hex, shipping_postal_cd
          ) VALUES (
-            d.shipping_amt, d.total_tax_amt, d.total_price_amt, 
-            d.total_unit_qty, d.properties_map_doc, d.activity_dttm, d.activity_dttm_tz, 
-            d.load_dttm, d.visit_id_hex, d.visit_id, d.shipping_postal_cd, 
-            d.shipping_country_nm, d.shipping_city_nm, d.session_id_hex, d.record_type, 
-            d.payment_type_desc, d.order_id, d.mobile_app_id, d.identity_id, 
-            d.event_source_cd, d.event_nm, d.event_id, d.event_designed_id, 
-            d.detail_id_hex, d.delivery_type_desc, d.currency_cd, d.channel_nm, 
-            d.cart_nm, d.cart_id, d.billing_state_region_cd, d.billing_postal_cd, 
-            d.billing_city_nm, d.billing_country_nm, d.detail_id, d.event_key_cd, 
-            d.session_id, d.shipping_state_region_cd  );) BY &database.;
+            d.shipping_amt, d.total_price_amt, d.total_tax_amt, 
+            d.total_unit_qty, d.properties_map_doc, d.load_dttm, d.activity_dttm_tz, 
+            d.activity_dttm, d.visit_id_hex, d.visit_id, d.shipping_state_region_cd, 
+            d.shipping_country_nm, d.shipping_city_nm, d.session_id, d.record_type, 
+            d.payment_type_desc, d.order_id, d.mobile_app_id, d.event_source_cd, 
+            d.event_key_cd, d.event_designed_id, d.detail_id_hex, d.detail_id, 
+            d.currency_cd, d.channel_nm, d.cart_nm, d.cart_id, 
+            d.billing_state_region_cd, d.billing_postal_cd, d.billing_country_nm, d.billing_city_nm, 
+            d.delivery_type_desc, d.event_id, d.event_nm, d.identity_id, 
+            d.session_id_hex, d.shipping_postal_cd  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : ORDER_SUMMARY_tmp , ORDER_SUMMARY , err_macro=SYSDBRC);
@@ -12207,6 +12472,8 @@
          DROP TABLE &tmplib..ORDER_SUMMARY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.ORDER_SUMMARY_tmp ;run;
+   proc delete data=work.ORDER_SUMMARY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..ORDER_SUMMARY;
@@ -12253,7 +12520,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..OUTBOUND_SYSTEM_tmp FROM &dbschema..OUTBOUND_SYSTEM WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..OUTBOUND_SYSTEM_tmp as select * from &dbschema..OUTBOUND_SYSTEM where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : OUTBOUND_SYSTEM_tmp , OUTBOUND_SYSTEM , err_macro=SYSDBRC);
@@ -12270,47 +12537,47 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..OUTBOUND_SYSTEM AS b USING &tmpdbschema..OUTBOUND_SYSTEM_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..OUTBOUND_SYSTEM USING &tmpdbschema..OUTBOUND_SYSTEM_tmp AS d ON (
+            OUTBOUND_SYSTEM.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.load_dttm = d.load_dttm, b.outbound_system_dttm_tz = d.outbound_system_dttm_tz, 
-            b.outbound_system_dttm = d.outbound_system_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.task_id = d.task_id, b.session_id_hex = d.session_id_hex, 
-            b.segment_version_id = d.segment_version_id, b.segment_id = d.segment_id, 
-            b.reserved_2_txt = d.reserved_2_txt, b.reserved_1_txt = d.reserved_1_txt, 
-            b.parent_event_id = d.parent_event_id, b.occurrence_id = d.occurrence_id, 
-            b.mobile_app_id = d.mobile_app_id, b.message_version_id = d.message_version_id, 
-            b.message_id = d.message_id, b.journey_id = d.journey_id, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.event_designed_id = d.event_designed_id, b.detail_id_hex = d.detail_id_hex, 
-            b.creative_version_id = d.creative_version_id, b.context_val = d.context_val, 
-            b.channel_user_id = d.channel_user_id, b.audience_id = d.audience_id, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.channel_nm = d.channel_nm, 
-            b.context_type_nm = d.context_type_nm, b.creative_id = d.creative_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.spot_id = d.spot_id, b.task_version_id = d.task_version_id
+            properties_map_doc = d.properties_map_doc, 
+            outbound_system_dttm = d.outbound_system_dttm, outbound_system_dttm_tz = d.outbound_system_dttm_tz, 
+            load_dttm = d.load_dttm, task_version_id = d.task_version_id, 
+            task_id = d.task_id, spot_id = d.spot_id, 
+            segment_version_id = d.segment_version_id, response_tracking_cd = d.response_tracking_cd, 
+            reserved_1_txt = d.reserved_1_txt, parent_event_id = d.parent_event_id, 
+            occurrence_id = d.occurrence_id, mobile_app_id = d.mobile_app_id, 
+            message_id = d.message_id, journey_occurrence_id = d.journey_occurrence_id, 
+            identity_id = d.identity_id, detail_id_hex = d.detail_id_hex, 
+            creative_version_id = d.creative_version_id, creative_id = d.creative_id, 
+            context_type_nm = d.context_type_nm, channel_user_id = d.channel_user_id, 
+            channel_nm = d.channel_nm, aud_occurrence_id = d.aud_occurrence_id, 
+            audience_id = d.audience_id, context_val = d.context_val, 
+            event_designed_id = d.event_designed_id, event_nm = d.event_nm, 
+            journey_id = d.journey_id, message_version_id = d.message_version_id, 
+            reserved_2_txt = d.reserved_2_txt, segment_id = d.segment_id, 
+            session_id_hex = d.session_id_hex, visit_id_hex = d.visit_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, load_dttm, outbound_system_dttm_tz, 
-            outbound_system_dttm, visit_id_hex, task_id, session_id_hex, 
-            segment_version_id, segment_id, reserved_2_txt, reserved_1_txt, 
-            parent_event_id, occurrence_id, mobile_app_id, message_version_id, 
-            message_id, journey_id, identity_id, event_nm, 
-            event_designed_id, detail_id_hex, creative_version_id, context_val, 
-            channel_user_id, audience_id, aud_occurrence_id, channel_nm, 
-            context_type_nm, creative_id, event_id, journey_occurrence_id, 
-            response_tracking_cd, spot_id, task_version_id
+            properties_map_doc, outbound_system_dttm, outbound_system_dttm_tz, 
+            load_dttm, task_version_id, task_id, spot_id, 
+            segment_version_id, response_tracking_cd, reserved_1_txt, parent_event_id, 
+            occurrence_id, mobile_app_id, message_id, journey_occurrence_id, 
+            identity_id, event_id, detail_id_hex, creative_version_id, 
+            creative_id, context_type_nm, channel_user_id, channel_nm, 
+            aud_occurrence_id, audience_id, context_val, event_designed_id, 
+            event_nm, journey_id, message_version_id, reserved_2_txt, 
+            segment_id, session_id_hex, visit_id_hex
          ) VALUES (
-            d.properties_map_doc, d.load_dttm, d.outbound_system_dttm_tz, 
-            d.outbound_system_dttm, d.visit_id_hex, d.task_id, d.session_id_hex, 
-            d.segment_version_id, d.segment_id, d.reserved_2_txt, d.reserved_1_txt, 
-            d.parent_event_id, d.occurrence_id, d.mobile_app_id, d.message_version_id, 
-            d.message_id, d.journey_id, d.identity_id, d.event_nm, 
-            d.event_designed_id, d.detail_id_hex, d.creative_version_id, d.context_val, 
-            d.channel_user_id, d.audience_id, d.aud_occurrence_id, d.channel_nm, 
-            d.context_type_nm, d.creative_id, d.event_id, d.journey_occurrence_id, 
-            d.response_tracking_cd, d.spot_id, d.task_version_id  );) BY &database.;
+            d.properties_map_doc, d.outbound_system_dttm, d.outbound_system_dttm_tz, 
+            d.load_dttm, d.task_version_id, d.task_id, d.spot_id, 
+            d.segment_version_id, d.response_tracking_cd, d.reserved_1_txt, d.parent_event_id, 
+            d.occurrence_id, d.mobile_app_id, d.message_id, d.journey_occurrence_id, 
+            d.identity_id, d.event_id, d.detail_id_hex, d.creative_version_id, 
+            d.creative_id, d.context_type_nm, d.channel_user_id, d.channel_nm, 
+            d.aud_occurrence_id, d.audience_id, d.context_val, d.event_designed_id, 
+            d.event_nm, d.journey_id, d.message_version_id, d.reserved_2_txt, 
+            d.segment_id, d.session_id_hex, d.visit_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : OUTBOUND_SYSTEM_tmp , OUTBOUND_SYSTEM , err_macro=SYSDBRC);
@@ -12320,6 +12587,8 @@
          DROP TABLE &tmplib..OUTBOUND_SYSTEM_tmp ;
       QUIT;
    %end;
+      proc delete data=work.OUTBOUND_SYSTEM_tmp ;run;
+   proc delete data=work.OUTBOUND_SYSTEM;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..OUTBOUND_SYSTEM;
@@ -12366,7 +12635,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PAGE_DETAILS_tmp FROM &dbschema..PAGE_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PAGE_DETAILS_tmp as select * from &dbschema..PAGE_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PAGE_DETAILS_tmp , PAGE_DETAILS , err_macro=SYSDBRC);
@@ -12383,56 +12652,56 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PAGE_DETAILS AS b USING &tmpdbschema..PAGE_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..PAGE_DETAILS USING &tmpdbschema..PAGE_DETAILS_tmp AS d ON (
+            PAGE_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.session_dt_tz = d.session_dt_tz, 
-            b.session_dt = d.session_dt, b.page_load_sec_cnt = d.page_load_sec_cnt, 
-            b.page_complete_sec_cnt = d.page_complete_sec_cnt, b.bytes_sent_cnt = d.bytes_sent_cnt, 
-            b.detail_dttm_tz = d.detail_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.detail_dttm = d.detail_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.protocol_nm = d.protocol_nm, b.page_desc = d.page_desc, 
-            b.event_source_cd = d.event_source_cd, b.domain_nm = d.domain_nm, 
-            b.event_key_cd = d.event_key_cd, b.mobile_app_id = d.mobile_app_id, 
-            b.page_url_txt = d.page_url_txt, b.url_domain = d.url_domain, 
-            b.window_size_txt = d.window_size_txt, b.detail_id = d.detail_id, 
-            b.class8_id = d.class8_id, b.class7_id = d.class7_id, 
-            b.class6_id = d.class6_id, b.class4_id = d.class4_id, 
-            b.class2_id = d.class2_id, b.class15_id = d.class15_id, 
-            b.class13_id = d.class13_id, b.class11_id = d.class11_id, 
-            b.channel_nm = d.channel_nm, b.class10_id = d.class10_id, 
-            b.class12_id = d.class12_id, b.class14_id = d.class14_id, 
-            b.class1_id = d.class1_id, b.class3_id = d.class3_id, 
-            b.class5_id = d.class5_id, b.class9_id = d.class9_id, 
-            b.detail_id_hex = d.detail_id_hex, b.event_nm = d.event_nm, 
-            b.identity_id = d.identity_id, b.referrer_url_txt = d.referrer_url_txt, 
-            b.visit_id = d.visit_id
+            session_dt = d.session_dt, 
+            session_dt_tz = d.session_dt_tz, page_load_sec_cnt = d.page_load_sec_cnt, 
+            bytes_sent_cnt = d.bytes_sent_cnt, page_complete_sec_cnt = d.page_complete_sec_cnt, 
+            detail_dttm = d.detail_dttm, detail_dttm_tz = d.detail_dttm_tz, 
+            load_dttm = d.load_dttm, visit_id = d.visit_id, 
+            session_id_hex = d.session_id_hex, session_id = d.session_id, 
+            page_url_txt = d.page_url_txt, mobile_app_id = d.mobile_app_id, 
+            event_nm = d.event_nm, detail_id_hex = d.detail_id_hex, 
+            class9_id = d.class9_id, class5_id = d.class5_id, 
+            class1_id = d.class1_id, class3_id = d.class3_id, 
+            class7_id = d.class7_id, detail_id = d.detail_id, 
+            event_source_cd = d.event_source_cd, identity_id = d.identity_id, 
+            page_desc = d.page_desc, protocol_nm = d.protocol_nm, 
+            referrer_url_txt = d.referrer_url_txt, class14_id = d.class14_id, 
+            url_domain = d.url_domain, window_size_txt = d.window_size_txt, 
+            class12_id = d.class12_id, class10_id = d.class10_id, 
+            channel_nm = d.channel_nm, class11_id = d.class11_id, 
+            class13_id = d.class13_id, class15_id = d.class15_id, 
+            class2_id = d.class2_id, class4_id = d.class4_id, 
+            class6_id = d.class6_id, class8_id = d.class8_id, 
+            domain_nm = d.domain_nm, event_key_cd = d.event_key_cd, 
+            visit_id_hex = d.visit_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            session_dt_tz, session_dt, page_load_sec_cnt, 
-            page_complete_sec_cnt, bytes_sent_cnt, detail_dttm_tz, load_dttm, 
-            detail_dttm, visit_id_hex, session_id_hex, session_id, 
-            protocol_nm, page_desc, event_source_cd, domain_nm, 
-            event_key_cd, mobile_app_id, page_url_txt, url_domain, 
-            window_size_txt, detail_id, class8_id, class7_id, 
-            class6_id, class4_id, class2_id, class15_id, 
-            class13_id, class11_id, channel_nm, class10_id, 
-            class12_id, class14_id, class1_id, class3_id, 
-            class5_id, class9_id, detail_id_hex, event_id, 
-            event_nm, identity_id, referrer_url_txt, visit_id
+            session_dt, session_dt_tz, page_load_sec_cnt, 
+            bytes_sent_cnt, page_complete_sec_cnt, detail_dttm, detail_dttm_tz, 
+            load_dttm, visit_id, session_id_hex, session_id, 
+            page_url_txt, mobile_app_id, event_nm, detail_id_hex, 
+            class9_id, class5_id, class1_id, class3_id, 
+            class7_id, detail_id, event_id, event_source_cd, 
+            identity_id, page_desc, protocol_nm, referrer_url_txt, 
+            class14_id, url_domain, window_size_txt, class12_id, 
+            class10_id, channel_nm, class11_id, class13_id, 
+            class15_id, class2_id, class4_id, class6_id, 
+            class8_id, domain_nm, event_key_cd, visit_id_hex
          ) VALUES (
-            d.session_dt_tz, d.session_dt, d.page_load_sec_cnt, 
-            d.page_complete_sec_cnt, d.bytes_sent_cnt, d.detail_dttm_tz, d.load_dttm, 
-            d.detail_dttm, d.visit_id_hex, d.session_id_hex, d.session_id, 
-            d.protocol_nm, d.page_desc, d.event_source_cd, d.domain_nm, 
-            d.event_key_cd, d.mobile_app_id, d.page_url_txt, d.url_domain, 
-            d.window_size_txt, d.detail_id, d.class8_id, d.class7_id, 
-            d.class6_id, d.class4_id, d.class2_id, d.class15_id, 
-            d.class13_id, d.class11_id, d.channel_nm, d.class10_id, 
-            d.class12_id, d.class14_id, d.class1_id, d.class3_id, 
-            d.class5_id, d.class9_id, d.detail_id_hex, d.event_id, 
-            d.event_nm, d.identity_id, d.referrer_url_txt, d.visit_id  );) BY &database.;
+            d.session_dt, d.session_dt_tz, d.page_load_sec_cnt, 
+            d.bytes_sent_cnt, d.page_complete_sec_cnt, d.detail_dttm, d.detail_dttm_tz, 
+            d.load_dttm, d.visit_id, d.session_id_hex, d.session_id, 
+            d.page_url_txt, d.mobile_app_id, d.event_nm, d.detail_id_hex, 
+            d.class9_id, d.class5_id, d.class1_id, d.class3_id, 
+            d.class7_id, d.detail_id, d.event_id, d.event_source_cd, 
+            d.identity_id, d.page_desc, d.protocol_nm, d.referrer_url_txt, 
+            d.class14_id, d.url_domain, d.window_size_txt, d.class12_id, 
+            d.class10_id, d.channel_nm, d.class11_id, d.class13_id, 
+            d.class15_id, d.class2_id, d.class4_id, d.class6_id, 
+            d.class8_id, d.domain_nm, d.event_key_cd, d.visit_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PAGE_DETAILS_tmp , PAGE_DETAILS , err_macro=SYSDBRC);
@@ -12442,6 +12711,8 @@
          DROP TABLE &tmplib..PAGE_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PAGE_DETAILS_tmp ;run;
+   proc delete data=work.PAGE_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PAGE_DETAILS;
@@ -12488,7 +12759,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PAGE_DETAILS_EXT_tmp FROM &dbschema..PAGE_DETAILS_EXT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PAGE_DETAILS_EXT_tmp as select * from &dbschema..PAGE_DETAILS_EXT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PAGE_DETAILS_EXT_tmp , PAGE_DETAILS_EXT , err_macro=SYSDBRC);
@@ -12505,20 +12776,20 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PAGE_DETAILS_EXT AS b USING &tmpdbschema..PAGE_DETAILS_EXT_tmp AS d ON (
-            b.load_dttm = d.load_dttm AND 
-            b.detail_id = d.detail_id AND b.session_id = d.session_id )
+         EXECUTE (MERGE INTO &dbschema..PAGE_DETAILS_EXT USING &tmpdbschema..PAGE_DETAILS_EXT_tmp AS d ON (
+            PAGE_DETAILS_EXT.load_dttm = d.load_dttm AND 
+            PAGE_DETAILS_EXT.session_id = d.session_id AND PAGE_DETAILS_EXT.detail_id = d.detail_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.active_sec_spent_on_page_cnt = d.active_sec_spent_on_page_cnt, 
-            b.seconds_spent_on_page_cnt = d.seconds_spent_on_page_cnt, b.session_id_hex = d.session_id_hex, 
-            b.detail_id_hex = d.detail_id_hex
+            active_sec_spent_on_page_cnt = d.active_sec_spent_on_page_cnt, 
+            seconds_spent_on_page_cnt = d.seconds_spent_on_page_cnt, detail_id_hex = d.detail_id_hex, 
+            session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
             active_sec_spent_on_page_cnt, seconds_spent_on_page_cnt, load_dttm, 
-            session_id_hex, detail_id_hex, detail_id, session_id
+            session_id, detail_id_hex, detail_id, session_id_hex
          ) VALUES (
             d.active_sec_spent_on_page_cnt, d.seconds_spent_on_page_cnt, d.load_dttm, 
-            d.session_id_hex, d.detail_id_hex, d.detail_id, d.session_id  );) BY &database.;
+            d.session_id, d.detail_id_hex, d.detail_id, d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PAGE_DETAILS_EXT_tmp , PAGE_DETAILS_EXT , err_macro=SYSDBRC);
@@ -12528,6 +12799,8 @@
          DROP TABLE &tmplib..PAGE_DETAILS_EXT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PAGE_DETAILS_EXT_tmp ;run;
+   proc delete data=work.PAGE_DETAILS_EXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PAGE_DETAILS_EXT;
@@ -12574,7 +12847,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PAGE_ERRORS_tmp FROM &dbschema..PAGE_ERRORS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PAGE_ERRORS_tmp as select * from &dbschema..PAGE_ERRORS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PAGE_ERRORS_tmp , PAGE_ERRORS , err_macro=SYSDBRC);
@@ -12591,27 +12864,27 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PAGE_ERRORS AS b USING &tmpdbschema..PAGE_ERRORS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..PAGE_ERRORS USING &tmpdbschema..PAGE_ERRORS_tmp AS d ON (
+            PAGE_ERRORS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.in_page_error_dttm_tz = d.in_page_error_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.in_page_error_dttm = d.in_page_error_dttm, 
-            b.visit_id_hex = d.visit_id_hex, b.visit_id = d.visit_id, 
-            b.session_id_hex = d.session_id_hex, b.in_page_error_txt = d.in_page_error_txt, 
-            b.event_source_cd = d.event_source_cd, b.detail_id_hex = d.detail_id_hex, 
-            b.identity_id = d.identity_id, b.session_id = d.session_id, 
-            b.detail_id = d.detail_id, b.error_location_txt = d.error_location_txt
+            in_page_error_dttm_tz = d.in_page_error_dttm_tz, 
+            load_dttm = d.load_dttm, in_page_error_dttm = d.in_page_error_dttm, 
+            visit_id = d.visit_id, session_id_hex = d.session_id_hex, 
+            session_id = d.session_id, error_location_txt = d.error_location_txt, 
+            detail_id = d.detail_id, event_source_cd = d.event_source_cd, 
+            in_page_error_txt = d.in_page_error_txt, visit_id_hex = d.visit_id_hex, 
+            detail_id_hex = d.detail_id_hex, identity_id = d.identity_id
          WHEN NOT MATCHED THEN INSERT (
             in_page_error_dttm_tz, load_dttm, in_page_error_dttm, 
-            visit_id_hex, visit_id, session_id_hex, in_page_error_txt, 
-            event_source_cd, event_id, detail_id_hex, identity_id, 
-            session_id, detail_id, error_location_txt
+            visit_id, session_id_hex, session_id, event_id, 
+            error_location_txt, detail_id, event_source_cd, in_page_error_txt, 
+            visit_id_hex, detail_id_hex, identity_id
          ) VALUES (
             d.in_page_error_dttm_tz, d.load_dttm, d.in_page_error_dttm, 
-            d.visit_id_hex, d.visit_id, d.session_id_hex, d.in_page_error_txt, 
-            d.event_source_cd, d.event_id, d.detail_id_hex, d.identity_id, 
-            d.session_id, d.detail_id, d.error_location_txt  );) BY &database.;
+            d.visit_id, d.session_id_hex, d.session_id, d.event_id, 
+            d.error_location_txt, d.detail_id, d.event_source_cd, d.in_page_error_txt, 
+            d.visit_id_hex, d.detail_id_hex, d.identity_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PAGE_ERRORS_tmp , PAGE_ERRORS , err_macro=SYSDBRC);
@@ -12621,6 +12894,8 @@
          DROP TABLE &tmplib..PAGE_ERRORS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PAGE_ERRORS_tmp ;run;
+   proc delete data=work.PAGE_ERRORS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PAGE_ERRORS;
@@ -12666,6 +12941,7 @@
       RUN;
       %err_check (Failed to append to PLANNING_HIERARCHY_DEFN , PLANNING_HIERARCHY_DEFN );
    %end;
+   proc delete data=work.PLANNING_HIERARCHY_DEFN;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PLANNING_HIERARCHY_DEFN;
@@ -12711,6 +12987,7 @@
       RUN;
       %err_check (Failed to append to PLANNING_INFO , PLANNING_INFO );
    %end;
+   proc delete data=work.PLANNING_INFO;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PLANNING_INFO;
@@ -12756,6 +13033,7 @@
       RUN;
       %err_check (Failed to append to PLANNING_INFO_CUSTOM_PROP , PLANNING_INFO_CUSTOM_PROP );
    %end;
+   proc delete data=work.PLANNING_INFO_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PLANNING_INFO_CUSTOM_PROP;
@@ -12802,7 +13080,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PRODUCT_VIEWS_tmp FROM &dbschema..PRODUCT_VIEWS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PRODUCT_VIEWS_tmp as select * from &dbschema..PRODUCT_VIEWS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PRODUCT_VIEWS_tmp , PRODUCT_VIEWS , err_macro=SYSDBRC);
@@ -12819,40 +13097,40 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PRODUCT_VIEWS AS b USING &tmpdbschema..PRODUCT_VIEWS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..PRODUCT_VIEWS USING &tmpdbschema..PRODUCT_VIEWS_tmp AS d ON (
+            PRODUCT_VIEWS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.price_val = d.price_val, 
-            b.properties_map_doc = d.properties_map_doc, b.action_dttm = d.action_dttm, 
-            b.load_dttm = d.load_dttm, b.action_dttm_tz = d.action_dttm_tz, 
-            b.session_id_hex = d.session_id_hex, b.product_sku = d.product_sku, 
-            b.product_group_nm = d.product_group_nm, b.event_source_cd = d.event_source_cd, 
-            b.event_designed_id = d.event_designed_id, b.channel_nm = d.channel_nm, 
-            b.availability_message_txt = d.availability_message_txt, b.currency_cd = d.currency_cd, 
-            b.detail_id = d.detail_id, b.event_key_cd = d.event_key_cd, 
-            b.identity_id = d.identity_id, b.mobile_app_id = d.mobile_app_id, 
-            b.product_id = d.product_id, b.saving_message_txt = d.saving_message_txt, 
-            b.visit_id = d.visit_id, b.detail_id_hex = d.detail_id_hex, 
-            b.event_nm = d.event_nm, b.product_nm = d.product_nm, 
-            b.session_id = d.session_id, b.shipping_message_txt = d.shipping_message_txt, 
-            b.visit_id_hex = d.visit_id_hex
+            price_val = d.price_val, 
+            properties_map_doc = d.properties_map_doc, action_dttm = d.action_dttm, 
+            action_dttm_tz = d.action_dttm_tz, load_dttm = d.load_dttm, 
+            visit_id_hex = d.visit_id_hex, session_id = d.session_id, 
+            product_sku = d.product_sku, product_nm = d.product_nm, 
+            mobile_app_id = d.mobile_app_id, event_source_cd = d.event_source_cd, 
+            event_nm = d.event_nm, detail_id_hex = d.detail_id_hex, 
+            channel_nm = d.channel_nm, availability_message_txt = d.availability_message_txt, 
+            currency_cd = d.currency_cd, identity_id = d.identity_id, 
+            product_group_nm = d.product_group_nm, saving_message_txt = d.saving_message_txt, 
+            shipping_message_txt = d.shipping_message_txt, detail_id = d.detail_id, 
+            event_designed_id = d.event_designed_id, event_key_cd = d.event_key_cd, 
+            product_id = d.product_id, session_id_hex = d.session_id_hex, 
+            visit_id = d.visit_id
          WHEN NOT MATCHED THEN INSERT (
             price_val, properties_map_doc, action_dttm, 
-            load_dttm, action_dttm_tz, session_id_hex, product_sku, 
-            product_group_nm, event_source_cd, event_designed_id, channel_nm, 
-            availability_message_txt, currency_cd, detail_id, event_key_cd, 
-            identity_id, mobile_app_id, product_id, saving_message_txt, 
-            visit_id, detail_id_hex, event_id, event_nm, 
-            product_nm, session_id, shipping_message_txt, visit_id_hex
+            action_dttm_tz, load_dttm, visit_id_hex, session_id, 
+            product_sku, product_nm, mobile_app_id, event_source_cd, 
+            event_nm, detail_id_hex, channel_nm, availability_message_txt, 
+            currency_cd, event_id, identity_id, product_group_nm, 
+            saving_message_txt, shipping_message_txt, detail_id, event_designed_id, 
+            event_key_cd, product_id, session_id_hex, visit_id
          ) VALUES (
             d.price_val, d.properties_map_doc, d.action_dttm, 
-            d.load_dttm, d.action_dttm_tz, d.session_id_hex, d.product_sku, 
-            d.product_group_nm, d.event_source_cd, d.event_designed_id, d.channel_nm, 
-            d.availability_message_txt, d.currency_cd, d.detail_id, d.event_key_cd, 
-            d.identity_id, d.mobile_app_id, d.product_id, d.saving_message_txt, 
-            d.visit_id, d.detail_id_hex, d.event_id, d.event_nm, 
-            d.product_nm, d.session_id, d.shipping_message_txt, d.visit_id_hex  );) BY &database.;
+            d.action_dttm_tz, d.load_dttm, d.visit_id_hex, d.session_id, 
+            d.product_sku, d.product_nm, d.mobile_app_id, d.event_source_cd, 
+            d.event_nm, d.detail_id_hex, d.channel_nm, d.availability_message_txt, 
+            d.currency_cd, d.event_id, d.identity_id, d.product_group_nm, 
+            d.saving_message_txt, d.shipping_message_txt, d.detail_id, d.event_designed_id, 
+            d.event_key_cd, d.product_id, d.session_id_hex, d.visit_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PRODUCT_VIEWS_tmp , PRODUCT_VIEWS , err_macro=SYSDBRC);
@@ -12862,6 +13140,8 @@
          DROP TABLE &tmplib..PRODUCT_VIEWS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PRODUCT_VIEWS_tmp ;run;
+   proc delete data=work.PRODUCT_VIEWS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PRODUCT_VIEWS;
@@ -12908,7 +13188,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PROMOTION_DISPLAYED_tmp FROM &dbschema..PROMOTION_DISPLAYED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PROMOTION_DISPLAYED_tmp as select * from &dbschema..PROMOTION_DISPLAYED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PROMOTION_DISPLAYED_tmp , PROMOTION_DISPLAYED , err_macro=SYSDBRC);
@@ -12925,39 +13205,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PROMOTION_DISPLAYED AS b USING &tmpdbschema..PROMOTION_DISPLAYED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..PROMOTION_DISPLAYED USING &tmpdbschema..PROMOTION_DISPLAYED_tmp AS d ON (
+            PROMOTION_DISPLAYED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.derived_display_flg = d.derived_display_flg, 
-            b.promotion_number = d.promotion_number, b.properties_map_doc = d.properties_map_doc, 
-            b.display_dttm = d.display_dttm, b.load_dttm = d.load_dttm, 
-            b.display_dttm_tz = d.display_dttm_tz, b.visit_id_hex = d.visit_id_hex, 
-            b.session_id = d.session_id, b.promotion_placement_nm = d.promotion_placement_nm, 
-            b.mobile_app_id = d.mobile_app_id, b.event_nm = d.event_nm, 
-            b.event_key_cd = d.event_key_cd, b.event_designed_id = d.event_designed_id, 
-            b.channel_nm = d.channel_nm, b.detail_id = d.detail_id, 
-            b.event_source_cd = d.event_source_cd, b.promotion_creative_nm = d.promotion_creative_nm, 
-            b.promotion_tracking_cd = d.promotion_tracking_cd, b.session_id_hex = d.session_id_hex, 
-            b.detail_id_hex = d.detail_id_hex, b.identity_id = d.identity_id, 
-            b.promotion_nm = d.promotion_nm, b.promotion_type_nm = d.promotion_type_nm, 
-            b.visit_id = d.visit_id
+            derived_display_flg = d.derived_display_flg, 
+            promotion_number = d.promotion_number, properties_map_doc = d.properties_map_doc, 
+            display_dttm = d.display_dttm, load_dttm = d.load_dttm, 
+            display_dttm_tz = d.display_dttm_tz, visit_id = d.visit_id, 
+            promotion_type_nm = d.promotion_type_nm, promotion_nm = d.promotion_nm, 
+            identity_id = d.identity_id, event_key_cd = d.event_key_cd, 
+            detail_id_hex = d.detail_id_hex, channel_nm = d.channel_nm, 
+            detail_id = d.detail_id, event_designed_id = d.event_designed_id, 
+            event_nm = d.event_nm, mobile_app_id = d.mobile_app_id, 
+            promotion_placement_nm = d.promotion_placement_nm, session_id = d.session_id, 
+            event_source_cd = d.event_source_cd, promotion_creative_nm = d.promotion_creative_nm, 
+            promotion_tracking_cd = d.promotion_tracking_cd, session_id_hex = d.session_id_hex, 
+            visit_id_hex = d.visit_id_hex
          WHEN NOT MATCHED THEN INSERT (
             derived_display_flg, promotion_number, properties_map_doc, 
-            display_dttm, load_dttm, display_dttm_tz, visit_id_hex, 
-            session_id, promotion_placement_nm, mobile_app_id, event_nm, 
-            event_key_cd, event_designed_id, channel_nm, detail_id, 
-            event_id, event_source_cd, promotion_creative_nm, promotion_tracking_cd, 
-            session_id_hex, detail_id_hex, identity_id, promotion_nm, 
-            promotion_type_nm, visit_id
+            display_dttm, load_dttm, display_dttm_tz, visit_id, 
+            promotion_type_nm, promotion_nm, identity_id, event_key_cd, 
+            event_id, detail_id_hex, channel_nm, detail_id, 
+            event_designed_id, event_nm, mobile_app_id, promotion_placement_nm, 
+            session_id, event_source_cd, promotion_creative_nm, promotion_tracking_cd, 
+            session_id_hex, visit_id_hex
          ) VALUES (
             d.derived_display_flg, d.promotion_number, d.properties_map_doc, 
-            d.display_dttm, d.load_dttm, d.display_dttm_tz, d.visit_id_hex, 
-            d.session_id, d.promotion_placement_nm, d.mobile_app_id, d.event_nm, 
-            d.event_key_cd, d.event_designed_id, d.channel_nm, d.detail_id, 
-            d.event_id, d.event_source_cd, d.promotion_creative_nm, d.promotion_tracking_cd, 
-            d.session_id_hex, d.detail_id_hex, d.identity_id, d.promotion_nm, 
-            d.promotion_type_nm, d.visit_id  );) BY &database.;
+            d.display_dttm, d.load_dttm, d.display_dttm_tz, d.visit_id, 
+            d.promotion_type_nm, d.promotion_nm, d.identity_id, d.event_key_cd, 
+            d.event_id, d.detail_id_hex, d.channel_nm, d.detail_id, 
+            d.event_designed_id, d.event_nm, d.mobile_app_id, d.promotion_placement_nm, 
+            d.session_id, d.event_source_cd, d.promotion_creative_nm, d.promotion_tracking_cd, 
+            d.session_id_hex, d.visit_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PROMOTION_DISPLAYED_tmp , PROMOTION_DISPLAYED , err_macro=SYSDBRC);
@@ -12967,6 +13247,8 @@
          DROP TABLE &tmplib..PROMOTION_DISPLAYED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PROMOTION_DISPLAYED_tmp ;run;
+   proc delete data=work.PROMOTION_DISPLAYED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PROMOTION_DISPLAYED;
@@ -13013,7 +13295,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..PROMOTION_USED_tmp FROM &dbschema..PROMOTION_USED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..PROMOTION_USED_tmp as select * from &dbschema..PROMOTION_USED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : PROMOTION_USED_tmp , PROMOTION_USED , err_macro=SYSDBRC);
@@ -13030,38 +13312,38 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..PROMOTION_USED AS b USING &tmpdbschema..PROMOTION_USED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..PROMOTION_USED USING &tmpdbschema..PROMOTION_USED_tmp AS d ON (
+            PROMOTION_USED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.promotion_number = d.promotion_number, 
-            b.properties_map_doc = d.properties_map_doc, b.load_dttm = d.load_dttm, 
-            b.click_dttm_tz = d.click_dttm_tz, b.click_dttm = d.click_dttm, 
-            b.visit_id_hex = d.visit_id_hex, b.session_id = d.session_id, 
-            b.promotion_placement_nm = d.promotion_placement_nm, b.mobile_app_id = d.mobile_app_id, 
-            b.event_key_cd = d.event_key_cd, b.detail_id = d.detail_id, 
-            b.channel_nm = d.channel_nm, b.event_designed_id = d.event_designed_id, 
-            b.event_source_cd = d.event_source_cd, b.promotion_creative_nm = d.promotion_creative_nm, 
-            b.promotion_tracking_cd = d.promotion_tracking_cd, b.session_id_hex = d.session_id_hex, 
-            b.detail_id_hex = d.detail_id_hex, b.event_nm = d.event_nm, 
-            b.identity_id = d.identity_id, b.promotion_nm = d.promotion_nm, 
-            b.promotion_type_nm = d.promotion_type_nm, b.visit_id = d.visit_id
+            promotion_number = d.promotion_number, 
+            properties_map_doc = d.properties_map_doc, load_dttm = d.load_dttm, 
+            click_dttm = d.click_dttm, click_dttm_tz = d.click_dttm_tz, 
+            visit_id_hex = d.visit_id_hex, visit_id = d.visit_id, 
+            promotion_type_nm = d.promotion_type_nm, promotion_nm = d.promotion_nm, 
+            identity_id = d.identity_id, detail_id = d.detail_id, 
+            channel_nm = d.channel_nm, detail_id_hex = d.detail_id_hex, 
+            event_nm = d.event_nm, mobile_app_id = d.mobile_app_id, 
+            promotion_placement_nm = d.promotion_placement_nm, session_id = d.session_id, 
+            event_designed_id = d.event_designed_id, event_key_cd = d.event_key_cd, 
+            event_source_cd = d.event_source_cd, promotion_creative_nm = d.promotion_creative_nm, 
+            promotion_tracking_cd = d.promotion_tracking_cd, session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
             promotion_number, properties_map_doc, load_dttm, 
-            click_dttm_tz, click_dttm, visit_id_hex, session_id, 
-            promotion_placement_nm, mobile_app_id, event_key_cd, detail_id, 
-            channel_nm, event_designed_id, event_source_cd, promotion_creative_nm, 
-            promotion_tracking_cd, session_id_hex, detail_id_hex, event_id, 
-            event_nm, identity_id, promotion_nm, promotion_type_nm, 
-            visit_id
+            click_dttm, click_dttm_tz, visit_id_hex, visit_id, 
+            promotion_type_nm, promotion_nm, identity_id, event_id, 
+            detail_id, channel_nm, detail_id_hex, event_nm, 
+            mobile_app_id, promotion_placement_nm, session_id, event_designed_id, 
+            event_key_cd, event_source_cd, promotion_creative_nm, promotion_tracking_cd, 
+            session_id_hex
          ) VALUES (
             d.promotion_number, d.properties_map_doc, d.load_dttm, 
-            d.click_dttm_tz, d.click_dttm, d.visit_id_hex, d.session_id, 
-            d.promotion_placement_nm, d.mobile_app_id, d.event_key_cd, d.detail_id, 
-            d.channel_nm, d.event_designed_id, d.event_source_cd, d.promotion_creative_nm, 
-            d.promotion_tracking_cd, d.session_id_hex, d.detail_id_hex, d.event_id, 
-            d.event_nm, d.identity_id, d.promotion_nm, d.promotion_type_nm, 
-            d.visit_id  );) BY &database.;
+            d.click_dttm, d.click_dttm_tz, d.visit_id_hex, d.visit_id, 
+            d.promotion_type_nm, d.promotion_nm, d.identity_id, d.event_id, 
+            d.detail_id, d.channel_nm, d.detail_id_hex, d.event_nm, 
+            d.mobile_app_id, d.promotion_placement_nm, d.session_id, d.event_designed_id, 
+            d.event_key_cd, d.event_source_cd, d.promotion_creative_nm, d.promotion_tracking_cd, 
+            d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : PROMOTION_USED_tmp , PROMOTION_USED , err_macro=SYSDBRC);
@@ -13071,6 +13353,8 @@
          DROP TABLE &tmplib..PROMOTION_USED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.PROMOTION_USED_tmp ;run;
+   proc delete data=work.PROMOTION_USED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..PROMOTION_USED;
@@ -13117,7 +13401,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..RESPONSE_HISTORY_tmp FROM &dbschema..RESPONSE_HISTORY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..RESPONSE_HISTORY_tmp as select * from &dbschema..RESPONSE_HISTORY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : RESPONSE_HISTORY_tmp , RESPONSE_HISTORY , err_macro=SYSDBRC);
@@ -13134,39 +13418,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..RESPONSE_HISTORY AS b USING &tmpdbschema..RESPONSE_HISTORY_tmp AS d ON (
-            b.response_id = d.response_id )
+         EXECUTE (MERGE INTO &dbschema..RESPONSE_HISTORY USING &tmpdbschema..RESPONSE_HISTORY_tmp AS d ON (
+            RESPONSE_HISTORY.response_id = d.response_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.response_dttm = d.response_dttm, b.response_dttm_tz = d.response_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.task_version_id = d.task_version_id, b.response_nm = d.response_nm, 
-            b.response_channel_nm = d.response_channel_nm, b.message_id = d.message_id, 
-            b.identity_id = d.identity_id, b.context_val = d.context_val, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.audience_id = d.audience_id, 
-            b.detail_id_hex = d.detail_id_hex, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.parent_event_designed_id = d.parent_event_designed_id, b.session_id_hex = d.session_id_hex, 
-            b.context_type_nm = d.context_type_nm, b.creative_id = d.creative_id, 
-            b.event_designed_id = d.event_designed_id, b.journey_id = d.journey_id, 
-            b.occurrence_id = d.occurrence_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.task_id = d.task_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, response_dttm = d.response_dttm, 
+            response_dttm_tz = d.response_dttm_tz, task_id = d.task_id, 
+            response_channel_nm = d.response_channel_nm, message_id = d.message_id, 
+            identity_id = d.identity_id, event_designed_id = d.event_designed_id, 
+            context_type_nm = d.context_type_nm, aud_occurrence_id = d.aud_occurrence_id, 
+            creative_id = d.creative_id, journey_id = d.journey_id, 
+            occurrence_id = d.occurrence_id, response_tracking_cd = d.response_tracking_cd, 
+            task_version_id = d.task_version_id, visit_id_hex = d.visit_id_hex, 
+            audience_id = d.audience_id, context_val = d.context_val, 
+            detail_id_hex = d.detail_id_hex, journey_occurrence_id = d.journey_occurrence_id, 
+            parent_event_designed_id = d.parent_event_designed_id, response_nm = d.response_nm, 
+            session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, response_dttm, response_dttm_tz, 
-            load_dttm, visit_id_hex, task_version_id, response_nm, 
-            response_channel_nm, message_id, identity_id, context_val, 
-            aud_occurrence_id, audience_id, detail_id_hex, journey_occurrence_id, 
-            parent_event_designed_id, response_id, session_id_hex, context_type_nm, 
-            creative_id, event_designed_id, journey_id, occurrence_id, 
-            response_tracking_cd, task_id
+            properties_map_doc, load_dttm, response_dttm, 
+            response_dttm_tz, task_id, response_id, response_channel_nm, 
+            message_id, identity_id, event_designed_id, context_type_nm, 
+            aud_occurrence_id, creative_id, journey_id, occurrence_id, 
+            response_tracking_cd, task_version_id, visit_id_hex, audience_id, 
+            context_val, detail_id_hex, journey_occurrence_id, parent_event_designed_id, 
+            response_nm, session_id_hex
          ) VALUES (
-            d.properties_map_doc, d.response_dttm, d.response_dttm_tz, 
-            d.load_dttm, d.visit_id_hex, d.task_version_id, d.response_nm, 
-            d.response_channel_nm, d.message_id, d.identity_id, d.context_val, 
-            d.aud_occurrence_id, d.audience_id, d.detail_id_hex, d.journey_occurrence_id, 
-            d.parent_event_designed_id, d.response_id, d.session_id_hex, d.context_type_nm, 
-            d.creative_id, d.event_designed_id, d.journey_id, d.occurrence_id, 
-            d.response_tracking_cd, d.task_id  );) BY &database.;
+            d.properties_map_doc, d.load_dttm, d.response_dttm, 
+            d.response_dttm_tz, d.task_id, d.response_id, d.response_channel_nm, 
+            d.message_id, d.identity_id, d.event_designed_id, d.context_type_nm, 
+            d.aud_occurrence_id, d.creative_id, d.journey_id, d.occurrence_id, 
+            d.response_tracking_cd, d.task_version_id, d.visit_id_hex, d.audience_id, 
+            d.context_val, d.detail_id_hex, d.journey_occurrence_id, d.parent_event_designed_id, 
+            d.response_nm, d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : RESPONSE_HISTORY_tmp , RESPONSE_HISTORY , err_macro=SYSDBRC);
@@ -13176,6 +13460,8 @@
          DROP TABLE &tmplib..RESPONSE_HISTORY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.RESPONSE_HISTORY_tmp ;run;
+   proc delete data=work.RESPONSE_HISTORY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..RESPONSE_HISTORY;
@@ -13222,7 +13508,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SEARCH_RESULTS_tmp FROM &dbschema..SEARCH_RESULTS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SEARCH_RESULTS_tmp as select * from &dbschema..SEARCH_RESULTS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SEARCH_RESULTS_tmp , SEARCH_RESULTS , err_macro=SYSDBRC);
@@ -13239,39 +13525,39 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SEARCH_RESULTS AS b USING &tmpdbschema..SEARCH_RESULTS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SEARCH_RESULTS USING &tmpdbschema..SEARCH_RESULTS_tmp AS d ON (
+            SEARCH_RESULTS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.results_displayed_flg = d.results_displayed_flg, 
-            b.search_results_displayed = d.search_results_displayed, b.properties_map_doc = d.properties_map_doc, 
-            b.search_results_dttm = d.search_results_dttm, b.search_results_dttm_tz = d.search_results_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.srch_phrase = d.srch_phrase, 
-            b.session_id_hex = d.session_id_hex, b.session_id = d.session_id, 
-            b.search_results_sk = d.search_results_sk, b.mobile_app_id = d.mobile_app_id, 
-            b.event_source_cd = d.event_source_cd, b.event_nm = d.event_nm, 
-            b.detail_id_hex = d.detail_id_hex, b.channel_nm = d.channel_nm, 
-            b.identity_id = d.identity_id, b.search_nm = d.search_nm, 
-            b.srch_field_id = d.srch_field_id, b.visit_id_hex = d.visit_id_hex, 
-            b.detail_id = d.detail_id, b.event_designed_id = d.event_designed_id, 
-            b.event_key_cd = d.event_key_cd, b.srch_field_name = d.srch_field_name, 
-            b.visit_id = d.visit_id
+            results_displayed_flg = d.results_displayed_flg, 
+            search_results_displayed = d.search_results_displayed, properties_map_doc = d.properties_map_doc, 
+            search_results_dttm = d.search_results_dttm, load_dttm = d.load_dttm, 
+            search_results_dttm_tz = d.search_results_dttm_tz, srch_phrase = d.srch_phrase, 
+            srch_field_name = d.srch_field_name, search_results_sk = d.search_results_sk, 
+            search_nm = d.search_nm, mobile_app_id = d.mobile_app_id, 
+            event_key_cd = d.event_key_cd, detail_id = d.detail_id, 
+            event_designed_id = d.event_designed_id, event_nm = d.event_nm, 
+            event_source_cd = d.event_source_cd, session_id = d.session_id, 
+            session_id_hex = d.session_id_hex, visit_id = d.visit_id, 
+            channel_nm = d.channel_nm, detail_id_hex = d.detail_id_hex, 
+            identity_id = d.identity_id, srch_field_id = d.srch_field_id, 
+            visit_id_hex = d.visit_id_hex
          WHEN NOT MATCHED THEN INSERT (
             results_displayed_flg, search_results_displayed, properties_map_doc, 
-            search_results_dttm, search_results_dttm_tz, load_dttm, srch_phrase, 
-            session_id_hex, session_id, search_results_sk, mobile_app_id, 
-            event_source_cd, event_nm, detail_id_hex, channel_nm, 
-            event_id, identity_id, search_nm, srch_field_id, 
-            visit_id_hex, detail_id, event_designed_id, event_key_cd, 
-            srch_field_name, visit_id
+            search_results_dttm, load_dttm, search_results_dttm_tz, srch_phrase, 
+            srch_field_name, search_results_sk, search_nm, mobile_app_id, 
+            event_key_cd, detail_id, event_designed_id, event_nm, 
+            event_source_cd, session_id, session_id_hex, visit_id, 
+            channel_nm, detail_id_hex, event_id, identity_id, 
+            srch_field_id, visit_id_hex
          ) VALUES (
             d.results_displayed_flg, d.search_results_displayed, d.properties_map_doc, 
-            d.search_results_dttm, d.search_results_dttm_tz, d.load_dttm, d.srch_phrase, 
-            d.session_id_hex, d.session_id, d.search_results_sk, d.mobile_app_id, 
-            d.event_source_cd, d.event_nm, d.detail_id_hex, d.channel_nm, 
-            d.event_id, d.identity_id, d.search_nm, d.srch_field_id, 
-            d.visit_id_hex, d.detail_id, d.event_designed_id, d.event_key_cd, 
-            d.srch_field_name, d.visit_id  );) BY &database.;
+            d.search_results_dttm, d.load_dttm, d.search_results_dttm_tz, d.srch_phrase, 
+            d.srch_field_name, d.search_results_sk, d.search_nm, d.mobile_app_id, 
+            d.event_key_cd, d.detail_id, d.event_designed_id, d.event_nm, 
+            d.event_source_cd, d.session_id, d.session_id_hex, d.visit_id, 
+            d.channel_nm, d.detail_id_hex, d.event_id, d.identity_id, 
+            d.srch_field_id, d.visit_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SEARCH_RESULTS_tmp , SEARCH_RESULTS , err_macro=SYSDBRC);
@@ -13281,6 +13567,8 @@
          DROP TABLE &tmplib..SEARCH_RESULTS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SEARCH_RESULTS_tmp ;run;
+   proc delete data=work.SEARCH_RESULTS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SEARCH_RESULTS;
@@ -13327,7 +13615,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SEARCH_RESULTS_EXT_tmp FROM &dbschema..SEARCH_RESULTS_EXT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SEARCH_RESULTS_EXT_tmp as select * from &dbschema..SEARCH_RESULTS_EXT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SEARCH_RESULTS_EXT_tmp , SEARCH_RESULTS_EXT , err_macro=SYSDBRC);
@@ -13344,19 +13632,19 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SEARCH_RESULTS_EXT AS b USING &tmpdbschema..SEARCH_RESULTS_EXT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SEARCH_RESULTS_EXT USING &tmpdbschema..SEARCH_RESULTS_EXT_tmp AS d ON (
+            SEARCH_RESULTS_EXT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.search_results_displayed = d.search_results_displayed, 
-            b.load_dttm = d.load_dttm, b.search_results_sk = d.search_results_sk, 
-            b.event_designed_id = d.event_designed_id
+            search_results_displayed = d.search_results_displayed, 
+            load_dttm = d.load_dttm, search_results_sk = d.search_results_sk, 
+            event_designed_id = d.event_designed_id
          WHEN NOT MATCHED THEN INSERT (
-            search_results_displayed, load_dttm, event_id, 
-            search_results_sk, event_designed_id
+            search_results_displayed, load_dttm, search_results_sk, 
+            event_designed_id, event_id
          ) VALUES (
-            d.search_results_displayed, d.load_dttm, d.event_id, 
-            d.search_results_sk, d.event_designed_id  );) BY &database.;
+            d.search_results_displayed, d.load_dttm, d.search_results_sk, 
+            d.event_designed_id, d.event_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SEARCH_RESULTS_EXT_tmp , SEARCH_RESULTS_EXT , err_macro=SYSDBRC);
@@ -13366,6 +13654,8 @@
          DROP TABLE &tmplib..SEARCH_RESULTS_EXT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SEARCH_RESULTS_EXT_tmp ;run;
+   proc delete data=work.SEARCH_RESULTS_EXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SEARCH_RESULTS_EXT;
@@ -13408,7 +13698,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SEGMENT_MEMBERSHIP_tmp FROM &dbschema..SEGMENT_MEMBERSHIP WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SEGMENT_MEMBERSHIP_tmp as select * from &dbschema..SEGMENT_MEMBERSHIP where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SEGMENT_MEMBERSHIP_tmp , SEGMENT_MEMBERSHIP , err_macro=SYSDBRC);
@@ -13425,22 +13715,22 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SEGMENT_MEMBERSHIP AS b USING &tmpdbschema..SEGMENT_MEMBERSHIP_tmp AS d ON (
-            b.occurrence_id = d.occurrence_id AND 
-            b.segment_version_id = d.segment_version_id AND b.user_identifier_val = d.user_identifier_val )
+         EXECUTE (MERGE INTO &dbschema..SEGMENT_MEMBERSHIP USING &tmpdbschema..SEGMENT_MEMBERSHIP_tmp AS d ON (
+            SEGMENT_MEMBERSHIP.user_identifier_val = d.user_identifier_val AND 
+            SEGMENT_MEMBERSHIP.occurrence_id = d.occurrence_id AND SEGMENT_MEMBERSHIP.segment_version_id = d.segment_version_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.processed_dttm = d.processed_dttm, 
-            b.processed_dttm_tz = d.processed_dttm_tz, b.segment_id = d.segment_id, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm
+            processed_dttm_tz = d.processed_dttm_tz, 
+            processed_dttm = d.processed_dttm, context_val = d.context_val, 
+            segment_id = d.segment_id, context_type_nm = d.context_type_nm
          WHEN NOT MATCHED THEN INSERT (
-            processed_dttm, processed_dttm_tz, segment_id, 
-            context_val, context_type_nm, occurrence_id, segment_version_id, 
-            user_identifier_val
+            processed_dttm_tz, processed_dttm, user_identifier_val, 
+            context_val, segment_id, context_type_nm, occurrence_id, 
+            segment_version_id
          ) VALUES (
-            d.processed_dttm, d.processed_dttm_tz, d.segment_id, 
-            d.context_val, d.context_type_nm, d.occurrence_id, d.segment_version_id, 
-            d.user_identifier_val  );) BY &database.;
+            d.processed_dttm_tz, d.processed_dttm, d.user_identifier_val, 
+            d.context_val, d.segment_id, d.context_type_nm, d.occurrence_id, 
+            d.segment_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SEGMENT_MEMBERSHIP_tmp , SEGMENT_MEMBERSHIP , err_macro=SYSDBRC);
@@ -13450,6 +13740,8 @@
          DROP TABLE &tmplib..SEGMENT_MEMBERSHIP_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SEGMENT_MEMBERSHIP_tmp ;run;
+   proc delete data=work.SEGMENT_MEMBERSHIP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SEGMENT_MEMBERSHIP;
@@ -13496,7 +13788,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SESSION_DETAILS_tmp FROM &dbschema..SESSION_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SESSION_DETAILS_tmp as select * from &dbschema..SESSION_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SESSION_DETAILS_tmp , SESSION_DETAILS , err_macro=SYSDBRC);
@@ -13513,75 +13805,75 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SESSION_DETAILS AS b USING &tmpdbschema..SESSION_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SESSION_DETAILS USING &tmpdbschema..SESSION_DETAILS_tmp AS d ON (
+            SESSION_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.java_script_enabled_flg = d.java_script_enabled_flg, 
-            b.flash_enabled_flg = d.flash_enabled_flg, b.java_enabled_flg = d.java_enabled_flg, 
-            b.is_portable_flag = d.is_portable_flag, b.cookies_enabled_flg = d.cookies_enabled_flg, 
-            b.session_dt = d.session_dt, b.session_dt_tz = d.session_dt_tz, 
-            b.longitude = d.longitude, b.latitude = d.latitude, 
-            b.metro_cd = d.metro_cd, b.session_timeout = d.session_timeout, 
-            b.screen_color_depth_no = d.screen_color_depth_no, b.client_session_start_dttm_tz = d.client_session_start_dttm_tz, 
-            b.client_session_start_dttm = d.client_session_start_dttm, b.load_dttm = d.load_dttm, 
-            b.session_start_dttm = d.session_start_dttm, b.session_start_dttm_tz = d.session_start_dttm_tz, 
-            b.visitor_id = d.visitor_id, b.state_region_cd = d.state_region_cd, 
-            b.session_id = d.session_id, b.screen_size_txt = d.screen_size_txt, 
-            b.profile_nm4 = d.profile_nm4, b.profile_nm1 = d.profile_nm1, 
-            b.previous_session_id_hex = d.previous_session_id_hex, b.platform_type_nm = d.platform_type_nm, 
-            b.new_visitor_flg = d.new_visitor_flg, b.manufacturer = d.manufacturer, 
-            b.java_version_no = d.java_version_no, b.ip_address = d.ip_address, 
-            b.eventsource_cd = d.eventsource_cd, b.device_language = d.device_language, 
-            b.country_cd = d.country_cd, b.carrier_name = d.carrier_name, 
-            b.app_id = d.app_id, b.browser_nm = d.browser_nm, 
-            b.city_nm = d.city_nm, b.device_nm = d.device_nm, 
-            b.device_type_nm = d.device_type_nm, b.flash_version_no = d.flash_version_no, 
-            b.mobile_country_code = d.mobile_country_code, b.parent_event_id = d.parent_event_id, 
-            b.postal_cd = d.postal_cd, b.profile_nm2 = d.profile_nm2, 
-            b.region_nm = d.region_nm, b.user_agent_nm = d.user_agent_nm, 
-            b.app_version = d.app_version, b.browser_version_no = d.browser_version_no, 
-            b.channel_nm = d.channel_nm, b.country_nm = d.country_nm, 
-            b.identity_id = d.identity_id, b.network_code = d.network_code, 
-            b.organization_nm = d.organization_nm, b.platform_desc = d.platform_desc, 
-            b.platform_version = d.platform_version, b.previous_session_id = d.previous_session_id, 
-            b.profile_nm3 = d.profile_nm3, b.profile_nm5 = d.profile_nm5, 
-            b.sdk_version = d.sdk_version, b.session_id_hex = d.session_id_hex, 
-            b.user_language_cd = d.user_language_cd
+            cookies_enabled_flg = d.cookies_enabled_flg, 
+            java_enabled_flg = d.java_enabled_flg, is_portable_flag = d.is_portable_flag, 
+            java_script_enabled_flg = d.java_script_enabled_flg, flash_enabled_flg = d.flash_enabled_flg, 
+            session_dt = d.session_dt, session_dt_tz = d.session_dt_tz, 
+            longitude = d.longitude, latitude = d.latitude, 
+            session_timeout = d.session_timeout, metro_cd = d.metro_cd, 
+            screen_color_depth_no = d.screen_color_depth_no, client_session_start_dttm = d.client_session_start_dttm, 
+            client_session_start_dttm_tz = d.client_session_start_dttm_tz, load_dttm = d.load_dttm, 
+            session_start_dttm = d.session_start_dttm, session_start_dttm_tz = d.session_start_dttm_tz, 
+            user_language_cd = d.user_language_cd, session_id = d.session_id, 
+            screen_size_txt = d.screen_size_txt, profile_nm3 = d.profile_nm3, 
+            previous_session_id_hex = d.previous_session_id_hex, previous_session_id = d.previous_session_id, 
+            platform_desc = d.platform_desc, network_code = d.network_code, 
+            manufacturer = d.manufacturer, java_version_no = d.java_version_no, 
+            identity_id = d.identity_id, eventsource_cd = d.eventsource_cd, 
+            country_nm = d.country_nm, country_cd = d.country_cd, 
+            browser_version_no = d.browser_version_no, app_id = d.app_id, 
+            app_version = d.app_version, channel_nm = d.channel_nm, 
+            device_language = d.device_language, device_nm = d.device_nm, 
+            flash_version_no = d.flash_version_no, mobile_country_code = d.mobile_country_code, 
+            organization_nm = d.organization_nm, platform_version = d.platform_version, 
+            profile_nm1 = d.profile_nm1, profile_nm4 = d.profile_nm4, 
+            profile_nm5 = d.profile_nm5, sdk_version = d.sdk_version, 
+            session_id_hex = d.session_id_hex, state_region_cd = d.state_region_cd, 
+            browser_nm = d.browser_nm, carrier_name = d.carrier_name, 
+            city_nm = d.city_nm, device_type_nm = d.device_type_nm, 
+            ip_address = d.ip_address, new_visitor_flg = d.new_visitor_flg, 
+            parent_event_id = d.parent_event_id, platform_type_nm = d.platform_type_nm, 
+            postal_cd = d.postal_cd, profile_nm2 = d.profile_nm2, 
+            region_nm = d.region_nm, user_agent_nm = d.user_agent_nm, 
+            visitor_id = d.visitor_id
          WHEN NOT MATCHED THEN INSERT (
-            java_script_enabled_flg, flash_enabled_flg, java_enabled_flg, 
-            is_portable_flag, cookies_enabled_flg, session_dt, session_dt_tz, 
-            longitude, latitude, metro_cd, session_timeout, 
-            screen_color_depth_no, client_session_start_dttm_tz, client_session_start_dttm, load_dttm, 
-            session_start_dttm, session_start_dttm_tz, visitor_id, state_region_cd, 
-            session_id, screen_size_txt, profile_nm4, profile_nm1, 
-            previous_session_id_hex, platform_type_nm, new_visitor_flg, manufacturer, 
-            java_version_no, ip_address, eventsource_cd, device_language, 
-            country_cd, carrier_name, app_id, browser_nm, 
-            city_nm, device_nm, device_type_nm, flash_version_no, 
-            mobile_country_code, parent_event_id, postal_cd, profile_nm2, 
-            region_nm, user_agent_nm, app_version, browser_version_no, 
-            channel_nm, country_nm, event_id, identity_id, 
-            network_code, organization_nm, platform_desc, platform_version, 
-            previous_session_id, profile_nm3, profile_nm5, sdk_version, 
-            session_id_hex, user_language_cd
+            cookies_enabled_flg, java_enabled_flg, is_portable_flag, 
+            java_script_enabled_flg, flash_enabled_flg, session_dt, session_dt_tz, 
+            longitude, latitude, session_timeout, metro_cd, 
+            screen_color_depth_no, client_session_start_dttm, client_session_start_dttm_tz, load_dttm, 
+            session_start_dttm, session_start_dttm_tz, user_language_cd, session_id, 
+            screen_size_txt, profile_nm3, previous_session_id_hex, previous_session_id, 
+            platform_desc, network_code, manufacturer, java_version_no, 
+            identity_id, eventsource_cd, event_id, country_nm, 
+            country_cd, browser_version_no, app_id, app_version, 
+            channel_nm, device_language, device_nm, flash_version_no, 
+            mobile_country_code, organization_nm, platform_version, profile_nm1, 
+            profile_nm4, profile_nm5, sdk_version, session_id_hex, 
+            state_region_cd, browser_nm, carrier_name, city_nm, 
+            device_type_nm, ip_address, new_visitor_flg, parent_event_id, 
+            platform_type_nm, postal_cd, profile_nm2, region_nm, 
+            user_agent_nm, visitor_id
          ) VALUES (
-            d.java_script_enabled_flg, d.flash_enabled_flg, d.java_enabled_flg, 
-            d.is_portable_flag, d.cookies_enabled_flg, d.session_dt, d.session_dt_tz, 
-            d.longitude, d.latitude, d.metro_cd, d.session_timeout, 
-            d.screen_color_depth_no, d.client_session_start_dttm_tz, d.client_session_start_dttm, d.load_dttm, 
-            d.session_start_dttm, d.session_start_dttm_tz, d.visitor_id, d.state_region_cd, 
-            d.session_id, d.screen_size_txt, d.profile_nm4, d.profile_nm1, 
-            d.previous_session_id_hex, d.platform_type_nm, d.new_visitor_flg, d.manufacturer, 
-            d.java_version_no, d.ip_address, d.eventsource_cd, d.device_language, 
-            d.country_cd, d.carrier_name, d.app_id, d.browser_nm, 
-            d.city_nm, d.device_nm, d.device_type_nm, d.flash_version_no, 
-            d.mobile_country_code, d.parent_event_id, d.postal_cd, d.profile_nm2, 
-            d.region_nm, d.user_agent_nm, d.app_version, d.browser_version_no, 
-            d.channel_nm, d.country_nm, d.event_id, d.identity_id, 
-            d.network_code, d.organization_nm, d.platform_desc, d.platform_version, 
-            d.previous_session_id, d.profile_nm3, d.profile_nm5, d.sdk_version, 
-            d.session_id_hex, d.user_language_cd  );) BY &database.;
+            d.cookies_enabled_flg, d.java_enabled_flg, d.is_portable_flag, 
+            d.java_script_enabled_flg, d.flash_enabled_flg, d.session_dt, d.session_dt_tz, 
+            d.longitude, d.latitude, d.session_timeout, d.metro_cd, 
+            d.screen_color_depth_no, d.client_session_start_dttm, d.client_session_start_dttm_tz, d.load_dttm, 
+            d.session_start_dttm, d.session_start_dttm_tz, d.user_language_cd, d.session_id, 
+            d.screen_size_txt, d.profile_nm3, d.previous_session_id_hex, d.previous_session_id, 
+            d.platform_desc, d.network_code, d.manufacturer, d.java_version_no, 
+            d.identity_id, d.eventsource_cd, d.event_id, d.country_nm, 
+            d.country_cd, d.browser_version_no, d.app_id, d.app_version, 
+            d.channel_nm, d.device_language, d.device_nm, d.flash_version_no, 
+            d.mobile_country_code, d.organization_nm, d.platform_version, d.profile_nm1, 
+            d.profile_nm4, d.profile_nm5, d.sdk_version, d.session_id_hex, 
+            d.state_region_cd, d.browser_nm, d.carrier_name, d.city_nm, 
+            d.device_type_nm, d.ip_address, d.new_visitor_flg, d.parent_event_id, 
+            d.platform_type_nm, d.postal_cd, d.profile_nm2, d.region_nm, 
+            d.user_agent_nm, d.visitor_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SESSION_DETAILS_tmp , SESSION_DETAILS , err_macro=SYSDBRC);
@@ -13591,6 +13883,8 @@
          DROP TABLE &tmplib..SESSION_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SESSION_DETAILS_tmp ;run;
+   proc delete data=work.SESSION_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SESSION_DETAILS;
@@ -13623,21 +13917,21 @@
       %err_check (Failed to drop temporary DB table SESSION_DETAILS_EXT_tmp , SESSION_DETAILS_EXT_tmp );
    %end;
    %if &errFlag = 0 %then %do;
-      %check_duplicate_from_source(table_nm=SESSION_DETAILS_EXT , table_keys=%str(LOAD_DTTM,SESSION_ID), out_table=work.SESSION_DETAILS_EXT );
+      %check_duplicate_from_source(table_nm=SESSION_DETAILS_EXT , table_keys=%str(SESSION_ID), out_table=work.SESSION_DETAILS_EXT );
       DATA work.SESSION_DETAILS_EXT_tmp ;
          SET work.SESSION_DETAILS_EXT ;
          IF load_dttm = . THEN DO; 
             IF datekey < 30001231 THEN datekey=datekey*10;
             load_dttm=dhms(mdy(mod(int(datekey/10000),100),mod(int(datekey/100),100),int(datekey/1000000)),mod(datekey,100),0,0);
          END;
-         WHERE 1=1 AND LOAD_DTTM IS NOT NULL AND SESSION_ID IS NOT NULL;
+         WHERE 1=1 AND SESSION_ID IS NOT NULL;
       RUN;
       %err_check (Failed to prepare staging table : SESSION_DETAILS_EXT_tmp , SESSION_DETAILS_EXT_tmp );
    %end;
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SESSION_DETAILS_EXT_tmp FROM &dbschema..SESSION_DETAILS_EXT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SESSION_DETAILS_EXT_tmp as select * from &dbschema..SESSION_DETAILS_EXT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SESSION_DETAILS_EXT_tmp , SESSION_DETAILS_EXT , err_macro=SYSDBRC);
@@ -13654,23 +13948,23 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SESSION_DETAILS_EXT AS b USING &tmpdbschema..SESSION_DETAILS_EXT_tmp AS d ON (
-            b.load_dttm = d.load_dttm AND 
-            b.session_id = d.session_id )
+         EXECUTE (MERGE INTO &dbschema..SESSION_DETAILS_EXT USING &tmpdbschema..SESSION_DETAILS_EXT_tmp AS d ON (
+            SESSION_DETAILS_EXT.session_id = d.session_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.active_sec_spent_in_sessn_cnt = d.active_sec_spent_in_sessn_cnt, 
-            b.seconds_spent_in_session_cnt = d.seconds_spent_in_session_cnt, b.last_session_activity_dttm = d.last_session_activity_dttm, 
-            b.session_expiration_dttm = d.session_expiration_dttm, b.session_expiration_dttm_tz = d.session_expiration_dttm_tz, 
-            b.last_session_activity_dttm_tz = d.last_session_activity_dttm_tz, b.session_id_hex = d.session_id_hex
+            seconds_spent_in_session_cnt = d.seconds_spent_in_session_cnt, 
+            active_sec_spent_in_sessn_cnt = d.active_sec_spent_in_sessn_cnt, last_session_activity_dttm_tz = d.last_session_activity_dttm_tz, 
+            session_expiration_dttm = d.session_expiration_dttm, session_expiration_dttm_tz = d.session_expiration_dttm_tz, 
+            last_session_activity_dttm = d.last_session_activity_dttm, load_dttm = d.load_dttm, 
+            session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            active_sec_spent_in_sessn_cnt, seconds_spent_in_session_cnt, last_session_activity_dttm, 
-            session_expiration_dttm, load_dttm, session_expiration_dttm_tz, last_session_activity_dttm_tz, 
+            seconds_spent_in_session_cnt, active_sec_spent_in_sessn_cnt, last_session_activity_dttm_tz, 
+            session_expiration_dttm, session_expiration_dttm_tz, last_session_activity_dttm, load_dttm, 
             session_id, session_id_hex
          ) VALUES (
-            d.active_sec_spent_in_sessn_cnt, d.seconds_spent_in_session_cnt, d.last_session_activity_dttm, 
-            d.session_expiration_dttm, d.load_dttm, d.session_expiration_dttm_tz, d.last_session_activity_dttm_tz, 
-            d.session_id, d.session_id_hex  );) BY &database.;
+            d.seconds_spent_in_session_cnt, d.active_sec_spent_in_sessn_cnt, d.last_session_activity_dttm_tz, 
+            d.session_expiration_dttm, d.session_expiration_dttm_tz, d.last_session_activity_dttm, d.load_dttm, 
+            d.session_id, d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SESSION_DETAILS_EXT_tmp , SESSION_DETAILS_EXT , err_macro=SYSDBRC);
@@ -13680,6 +13974,8 @@
          DROP TABLE &tmplib..SESSION_DETAILS_EXT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SESSION_DETAILS_EXT_tmp ;run;
+   proc delete data=work.SESSION_DETAILS_EXT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SESSION_DETAILS_EXT;
@@ -13726,7 +14022,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_MESSAGE_CLICKED_tmp FROM &dbschema..SMS_MESSAGE_CLICKED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_MESSAGE_CLICKED_tmp as select * from &dbschema..SMS_MESSAGE_CLICKED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_MESSAGE_CLICKED_tmp , SMS_MESSAGE_CLICKED , err_macro=SYSDBRC);
@@ -13743,35 +14039,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_CLICKED AS b USING &tmpdbschema..SMS_MESSAGE_CLICKED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_CLICKED USING &tmpdbschema..SMS_MESSAGE_CLICKED_tmp AS d ON (
+            SMS_MESSAGE_CLICKED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sms_click_dttm_tz = d.sms_click_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.sms_click_dttm = d.sms_click_dttm, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.sms_message_id = d.sms_message_id, b.occurrence_id = d.occurrence_id, 
-            b.journey_id = d.journey_id, b.identity_id = d.identity_id, 
-            b.creative_version_id = d.creative_version_id, b.context_type_nm = d.context_type_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.country_cd = d.country_cd, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.sender_id = d.sender_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.creative_id = d.creative_id, 
-            b.event_designed_id = d.event_designed_id, b.event_nm = d.event_nm
+            sms_click_dttm = d.sms_click_dttm, 
+            load_dttm = d.load_dttm, sms_click_dttm_tz = d.sms_click_dttm_tz, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            sms_message_id = d.sms_message_id, occurrence_id = d.occurrence_id, 
+            event_nm = d.event_nm, creative_id = d.creative_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm, 
+            audience_id = d.audience_id, event_designed_id = d.event_designed_id, 
+            identity_id = d.identity_id, journey_id = d.journey_id, 
+            response_tracking_cd = d.response_tracking_cd, aud_occurrence_id = d.aud_occurrence_id, 
+            country_cd = d.country_cd, creative_version_id = d.creative_version_id, 
+            journey_occurrence_id = d.journey_occurrence_id, sender_id = d.sender_id
          WHEN NOT MATCHED THEN INSERT (
-            sms_click_dttm_tz, load_dttm, sms_click_dttm, 
+            sms_click_dttm, load_dttm, sms_click_dttm_tz, 
             task_version_id, task_id, sms_message_id, occurrence_id, 
-            journey_id, identity_id, creative_version_id, context_type_nm, 
-            aud_occurrence_id, country_cd, event_id, journey_occurrence_id, 
-            response_tracking_cd, sender_id, audience_id, context_val, 
-            creative_id, event_designed_id, event_nm
+            event_nm, creative_id, context_val, context_type_nm, 
+            audience_id, event_designed_id, identity_id, journey_id, 
+            response_tracking_cd, aud_occurrence_id, country_cd, creative_version_id, 
+            event_id, journey_occurrence_id, sender_id
          ) VALUES (
-            d.sms_click_dttm_tz, d.load_dttm, d.sms_click_dttm, 
+            d.sms_click_dttm, d.load_dttm, d.sms_click_dttm_tz, 
             d.task_version_id, d.task_id, d.sms_message_id, d.occurrence_id, 
-            d.journey_id, d.identity_id, d.creative_version_id, d.context_type_nm, 
-            d.aud_occurrence_id, d.country_cd, d.event_id, d.journey_occurrence_id, 
-            d.response_tracking_cd, d.sender_id, d.audience_id, d.context_val, 
-            d.creative_id, d.event_designed_id, d.event_nm  );) BY &database.;
+            d.event_nm, d.creative_id, d.context_val, d.context_type_nm, 
+            d.audience_id, d.event_designed_id, d.identity_id, d.journey_id, 
+            d.response_tracking_cd, d.aud_occurrence_id, d.country_cd, d.creative_version_id, 
+            d.event_id, d.journey_occurrence_id, d.sender_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_MESSAGE_CLICKED_tmp , SMS_MESSAGE_CLICKED , err_macro=SYSDBRC);
@@ -13781,6 +14077,8 @@
          DROP TABLE &tmplib..SMS_MESSAGE_CLICKED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_MESSAGE_CLICKED_tmp ;run;
+   proc delete data=work.SMS_MESSAGE_CLICKED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_MESSAGE_CLICKED;
@@ -13827,7 +14125,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_MESSAGE_DELIVERED_tmp FROM &dbschema..SMS_MESSAGE_DELIVERED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_MESSAGE_DELIVERED_tmp as select * from &dbschema..SMS_MESSAGE_DELIVERED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_MESSAGE_DELIVERED_tmp , SMS_MESSAGE_DELIVERED , err_macro=SYSDBRC);
@@ -13844,35 +14142,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_DELIVERED AS b USING &tmpdbschema..SMS_MESSAGE_DELIVERED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_DELIVERED USING &tmpdbschema..SMS_MESSAGE_DELIVERED_tmp AS d ON (
+            SMS_MESSAGE_DELIVERED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sms_delivered_dttm = d.sms_delivered_dttm, 
-            b.load_dttm = d.load_dttm, b.sms_delivered_dttm_tz = d.sms_delivered_dttm_tz, 
-            b.task_id = d.task_id, b.sender_id = d.sender_id, 
-            b.response_tracking_cd = d.response_tracking_cd, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.country_cd = d.country_cd, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.context_type_nm = d.context_type_nm, 
-            b.creative_id = d.creative_id, b.creative_version_id = d.creative_version_id, 
-            b.identity_id = d.identity_id, b.sms_message_id = d.sms_message_id, 
-            b.task_version_id = d.task_version_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.event_designed_id = d.event_designed_id, 
-            b.event_nm = d.event_nm, b.journey_id = d.journey_id
+            sms_delivered_dttm = d.sms_delivered_dttm, 
+            load_dttm = d.load_dttm, sms_delivered_dttm_tz = d.sms_delivered_dttm_tz, 
+            task_id = d.task_id, sms_message_id = d.sms_message_id, 
+            response_tracking_cd = d.response_tracking_cd, journey_occurrence_id = d.journey_occurrence_id, 
+            journey_id = d.journey_id, event_designed_id = d.event_designed_id, 
+            context_val = d.context_val, aud_occurrence_id = d.aud_occurrence_id, 
+            audience_id = d.audience_id, country_cd = d.country_cd, 
+            creative_id = d.creative_id, event_nm = d.event_nm, 
+            occurrence_id = d.occurrence_id, sender_id = d.sender_id, 
+            task_version_id = d.task_version_id, context_type_nm = d.context_type_nm, 
+            creative_version_id = d.creative_version_id, identity_id = d.identity_id
          WHEN NOT MATCHED THEN INSERT (
             sms_delivered_dttm, load_dttm, sms_delivered_dttm_tz, 
-            task_id, sender_id, response_tracking_cd, occurrence_id, 
-            journey_occurrence_id, event_id, country_cd, aud_occurrence_id, 
-            context_type_nm, creative_id, creative_version_id, identity_id, 
-            sms_message_id, task_version_id, audience_id, context_val, 
-            event_designed_id, event_nm, journey_id
+            task_id, sms_message_id, response_tracking_cd, journey_occurrence_id, 
+            journey_id, event_designed_id, context_val, aud_occurrence_id, 
+            audience_id, country_cd, creative_id, event_nm, 
+            occurrence_id, sender_id, task_version_id, context_type_nm, 
+            creative_version_id, event_id, identity_id
          ) VALUES (
             d.sms_delivered_dttm, d.load_dttm, d.sms_delivered_dttm_tz, 
-            d.task_id, d.sender_id, d.response_tracking_cd, d.occurrence_id, 
-            d.journey_occurrence_id, d.event_id, d.country_cd, d.aud_occurrence_id, 
-            d.context_type_nm, d.creative_id, d.creative_version_id, d.identity_id, 
-            d.sms_message_id, d.task_version_id, d.audience_id, d.context_val, 
-            d.event_designed_id, d.event_nm, d.journey_id  );) BY &database.;
+            d.task_id, d.sms_message_id, d.response_tracking_cd, d.journey_occurrence_id, 
+            d.journey_id, d.event_designed_id, d.context_val, d.aud_occurrence_id, 
+            d.audience_id, d.country_cd, d.creative_id, d.event_nm, 
+            d.occurrence_id, d.sender_id, d.task_version_id, d.context_type_nm, 
+            d.creative_version_id, d.event_id, d.identity_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_MESSAGE_DELIVERED_tmp , SMS_MESSAGE_DELIVERED , err_macro=SYSDBRC);
@@ -13882,6 +14180,8 @@
          DROP TABLE &tmplib..SMS_MESSAGE_DELIVERED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_MESSAGE_DELIVERED_tmp ;run;
+   proc delete data=work.SMS_MESSAGE_DELIVERED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_MESSAGE_DELIVERED;
@@ -13928,7 +14228,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_MESSAGE_FAILED_tmp FROM &dbschema..SMS_MESSAGE_FAILED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_MESSAGE_FAILED_tmp as select * from &dbschema..SMS_MESSAGE_FAILED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_MESSAGE_FAILED_tmp , SMS_MESSAGE_FAILED , err_macro=SYSDBRC);
@@ -13945,38 +14245,38 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_FAILED AS b USING &tmpdbschema..SMS_MESSAGE_FAILED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_FAILED USING &tmpdbschema..SMS_MESSAGE_FAILED_tmp AS d ON (
+            SMS_MESSAGE_FAILED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sms_failed_dttm = d.sms_failed_dttm, 
-            b.sms_failed_dttm_tz = d.sms_failed_dttm_tz, b.load_dttm = d.load_dttm, 
-            b.task_id = d.task_id, b.sender_id = d.sender_id, 
-            b.reason_cd = d.reason_cd, b.occurrence_id = d.occurrence_id, 
-            b.identity_id = d.identity_id, b.event_designed_id = d.event_designed_id, 
-            b.creative_version_id = d.creative_version_id, b.context_type_nm = d.context_type_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.country_cd = d.country_cd, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.reason_description_txt = d.reason_description_txt, 
-            b.sms_message_id = d.sms_message_id, b.task_version_id = d.task_version_id, 
-            b.audience_id = d.audience_id, b.context_val = d.context_val, 
-            b.creative_id = d.creative_id, b.event_nm = d.event_nm, 
-            b.journey_id = d.journey_id, b.response_tracking_cd = d.response_tracking_cd
+            sms_failed_dttm = d.sms_failed_dttm, 
+            load_dttm = d.load_dttm, sms_failed_dttm_tz = d.sms_failed_dttm_tz, 
+            task_version_id = d.task_version_id, task_id = d.task_id, 
+            sms_message_id = d.sms_message_id, response_tracking_cd = d.response_tracking_cd, 
+            occurrence_id = d.occurrence_id, event_nm = d.event_nm, 
+            creative_version_id = d.creative_version_id, creative_id = d.creative_id, 
+            audience_id = d.audience_id, context_val = d.context_val, 
+            event_designed_id = d.event_designed_id, journey_id = d.journey_id, 
+            reason_cd = d.reason_cd, sender_id = d.sender_id, 
+            aud_occurrence_id = d.aud_occurrence_id, context_type_nm = d.context_type_nm, 
+            country_cd = d.country_cd, identity_id = d.identity_id, 
+            journey_occurrence_id = d.journey_occurrence_id, reason_description_txt = d.reason_description_txt
          WHEN NOT MATCHED THEN INSERT (
-            sms_failed_dttm, sms_failed_dttm_tz, load_dttm, 
-            task_id, sender_id, reason_cd, occurrence_id, 
-            identity_id, event_designed_id, creative_version_id, context_type_nm, 
-            aud_occurrence_id, country_cd, event_id, journey_occurrence_id, 
-            reason_description_txt, sms_message_id, task_version_id, audience_id, 
-            context_val, creative_id, event_nm, journey_id, 
-            response_tracking_cd
+            sms_failed_dttm, load_dttm, sms_failed_dttm_tz, 
+            task_version_id, task_id, sms_message_id, response_tracking_cd, 
+            occurrence_id, event_nm, creative_version_id, creative_id, 
+            audience_id, context_val, event_designed_id, journey_id, 
+            reason_cd, sender_id, aud_occurrence_id, context_type_nm, 
+            country_cd, event_id, identity_id, journey_occurrence_id, 
+            reason_description_txt
          ) VALUES (
-            d.sms_failed_dttm, d.sms_failed_dttm_tz, d.load_dttm, 
-            d.task_id, d.sender_id, d.reason_cd, d.occurrence_id, 
-            d.identity_id, d.event_designed_id, d.creative_version_id, d.context_type_nm, 
-            d.aud_occurrence_id, d.country_cd, d.event_id, d.journey_occurrence_id, 
-            d.reason_description_txt, d.sms_message_id, d.task_version_id, d.audience_id, 
-            d.context_val, d.creative_id, d.event_nm, d.journey_id, 
-            d.response_tracking_cd  );) BY &database.;
+            d.sms_failed_dttm, d.load_dttm, d.sms_failed_dttm_tz, 
+            d.task_version_id, d.task_id, d.sms_message_id, d.response_tracking_cd, 
+            d.occurrence_id, d.event_nm, d.creative_version_id, d.creative_id, 
+            d.audience_id, d.context_val, d.event_designed_id, d.journey_id, 
+            d.reason_cd, d.sender_id, d.aud_occurrence_id, d.context_type_nm, 
+            d.country_cd, d.event_id, d.identity_id, d.journey_occurrence_id, 
+            d.reason_description_txt  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_MESSAGE_FAILED_tmp , SMS_MESSAGE_FAILED , err_macro=SYSDBRC);
@@ -13986,6 +14286,8 @@
          DROP TABLE &tmplib..SMS_MESSAGE_FAILED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_MESSAGE_FAILED_tmp ;run;
+   proc delete data=work.SMS_MESSAGE_FAILED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_MESSAGE_FAILED;
@@ -14032,7 +14334,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_MESSAGE_REPLY_tmp FROM &dbschema..SMS_MESSAGE_REPLY WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_MESSAGE_REPLY_tmp as select * from &dbschema..SMS_MESSAGE_REPLY where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_MESSAGE_REPLY_tmp , SMS_MESSAGE_REPLY , err_macro=SYSDBRC);
@@ -14049,35 +14351,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_REPLY AS b USING &tmpdbschema..SMS_MESSAGE_REPLY_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_REPLY USING &tmpdbschema..SMS_MESSAGE_REPLY_tmp AS d ON (
+            SMS_MESSAGE_REPLY.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sms_reply_dttm = d.sms_reply_dttm, 
-            b.load_dttm = d.load_dttm, b.sms_reply_dttm_tz = d.sms_reply_dttm_tz, 
-            b.task_id = d.task_id, b.sms_content = d.sms_content, 
-            b.sender_id = d.sender_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.context_type_nm = d.context_type_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.country_cd = d.country_cd, b.identity_id = d.identity_id, 
-            b.occurrence_id = d.occurrence_id, b.sms_message_id = d.sms_message_id, 
-            b.task_version_id = d.task_version_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.event_designed_id = d.event_designed_id, 
-            b.event_nm = d.event_nm, b.journey_id = d.journey_id, 
-            b.response_tracking_cd = d.response_tracking_cd
+            sms_reply_dttm = d.sms_reply_dttm, 
+            sms_reply_dttm_tz = d.sms_reply_dttm_tz, load_dttm = d.load_dttm, 
+            sender_id = d.sender_id, response_tracking_cd = d.response_tracking_cd, 
+            journey_id = d.journey_id, event_designed_id = d.event_designed_id, 
+            audience_id = d.audience_id, context_val = d.context_val, 
+            event_nm = d.event_nm, occurrence_id = d.occurrence_id, 
+            sms_content = d.sms_content, task_id = d.task_id, 
+            aud_occurrence_id = d.aud_occurrence_id, context_type_nm = d.context_type_nm, 
+            country_cd = d.country_cd, identity_id = d.identity_id, 
+            journey_occurrence_id = d.journey_occurrence_id, sms_message_id = d.sms_message_id, 
+            task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
-            sms_reply_dttm, load_dttm, sms_reply_dttm_tz, 
-            task_id, sms_content, sender_id, journey_occurrence_id, 
-            event_id, context_type_nm, aud_occurrence_id, country_cd, 
-            identity_id, occurrence_id, sms_message_id, task_version_id, 
-            audience_id, context_val, event_designed_id, event_nm, 
-            journey_id, response_tracking_cd
+            sms_reply_dttm, sms_reply_dttm_tz, load_dttm, 
+            sender_id, response_tracking_cd, journey_id, event_designed_id, 
+            audience_id, context_val, event_nm, occurrence_id, 
+            sms_content, task_id, aud_occurrence_id, context_type_nm, 
+            country_cd, event_id, identity_id, journey_occurrence_id, 
+            sms_message_id, task_version_id
          ) VALUES (
-            d.sms_reply_dttm, d.load_dttm, d.sms_reply_dttm_tz, 
-            d.task_id, d.sms_content, d.sender_id, d.journey_occurrence_id, 
-            d.event_id, d.context_type_nm, d.aud_occurrence_id, d.country_cd, 
-            d.identity_id, d.occurrence_id, d.sms_message_id, d.task_version_id, 
-            d.audience_id, d.context_val, d.event_designed_id, d.event_nm, 
-            d.journey_id, d.response_tracking_cd  );) BY &database.;
+            d.sms_reply_dttm, d.sms_reply_dttm_tz, d.load_dttm, 
+            d.sender_id, d.response_tracking_cd, d.journey_id, d.event_designed_id, 
+            d.audience_id, d.context_val, d.event_nm, d.occurrence_id, 
+            d.sms_content, d.task_id, d.aud_occurrence_id, d.context_type_nm, 
+            d.country_cd, d.event_id, d.identity_id, d.journey_occurrence_id, 
+            d.sms_message_id, d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_MESSAGE_REPLY_tmp , SMS_MESSAGE_REPLY , err_macro=SYSDBRC);
@@ -14087,6 +14389,8 @@
          DROP TABLE &tmplib..SMS_MESSAGE_REPLY_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_MESSAGE_REPLY_tmp ;run;
+   proc delete data=work.SMS_MESSAGE_REPLY;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_MESSAGE_REPLY;
@@ -14133,7 +14437,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_MESSAGE_SEND_tmp FROM &dbschema..SMS_MESSAGE_SEND WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_MESSAGE_SEND_tmp as select * from &dbschema..SMS_MESSAGE_SEND where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_MESSAGE_SEND_tmp , SMS_MESSAGE_SEND , err_macro=SYSDBRC);
@@ -14150,36 +14454,36 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_SEND AS b USING &tmpdbschema..SMS_MESSAGE_SEND_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_MESSAGE_SEND USING &tmpdbschema..SMS_MESSAGE_SEND_tmp AS d ON (
+            SMS_MESSAGE_SEND.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.fragment_cnt = d.fragment_cnt, 
-            b.sms_send_dttm = d.sms_send_dttm, b.load_dttm = d.load_dttm, 
-            b.sms_send_dttm_tz = d.sms_send_dttm_tz, b.task_id = d.task_id, 
-            b.sender_id = d.sender_id, b.journey_occurrence_id = d.journey_occurrence_id, 
-            b.identity_id = d.identity_id, b.event_nm = d.event_nm, 
-            b.creative_id = d.creative_id, b.audience_id = d.audience_id, 
-            b.context_val = d.context_val, b.creative_version_id = d.creative_version_id, 
-            b.event_designed_id = d.event_designed_id, b.occurrence_id = d.occurrence_id, 
-            b.task_version_id = d.task_version_id, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.context_type_nm = d.context_type_nm, b.country_cd = d.country_cd, 
-            b.journey_id = d.journey_id, b.response_tracking_cd = d.response_tracking_cd, 
-            b.sms_message_id = d.sms_message_id
+            fragment_cnt = d.fragment_cnt, 
+            load_dttm = d.load_dttm, sms_send_dttm_tz = d.sms_send_dttm_tz, 
+            sms_send_dttm = d.sms_send_dttm, task_id = d.task_id, 
+            response_tracking_cd = d.response_tracking_cd, journey_id = d.journey_id, 
+            event_nm = d.event_nm, country_cd = d.country_cd, 
+            aud_occurrence_id = d.aud_occurrence_id, audience_id = d.audience_id, 
+            context_type_nm = d.context_type_nm, creative_version_id = d.creative_version_id, 
+            identity_id = d.identity_id, occurrence_id = d.occurrence_id, 
+            sender_id = d.sender_id, sms_message_id = d.sms_message_id, 
+            task_version_id = d.task_version_id, context_val = d.context_val, 
+            creative_id = d.creative_id, event_designed_id = d.event_designed_id, 
+            journey_occurrence_id = d.journey_occurrence_id
          WHEN NOT MATCHED THEN INSERT (
-            fragment_cnt, sms_send_dttm, load_dttm, 
-            sms_send_dttm_tz, task_id, sender_id, journey_occurrence_id, 
-            identity_id, event_nm, creative_id, audience_id, 
-            context_val, creative_version_id, event_designed_id, occurrence_id, 
-            task_version_id, aud_occurrence_id, context_type_nm, country_cd, 
-            event_id, journey_id, response_tracking_cd, sms_message_id
+            fragment_cnt, load_dttm, sms_send_dttm_tz, 
+            sms_send_dttm, task_id, response_tracking_cd, journey_id, 
+            event_nm, event_id, country_cd, aud_occurrence_id, 
+            audience_id, context_type_nm, creative_version_id, identity_id, 
+            occurrence_id, sender_id, sms_message_id, task_version_id, 
+            context_val, creative_id, event_designed_id, journey_occurrence_id
          ) VALUES (
-            d.fragment_cnt, d.sms_send_dttm, d.load_dttm, 
-            d.sms_send_dttm_tz, d.task_id, d.sender_id, d.journey_occurrence_id, 
-            d.identity_id, d.event_nm, d.creative_id, d.audience_id, 
-            d.context_val, d.creative_version_id, d.event_designed_id, d.occurrence_id, 
-            d.task_version_id, d.aud_occurrence_id, d.context_type_nm, d.country_cd, 
-            d.event_id, d.journey_id, d.response_tracking_cd, d.sms_message_id  );) BY &database.;
+            d.fragment_cnt, d.load_dttm, d.sms_send_dttm_tz, 
+            d.sms_send_dttm, d.task_id, d.response_tracking_cd, d.journey_id, 
+            d.event_nm, d.event_id, d.country_cd, d.aud_occurrence_id, 
+            d.audience_id, d.context_type_nm, d.creative_version_id, d.identity_id, 
+            d.occurrence_id, d.sender_id, d.sms_message_id, d.task_version_id, 
+            d.context_val, d.creative_id, d.event_designed_id, d.journey_occurrence_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_MESSAGE_SEND_tmp , SMS_MESSAGE_SEND , err_macro=SYSDBRC);
@@ -14189,6 +14493,8 @@
          DROP TABLE &tmplib..SMS_MESSAGE_SEND_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_MESSAGE_SEND_tmp ;run;
+   proc delete data=work.SMS_MESSAGE_SEND;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_MESSAGE_SEND;
@@ -14235,7 +14541,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_OPTOUT_tmp FROM &dbschema..SMS_OPTOUT WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_OPTOUT_tmp as select * from &dbschema..SMS_OPTOUT where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_OPTOUT_tmp , SMS_OPTOUT , err_macro=SYSDBRC);
@@ -14252,36 +14558,36 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_OPTOUT AS b USING &tmpdbschema..SMS_OPTOUT_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_OPTOUT USING &tmpdbschema..SMS_OPTOUT_tmp AS d ON (
+            SMS_OPTOUT.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.load_dttm = d.load_dttm, 
-            b.sms_optout_dttm = d.sms_optout_dttm, b.sms_optout_dttm_tz = d.sms_optout_dttm_tz, 
-            b.task_version_id = d.task_version_id, b.sms_message_id = d.sms_message_id, 
-            b.occurrence_id = d.occurrence_id, b.journey_id = d.journey_id, 
-            b.identity_id = d.identity_id, b.creative_version_id = d.creative_version_id, 
-            b.creative_id = d.creative_id, b.country_cd = d.country_cd, 
-            b.context_val = d.context_val, b.context_type_nm = d.context_type_nm, 
-            b.aud_occurrence_id = d.aud_occurrence_id, b.event_designed_id = d.event_designed_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.optout_type_nm = d.optout_type_nm, 
-            b.response_tracking_cd = d.response_tracking_cd, b.task_id = d.task_id, 
-            b.audience_id = d.audience_id, b.event_nm = d.event_nm, 
-            b.sender_id = d.sender_id
+            load_dttm = d.load_dttm, 
+            sms_optout_dttm = d.sms_optout_dttm, sms_optout_dttm_tz = d.sms_optout_dttm_tz, 
+            task_id = d.task_id, sms_message_id = d.sms_message_id, 
+            sender_id = d.sender_id, occurrence_id = d.occurrence_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            creative_id = d.creative_id, context_type_nm = d.context_type_nm, 
+            audience_id = d.audience_id, context_val = d.context_val, 
+            creative_version_id = d.creative_version_id, event_designed_id = d.event_designed_id, 
+            journey_id = d.journey_id, optout_type_nm = d.optout_type_nm, 
+            aud_occurrence_id = d.aud_occurrence_id, country_cd = d.country_cd, 
+            journey_occurrence_id = d.journey_occurrence_id, response_tracking_cd = d.response_tracking_cd, 
+            task_version_id = d.task_version_id
          WHEN NOT MATCHED THEN INSERT (
             load_dttm, sms_optout_dttm, sms_optout_dttm_tz, 
-            task_version_id, sms_message_id, occurrence_id, journey_id, 
-            identity_id, creative_version_id, creative_id, country_cd, 
-            context_val, context_type_nm, aud_occurrence_id, event_designed_id, 
-            event_id, journey_occurrence_id, optout_type_nm, response_tracking_cd, 
-            task_id, audience_id, event_nm, sender_id
+            task_id, sms_message_id, sender_id, occurrence_id, 
+            identity_id, event_nm, creative_id, context_type_nm, 
+            audience_id, context_val, creative_version_id, event_designed_id, 
+            journey_id, optout_type_nm, aud_occurrence_id, country_cd, 
+            event_id, journey_occurrence_id, response_tracking_cd, task_version_id
          ) VALUES (
             d.load_dttm, d.sms_optout_dttm, d.sms_optout_dttm_tz, 
-            d.task_version_id, d.sms_message_id, d.occurrence_id, d.journey_id, 
-            d.identity_id, d.creative_version_id, d.creative_id, d.country_cd, 
-            d.context_val, d.context_type_nm, d.aud_occurrence_id, d.event_designed_id, 
-            d.event_id, d.journey_occurrence_id, d.optout_type_nm, d.response_tracking_cd, 
-            d.task_id, d.audience_id, d.event_nm, d.sender_id  );) BY &database.;
+            d.task_id, d.sms_message_id, d.sender_id, d.occurrence_id, 
+            d.identity_id, d.event_nm, d.creative_id, d.context_type_nm, 
+            d.audience_id, d.context_val, d.creative_version_id, d.event_designed_id, 
+            d.journey_id, d.optout_type_nm, d.aud_occurrence_id, d.country_cd, 
+            d.event_id, d.journey_occurrence_id, d.response_tracking_cd, d.task_version_id  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_OPTOUT_tmp , SMS_OPTOUT , err_macro=SYSDBRC);
@@ -14291,6 +14597,8 @@
          DROP TABLE &tmplib..SMS_OPTOUT_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_OPTOUT_tmp ;run;
+   proc delete data=work.SMS_OPTOUT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_OPTOUT;
@@ -14337,7 +14645,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SMS_OPTOUT_DETAILS_tmp FROM &dbschema..SMS_OPTOUT_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SMS_OPTOUT_DETAILS_tmp as select * from &dbschema..SMS_OPTOUT_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SMS_OPTOUT_DETAILS_tmp , SMS_OPTOUT_DETAILS , err_macro=SYSDBRC);
@@ -14354,38 +14662,38 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SMS_OPTOUT_DETAILS AS b USING &tmpdbschema..SMS_OPTOUT_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SMS_OPTOUT_DETAILS USING &tmpdbschema..SMS_OPTOUT_DETAILS_tmp AS d ON (
+            SMS_OPTOUT_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sms_optout_dttm = d.sms_optout_dttm, 
-            b.load_dttm = d.load_dttm, b.sms_optout_dttm_tz = d.sms_optout_dttm_tz, 
-            b.task_version_id = d.task_version_id, b.task_id = d.task_id, 
-            b.sms_message_id = d.sms_message_id, b.occurrence_id = d.occurrence_id, 
-            b.journey_occurrence_id = d.journey_occurrence_id, b.journey_id = d.journey_id, 
-            b.identity_id = d.identity_id, b.creative_version_id = d.creative_version_id, 
-            b.context_type_nm = d.context_type_nm, b.aud_occurrence_id = d.aud_occurrence_id, 
-            b.country_cd = d.country_cd, b.optout_type_nm = d.optout_type_nm, 
-            b.response_tracking_cd = d.response_tracking_cd, b.address_val = d.address_val, 
-            b.audience_id = d.audience_id, b.context_val = d.context_val, 
-            b.creative_id = d.creative_id, b.event_designed_id = d.event_designed_id, 
-            b.event_nm = d.event_nm, b.sender_id = d.sender_id
+            load_dttm = d.load_dttm, 
+            sms_optout_dttm = d.sms_optout_dttm, sms_optout_dttm_tz = d.sms_optout_dttm_tz, 
+            task_id = d.task_id, sms_message_id = d.sms_message_id, 
+            sender_id = d.sender_id, occurrence_id = d.occurrence_id, 
+            identity_id = d.identity_id, event_nm = d.event_nm, 
+            creative_id = d.creative_id, audience_id = d.audience_id, 
+            address_val = d.address_val, context_val = d.context_val, 
+            event_designed_id = d.event_designed_id, journey_id = d.journey_id, 
+            optout_type_nm = d.optout_type_nm, task_version_id = d.task_version_id, 
+            aud_occurrence_id = d.aud_occurrence_id, context_type_nm = d.context_type_nm, 
+            country_cd = d.country_cd, creative_version_id = d.creative_version_id, 
+            journey_occurrence_id = d.journey_occurrence_id, response_tracking_cd = d.response_tracking_cd
          WHEN NOT MATCHED THEN INSERT (
-            sms_optout_dttm, load_dttm, sms_optout_dttm_tz, 
-            task_version_id, task_id, sms_message_id, occurrence_id, 
-            journey_occurrence_id, journey_id, identity_id, creative_version_id, 
-            context_type_nm, aud_occurrence_id, country_cd, event_id, 
-            optout_type_nm, response_tracking_cd, address_val, audience_id, 
-            context_val, creative_id, event_designed_id, event_nm, 
-            sender_id
+            load_dttm, sms_optout_dttm, sms_optout_dttm_tz, 
+            task_id, sms_message_id, sender_id, occurrence_id, 
+            identity_id, event_nm, creative_id, audience_id, 
+            address_val, context_val, event_designed_id, journey_id, 
+            optout_type_nm, task_version_id, aud_occurrence_id, context_type_nm, 
+            country_cd, creative_version_id, event_id, journey_occurrence_id, 
+            response_tracking_cd
          ) VALUES (
-            d.sms_optout_dttm, d.load_dttm, d.sms_optout_dttm_tz, 
-            d.task_version_id, d.task_id, d.sms_message_id, d.occurrence_id, 
-            d.journey_occurrence_id, d.journey_id, d.identity_id, d.creative_version_id, 
-            d.context_type_nm, d.aud_occurrence_id, d.country_cd, d.event_id, 
-            d.optout_type_nm, d.response_tracking_cd, d.address_val, d.audience_id, 
-            d.context_val, d.creative_id, d.event_designed_id, d.event_nm, 
-            d.sender_id  );) BY &database.;
+            d.load_dttm, d.sms_optout_dttm, d.sms_optout_dttm_tz, 
+            d.task_id, d.sms_message_id, d.sender_id, d.occurrence_id, 
+            d.identity_id, d.event_nm, d.creative_id, d.audience_id, 
+            d.address_val, d.context_val, d.event_designed_id, d.journey_id, 
+            d.optout_type_nm, d.task_version_id, d.aud_occurrence_id, d.context_type_nm, 
+            d.country_cd, d.creative_version_id, d.event_id, d.journey_occurrence_id, 
+            d.response_tracking_cd  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SMS_OPTOUT_DETAILS_tmp , SMS_OPTOUT_DETAILS , err_macro=SYSDBRC);
@@ -14395,6 +14703,8 @@
          DROP TABLE &tmplib..SMS_OPTOUT_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SMS_OPTOUT_DETAILS_tmp ;run;
+   proc delete data=work.SMS_OPTOUT_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SMS_OPTOUT_DETAILS;
@@ -14441,7 +14751,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SPOT_CLICKED_tmp FROM &dbschema..SPOT_CLICKED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SPOT_CLICKED_tmp as select * from &dbschema..SPOT_CLICKED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SPOT_CLICKED_tmp , SPOT_CLICKED , err_macro=SYSDBRC);
@@ -14458,52 +14768,52 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SPOT_CLICKED AS b USING &tmpdbschema..SPOT_CLICKED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SPOT_CLICKED USING &tmpdbschema..SPOT_CLICKED_tmp AS d ON (
+            SPOT_CLICKED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.control_group_flg = d.control_group_flg, 
-            b.product_qty_no = d.product_qty_no, b.properties_map_doc = d.properties_map_doc, 
-            b.spot_clicked_dttm = d.spot_clicked_dttm, b.load_dttm = d.load_dttm, 
-            b.spot_clicked_dttm_tz = d.spot_clicked_dttm_tz, b.task_id = d.task_id, 
-            b.session_id_hex = d.session_id_hex, b.reserved_2_txt = d.reserved_2_txt, 
-            b.rec_group_id = d.rec_group_id, b.product_id = d.product_id, 
-            b.message_id = d.message_id, b.event_nm = d.event_nm, 
-            b.detail_id_hex = d.detail_id_hex, b.creative_id = d.creative_id, 
-            b.context_val = d.context_val, b.channel_nm = d.channel_nm, 
-            b.channel_user_id = d.channel_user_id, b.identity_id = d.identity_id, 
-            b.mobile_app_id = d.mobile_app_id, b.product_sku_no = d.product_sku_no, 
-            b.request_id = d.request_id, b.segment_id = d.segment_id, 
-            b.spot_id = d.spot_id, b.url_txt = d.url_txt, 
-            b.context_type_nm = d.context_type_nm, b.creative_version_id = d.creative_version_id, 
-            b.event_designed_id = d.event_designed_id, b.event_key_cd = d.event_key_cd, 
-            b.event_source_cd = d.event_source_cd, b.message_version_id = d.message_version_id, 
-            b.occurrence_id = d.occurrence_id, b.product_nm = d.product_nm, 
-            b.reserved_1_txt = d.reserved_1_txt, b.response_tracking_cd = d.response_tracking_cd, 
-            b.segment_version_id = d.segment_version_id, b.task_version_id = d.task_version_id, 
-            b.visit_id_hex = d.visit_id_hex
+            control_group_flg = d.control_group_flg, 
+            product_qty_no = d.product_qty_no, properties_map_doc = d.properties_map_doc, 
+            spot_clicked_dttm = d.spot_clicked_dttm, spot_clicked_dttm_tz = d.spot_clicked_dttm_tz, 
+            load_dttm = d.load_dttm, visit_id_hex = d.visit_id_hex, 
+            spot_id = d.spot_id, segment_version_id = d.segment_version_id, 
+            reserved_1_txt = d.reserved_1_txt, product_sku_no = d.product_sku_no, 
+            occurrence_id = d.occurrence_id, message_id = d.message_id, 
+            event_key_cd = d.event_key_cd, creative_version_id = d.creative_version_id, 
+            context_val = d.context_val, context_type_nm = d.context_type_nm, 
+            channel_nm = d.channel_nm, creative_id = d.creative_id, 
+            detail_id_hex = d.detail_id_hex, event_designed_id = d.event_designed_id, 
+            event_source_cd = d.event_source_cd, message_version_id = d.message_version_id, 
+            product_nm = d.product_nm, rec_group_id = d.rec_group_id, 
+            response_tracking_cd = d.response_tracking_cd, task_version_id = d.task_version_id, 
+            channel_user_id = d.channel_user_id, event_nm = d.event_nm, 
+            identity_id = d.identity_id, mobile_app_id = d.mobile_app_id, 
+            product_id = d.product_id, request_id = d.request_id, 
+            reserved_2_txt = d.reserved_2_txt, segment_id = d.segment_id, 
+            session_id_hex = d.session_id_hex, task_id = d.task_id, 
+            url_txt = d.url_txt
          WHEN NOT MATCHED THEN INSERT (
             control_group_flg, product_qty_no, properties_map_doc, 
-            spot_clicked_dttm, load_dttm, spot_clicked_dttm_tz, task_id, 
-            session_id_hex, reserved_2_txt, rec_group_id, product_id, 
-            message_id, event_nm, detail_id_hex, creative_id, 
-            context_val, channel_nm, channel_user_id, event_id, 
-            identity_id, mobile_app_id, product_sku_no, request_id, 
-            segment_id, spot_id, url_txt, context_type_nm, 
-            creative_version_id, event_designed_id, event_key_cd, event_source_cd, 
-            message_version_id, occurrence_id, product_nm, reserved_1_txt, 
-            response_tracking_cd, segment_version_id, task_version_id, visit_id_hex
+            spot_clicked_dttm, spot_clicked_dttm_tz, load_dttm, visit_id_hex, 
+            spot_id, segment_version_id, reserved_1_txt, product_sku_no, 
+            occurrence_id, message_id, event_key_cd, creative_version_id, 
+            context_val, context_type_nm, channel_nm, creative_id, 
+            detail_id_hex, event_designed_id, event_source_cd, message_version_id, 
+            product_nm, rec_group_id, response_tracking_cd, task_version_id, 
+            channel_user_id, event_id, event_nm, identity_id, 
+            mobile_app_id, product_id, request_id, reserved_2_txt, 
+            segment_id, session_id_hex, task_id, url_txt
          ) VALUES (
             d.control_group_flg, d.product_qty_no, d.properties_map_doc, 
-            d.spot_clicked_dttm, d.load_dttm, d.spot_clicked_dttm_tz, d.task_id, 
-            d.session_id_hex, d.reserved_2_txt, d.rec_group_id, d.product_id, 
-            d.message_id, d.event_nm, d.detail_id_hex, d.creative_id, 
-            d.context_val, d.channel_nm, d.channel_user_id, d.event_id, 
-            d.identity_id, d.mobile_app_id, d.product_sku_no, d.request_id, 
-            d.segment_id, d.spot_id, d.url_txt, d.context_type_nm, 
-            d.creative_version_id, d.event_designed_id, d.event_key_cd, d.event_source_cd, 
-            d.message_version_id, d.occurrence_id, d.product_nm, d.reserved_1_txt, 
-            d.response_tracking_cd, d.segment_version_id, d.task_version_id, d.visit_id_hex  );) BY &database.;
+            d.spot_clicked_dttm, d.spot_clicked_dttm_tz, d.load_dttm, d.visit_id_hex, 
+            d.spot_id, d.segment_version_id, d.reserved_1_txt, d.product_sku_no, 
+            d.occurrence_id, d.message_id, d.event_key_cd, d.creative_version_id, 
+            d.context_val, d.context_type_nm, d.channel_nm, d.creative_id, 
+            d.detail_id_hex, d.event_designed_id, d.event_source_cd, d.message_version_id, 
+            d.product_nm, d.rec_group_id, d.response_tracking_cd, d.task_version_id, 
+            d.channel_user_id, d.event_id, d.event_nm, d.identity_id, 
+            d.mobile_app_id, d.product_id, d.request_id, d.reserved_2_txt, 
+            d.segment_id, d.session_id_hex, d.task_id, d.url_txt  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SPOT_CLICKED_tmp , SPOT_CLICKED , err_macro=SYSDBRC);
@@ -14513,6 +14823,8 @@
          DROP TABLE &tmplib..SPOT_CLICKED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SPOT_CLICKED_tmp ;run;
+   proc delete data=work.SPOT_CLICKED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SPOT_CLICKED;
@@ -14559,7 +14871,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..SPOT_REQUESTED_tmp FROM &dbschema..SPOT_REQUESTED WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..SPOT_REQUESTED_tmp as select * from &dbschema..SPOT_REQUESTED where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : SPOT_REQUESTED_tmp , SPOT_REQUESTED , err_macro=SYSDBRC);
@@ -14576,32 +14888,32 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..SPOT_REQUESTED AS b USING &tmpdbschema..SPOT_REQUESTED_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..SPOT_REQUESTED USING &tmpdbschema..SPOT_REQUESTED_tmp AS d ON (
+            SPOT_REQUESTED.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.properties_map_doc = d.properties_map_doc, 
-            b.spot_requested_dttm = d.spot_requested_dttm, b.spot_requested_dttm_tz = d.spot_requested_dttm_tz, 
-            b.load_dttm = d.load_dttm, b.visit_id_hex = d.visit_id_hex, 
-            b.request_id = d.request_id, b.event_source_cd = d.event_source_cd, 
-            b.detail_id_hex = d.detail_id_hex, b.channel_nm = d.channel_nm, 
-            b.context_type_nm = d.context_type_nm, b.event_designed_id = d.event_designed_id, 
-            b.mobile_app_id = d.mobile_app_id, b.session_id_hex = d.session_id_hex, 
-            b.channel_user_id = d.channel_user_id, b.context_val = d.context_val, 
-            b.event_nm = d.event_nm, b.identity_id = d.identity_id, 
-            b.spot_id = d.spot_id
+            properties_map_doc = d.properties_map_doc, 
+            load_dttm = d.load_dttm, spot_requested_dttm = d.spot_requested_dttm, 
+            spot_requested_dttm_tz = d.spot_requested_dttm_tz, spot_id = d.spot_id, 
+            mobile_app_id = d.mobile_app_id, event_nm = d.event_nm, 
+            context_val = d.context_val, channel_user_id = d.channel_user_id, 
+            detail_id_hex = d.detail_id_hex, event_designed_id = d.event_designed_id, 
+            identity_id = d.identity_id, request_id = d.request_id, 
+            visit_id_hex = d.visit_id_hex, channel_nm = d.channel_nm, 
+            context_type_nm = d.context_type_nm, event_source_cd = d.event_source_cd, 
+            session_id_hex = d.session_id_hex
          WHEN NOT MATCHED THEN INSERT (
-            properties_map_doc, spot_requested_dttm, spot_requested_dttm_tz, 
-            load_dttm, visit_id_hex, request_id, event_source_cd, 
-            detail_id_hex, channel_nm, context_type_nm, event_designed_id, 
-            event_id, mobile_app_id, session_id_hex, channel_user_id, 
-            context_val, event_nm, identity_id, spot_id
+            properties_map_doc, load_dttm, spot_requested_dttm, 
+            spot_requested_dttm_tz, spot_id, mobile_app_id, event_nm, 
+            context_val, channel_user_id, detail_id_hex, event_designed_id, 
+            identity_id, request_id, visit_id_hex, channel_nm, 
+            context_type_nm, event_id, event_source_cd, session_id_hex
          ) VALUES (
-            d.properties_map_doc, d.spot_requested_dttm, d.spot_requested_dttm_tz, 
-            d.load_dttm, d.visit_id_hex, d.request_id, d.event_source_cd, 
-            d.detail_id_hex, d.channel_nm, d.context_type_nm, d.event_designed_id, 
-            d.event_id, d.mobile_app_id, d.session_id_hex, d.channel_user_id, 
-            d.context_val, d.event_nm, d.identity_id, d.spot_id  );) BY &database.;
+            d.properties_map_doc, d.load_dttm, d.spot_requested_dttm, 
+            d.spot_requested_dttm_tz, d.spot_id, d.mobile_app_id, d.event_nm, 
+            d.context_val, d.channel_user_id, d.detail_id_hex, d.event_designed_id, 
+            d.identity_id, d.request_id, d.visit_id_hex, d.channel_nm, 
+            d.context_type_nm, d.event_id, d.event_source_cd, d.session_id_hex  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : SPOT_REQUESTED_tmp , SPOT_REQUESTED , err_macro=SYSDBRC);
@@ -14611,6 +14923,8 @@
          DROP TABLE &tmplib..SPOT_REQUESTED_tmp ;
       QUIT;
    %end;
+      proc delete data=work.SPOT_REQUESTED_tmp ;run;
+   proc delete data=work.SPOT_REQUESTED;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..SPOT_REQUESTED;
@@ -14656,6 +14970,7 @@
       RUN;
       %err_check (Failed to append to TAG_DETAILS , TAG_DETAILS );
    %end;
+   proc delete data=work.TAG_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..TAG_DETAILS;
@@ -14702,7 +15017,7 @@
    %if &errFlag = 0 %then %do;
       PROC SQL noerrorstop;
          connect to &database. (&sql_passthru_connection.);
-         execute( SELECT * INTO &tmpdbschema..VISIT_DETAILS_tmp FROM &dbschema..VISIT_DETAILS WHERE 1=0) by &database.;
+         execute( create table &tmpdbschema..VISIT_DETAILS_tmp as select * from &dbschema..VISIT_DETAILS where 1=0) by &database.;
          disconnect from &database.;
       QUIT;
       %err_check (Failed to create table : VISIT_DETAILS_tmp , VISIT_DETAILS , err_macro=SYSDBRC);
@@ -14719,35 +15034,35 @@
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          CONNECT TO &database. (&sql_passthru_connection.);
-         EXECUTE (MERGE INTO &dbschema..VISIT_DETAILS AS b USING &tmpdbschema..VISIT_DETAILS_tmp AS d ON (
-            b.event_id = d.event_id )
+         EXECUTE (MERGE INTO &dbschema..VISIT_DETAILS USING &tmpdbschema..VISIT_DETAILS_tmp AS d ON (
+            VISIT_DETAILS.event_id = d.event_id )
          WHEN MATCHED THEN
          UPDATE SET
-            b.sequence_no = d.sequence_no, 
-            b.load_dttm = d.load_dttm, b.visit_dttm_tz = d.visit_dttm_tz, 
-            b.visit_dttm = d.visit_dttm, b.session_id = d.session_id, 
-            b.search_term_txt = d.search_term_txt, b.referrer_query_string_txt = d.referrer_query_string_txt, 
-            b.origination_placement_nm = d.origination_placement_nm, b.identity_id = d.identity_id, 
-            b.origination_creative_nm = d.origination_creative_nm, b.origination_type_nm = d.origination_type_nm, 
-            b.search_engine_desc = d.search_engine_desc, b.visit_id = d.visit_id, 
-            b.origination_nm = d.origination_nm, b.origination_tracking_cd = d.origination_tracking_cd, 
-            b.referrer_domain_nm = d.referrer_domain_nm, b.referrer_txt = d.referrer_txt, 
-            b.search_engine_domain_txt = d.search_engine_domain_txt, b.session_id_hex = d.session_id_hex, 
-            b.visit_id_hex = d.visit_id_hex
+            sequence_no = d.sequence_no, 
+            visit_dttm_tz = d.visit_dttm_tz, load_dttm = d.load_dttm, 
+            visit_dttm = d.visit_dttm, visit_id_hex = d.visit_id_hex, 
+            session_id_hex = d.session_id_hex, search_engine_domain_txt = d.search_engine_domain_txt, 
+            referrer_domain_nm = d.referrer_domain_nm, origination_nm = d.origination_nm, 
+            origination_creative_nm = d.origination_creative_nm, origination_tracking_cd = d.origination_tracking_cd, 
+            referrer_txt = d.referrer_txt, session_id = d.session_id, 
+            visit_id = d.visit_id, identity_id = d.identity_id, 
+            origination_placement_nm = d.origination_placement_nm, origination_type_nm = d.origination_type_nm, 
+            referrer_query_string_txt = d.referrer_query_string_txt, search_engine_desc = d.search_engine_desc, 
+            search_term_txt = d.search_term_txt
          WHEN NOT MATCHED THEN INSERT (
-            sequence_no, load_dttm, visit_dttm_tz, 
-            visit_dttm, session_id, search_term_txt, referrer_query_string_txt, 
-            origination_placement_nm, identity_id, origination_creative_nm, origination_type_nm, 
-            search_engine_desc, visit_id, event_id, origination_nm, 
-            origination_tracking_cd, referrer_domain_nm, referrer_txt, search_engine_domain_txt, 
-            session_id_hex, visit_id_hex
+            sequence_no, visit_dttm_tz, load_dttm, 
+            visit_dttm, visit_id_hex, session_id_hex, search_engine_domain_txt, 
+            referrer_domain_nm, origination_nm, event_id, origination_creative_nm, 
+            origination_tracking_cd, referrer_txt, session_id, visit_id, 
+            identity_id, origination_placement_nm, origination_type_nm, referrer_query_string_txt, 
+            search_engine_desc, search_term_txt
          ) VALUES (
-            d.sequence_no, d.load_dttm, d.visit_dttm_tz, 
-            d.visit_dttm, d.session_id, d.search_term_txt, d.referrer_query_string_txt, 
-            d.origination_placement_nm, d.identity_id, d.origination_creative_nm, d.origination_type_nm, 
-            d.search_engine_desc, d.visit_id, d.event_id, d.origination_nm, 
-            d.origination_tracking_cd, d.referrer_domain_nm, d.referrer_txt, d.search_engine_domain_txt, 
-            d.session_id_hex, d.visit_id_hex  );) BY &database.;
+            d.sequence_no, d.visit_dttm_tz, d.load_dttm, 
+            d.visit_dttm, d.visit_id_hex, d.session_id_hex, d.search_engine_domain_txt, 
+            d.referrer_domain_nm, d.origination_nm, d.event_id, d.origination_creative_nm, 
+            d.origination_tracking_cd, d.referrer_txt, d.session_id, d.visit_id, 
+            d.identity_id, d.origination_placement_nm, d.origination_type_nm, d.referrer_query_string_txt, 
+            d.search_engine_desc, d.search_term_txt  )) BY &database.;
          DISCONNECT FROM &database.;
       QUIT;
       %err_check (Failed to Update/Insert into : VISIT_DETAILS_tmp , VISIT_DETAILS , err_macro=SYSDBRC);
@@ -14757,6 +15072,8 @@
          DROP TABLE &tmplib..VISIT_DETAILS_tmp ;
       QUIT;
    %end;
+      proc delete data=work.VISIT_DETAILS_tmp ;run;
+   proc delete data=work.VISIT_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..VISIT_DETAILS;
@@ -14802,6 +15119,7 @@
       RUN;
       %err_check (Failed to append to WF_PROCESS_DETAILS , WF_PROCESS_DETAILS );
    %end;
+   proc delete data=work.WF_PROCESS_DETAILS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..WF_PROCESS_DETAILS;
@@ -14847,6 +15165,7 @@
       RUN;
       %err_check (Failed to append to WF_PROCESS_DETAILS_CUSTOM_PROP , WF_PROCESS_DETAILS_CUSTOM_PROP );
    %end;
+   proc delete data=work.WF_PROCESS_DETAILS_CUSTOM_PROP;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..WF_PROCESS_DETAILS_CUSTOM_PROP;
@@ -14892,6 +15211,7 @@
       RUN;
       %err_check (Failed to append to WF_PROCESS_TASKS , WF_PROCESS_TASKS );
    %end;
+   proc delete data=work.WF_PROCESS_TASKS;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..WF_PROCESS_TASKS;
@@ -14937,6 +15257,7 @@
       RUN;
       %err_check (Failed to append to WF_TASKS_USER_ASSIGNMENT , WF_TASKS_USER_ASSIGNMENT );
    %end;
+   proc delete data=work.WF_TASKS_USER_ASSIGNMENT;run;
    %if &errFlag = 0 %then %do;
       PROC SQL NOERRORSTOP;
          DROP TABLE &udmmart..WF_TASKS_USER_ASSIGNMENT;
@@ -14950,4 +15271,4 @@
    %put------------------------------------------------------------------;
 %end;
 %mend;
-%execute_SQLSVR_etl;
+%execute_REDSHIFT_etl;

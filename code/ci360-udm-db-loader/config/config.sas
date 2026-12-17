@@ -19,12 +19,12 @@ OPTIONS NOFULLSTIMER;                  /* regular logging */
 %let External_gateway = https://<external gateway host>/marketingGateway;
 
 /* ---- Schema version ---- */
-%let schema_version          = 22;
-%let previous_schema_version = 21;  * Used only to create a migration script;
+%let schema_version          = 23;
+%let previous_schema_version = 22;  * Used only to create a migration script;
 
 /* ---- Execution options ---- */
 %let include_CDM = 0;
-%let include_dbtReport = 1;
+%let include_dbtReport = 0;
 /* future: %let include_partitioning_logic=1; */
 
 /* ---- Load settings ---- */
@@ -142,7 +142,6 @@ LIBNAME cdmcnfg   "&UtilityLocation.&slash.config";                           * 
 %let database           = %upcase(&dbengine.);
 %let verbose            = 0;  * Set to 1 for increased logging;
 %let errFlag            = 0;  * Initialise error flag;
-%let format             = datetime27.6;  * Preferred datetime format (pre-SV20 logic);
 %let ignore_duplicate_err = 0;  * 0 = stop on duplicate key 1 = ignore and continue;
 
 OPTIONS SASAUTOS=(SASAUTOS, "&UtilityLocation.&slash.macros&slash.");

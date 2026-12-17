@@ -1,5 +1,17 @@
 # UDM DB Loader Release Notes
 
+## Version 2026.12
+
+### Usage
+- Schema V23 DDL and ETL files are included for the supported database engines. 
+- Schema V23 adds fields for usage, journeys, email sends, and business contexts. See the [SAS Schema 23 announcement](https://communities.sas.com/t5/SAS-Customer-Intelligence/Updates-for-Schema-23-in-the-UDM-for-SAS-Customer-Intelligence/m-p/995141) for the complete list,
+- ORDER_DETAILS includes row_no in its documented composite key with event_id. The generated ETL excludes source rows with a missing event_id or row_no; review the impact on historical data before loading.
+
+### Implementation
+- Review and validate the migration DDL for your database before running it.
+- V22-to-V23 migration scripts add ORDER_DETAILS.row_no as nullable but do not update the existing primary key. Review the historical data and apply any required database-specific key changes manually.
+
+
 ## Version 2026.08
 
 ### Usage

@@ -5,12 +5,12 @@
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ABT_ATTRIBUTION (
-      interaction_cost int NULL, conversion_value int NULL, interaction_dttm timestamp NOT NULL, load_id varchar(36) NULL, 
-      interaction_subtype varchar(100) NULL, interaction_id varchar(36) NOT NULL, interaction_type varchar(15) NULL, task_id varchar(36) NULL, 
+      conversion_value int NULL, interaction_cost int NULL, interaction_dttm timestamp NOT NULL, task_id varchar(36) NULL, 
+      load_id varchar(36) NULL, interaction_type varchar(15) NULL, interaction_subtype varchar(100) NULL, interaction_id varchar(36) NOT NULL, 
       interaction varchar(260) NOT NULL, identity_id varchar(36) NULL, creative_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ABT_ATTRIBUTION MODIFY
       PARTITION BY RANGE( interaction_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ABT_ATTRIBUTION
@@ -21,13 +21,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..AB_TEST_PATH_ASSIGNMENT (
-      abtestpath_assignment_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, abtestpath_assignment_dttm timestamp NULL, context_type_nm varchar(256) NULL, 
-      session_id_hex varchar(29) NULL, channel_user_id varchar(300) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      channel_nm varchar(40) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, abtest_path_id varchar(36) NULL, 
+      load_dttm timestamp NOT NULL, abtestpath_assignment_dttm_tz timestamp NULL, abtestpath_assignment_dttm timestamp NULL, session_id_hex varchar(29) NULL, 
+      channel_user_id varchar(300) NULL, identity_id varchar(36) NULL, channel_nm varchar(40) NULL, event_id varchar(36) NOT NULL, 
+      event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, context_type_nm varchar(256) NULL, abtest_path_id varchar(36) NULL, 
       activity_id varchar(36) NULL, context_val varchar(256) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..AB_TEST_PATH_ASSIGNMENT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..AB_TEST_PATH_ASSIGNMENT
@@ -38,14 +38,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ACTIVITY_CONVERSION (
-      load_dttm timestamp NOT NULL, activity_conversion_dttm_tz timestamp NULL, activity_conversion_dttm timestamp NULL, abtest_path_id varchar(36) NULL, 
-      activity_id varchar(36) NULL, activity_node_id varchar(36) NULL, channel_nm varchar(40) NULL, session_id_hex varchar(29) NULL, 
-      parent_event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, goal_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      activity_conversion_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, activity_conversion_dttm timestamp NULL, activity_node_id varchar(36) NULL, 
+      activity_id varchar(36) NULL, abtest_path_id varchar(36) NULL, channel_nm varchar(40) NULL, parent_event_designed_id varchar(36) NULL, 
+      identity_id varchar(36) NULL, session_id_hex varchar(29) NULL, goal_id varchar(36) NULL, event_nm varchar(256) NULL, 
       event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, detail_id_hex varchar(32) NULL, context_val varchar(256) NULL, 
       context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_CONVERSION MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_CONVERSION
@@ -56,13 +56,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ACTIVITY_FLOW_IN (
-      load_dttm timestamp NOT NULL, activity_flow_in_dttm timestamp NULL, activity_flow_in_dttm_tz timestamp NULL, task_id varchar(36) NULL, 
+      activity_flow_in_dttm_tz timestamp NULL, activity_flow_in_dttm timestamp NULL, load_dttm timestamp NOT NULL, task_id varchar(36) NULL, 
       identity_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, event_id varchar(36) NOT NULL, 
-      event_nm varchar(256) NULL, channel_user_id varchar(300) NULL, activity_node_id varchar(36) NULL, activity_id varchar(36) NULL, 
-      abtest_path_id varchar(36) NULL, channel_nm varchar(40) NULL, event_designed_id varchar(36) NULL    )) BY &database.;
+      channel_user_id varchar(300) NULL, channel_nm varchar(40) NULL, activity_node_id varchar(36) NULL, activity_id varchar(36) NULL, 
+      abtest_path_id varchar(36) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_FLOW_IN MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_FLOW_IN
@@ -73,13 +73,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ACTIVITY_START (
-      activity_start_dttm timestamp NULL, load_dttm timestamp NOT NULL, activity_start_dttm_tz timestamp NULL, channel_user_id varchar(300) NULL, 
+      activity_start_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, activity_start_dttm timestamp NULL, channel_user_id varchar(300) NULL, 
       channel_nm varchar(40) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, 
       activity_id varchar(36) NULL, event_designed_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_START MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ACTIVITY_START
@@ -91,14 +91,14 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ADVERTISING_CONTACT (
       load_dttm timestamp NOT NULL, advertising_contact_dttm_tz timestamp NULL, advertising_contact_dttm timestamp NULL, task_version_id varchar(36) NULL, 
-      task_action_nm varchar(40) NULL, segment_id varchar(36) NULL, occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
-      identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, 
-      journey_id varchar(36) NULL, context_val varchar(256) NULL, response_tracking_cd varchar(36) NULL, context_type_nm varchar(256) NULL, 
-      segment_version_id varchar(36) NULL, channel_nm varchar(40) NULL, task_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      task_action_nm varchar(40) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, occurrence_id varchar(36) NULL, 
+      journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, context_val varchar(256) NULL, segment_version_id varchar(36) NULL, 
+      context_type_nm varchar(256) NULL, task_id varchar(36) NULL, channel_nm varchar(40) NULL, audience_id varchar(36) NULL, 
       aud_occurrence_id varchar(36) NULL, advertising_platform_nm varchar(100) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ADVERTISING_CONTACT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ADVERTISING_CONTACT
@@ -109,18 +109,18 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ASSET_DETAILS (
-      folder_sk number NULL, public_media_id number NULL, asset_sk number NULL, user_rating_cnt number NULL, 
-      total_user_rating_val number NULL, entity_attribute_enabled_flg char(1) NULL, asset_locked_flg char(1) NULL, entity_revision_enabled_flg char(1) NULL, 
-      expired_flg char(1) NULL, asset_deleted_flg char(1) NULL, entity_subtype_enabled_flg char(1) NULL, download_disabled_flg char(1) NULL, 
+      folder_sk numeric NULL, user_rating_cnt numeric NULL, asset_sk numeric NULL, public_media_id numeric NULL, 
+      total_user_rating_val numeric NULL, asset_deleted_flg char(1) NULL, download_disabled_flg char(1) NULL, expired_flg char(1) NULL, 
+      asset_locked_flg char(1) NULL, entity_attribute_enabled_flg char(1) NULL, entity_revision_enabled_flg char(1) NULL, entity_subtype_enabled_flg char(1) NULL, 
       folder_deleted_flg char(1) NULL, external_sharing_error_dt date NULL, average_user_rating_val decimal(4,2) NULL, folder_level int NULL, 
-      load_dttm timestamp NULL, asset_locked_dttm timestamp NULL, recycled_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      expired_dttm timestamp NULL, download_disabled_dttm timestamp NULL, created_dttm timestamp NULL, folder_id varchar(128) NULL, 
-      folder_entity_status_cd varchar(3) NULL, folder_desc varchar(1332) NULL, entity_table_nm varchar(128) NULL, download_disabled_by_usernm varchar(128) NULL, 
-      asset_source_type varchar(128) NULL, asset_process_status varchar(36) NULL, created_by_usernm varchar(128) NULL, asset_owner_usernm varchar(128) NULL, 
-      entity_type_usage_cd varchar(3) NULL, external_sharing_error_msg varchar(1024) NULL, asset_nm varchar(128) NULL, asset_locked_by_usernm varchar(128) NULL, 
-      asset_desc varchar(1332) NULL, asset_id varchar(128) NULL, asset_source_nm varchar(128) NULL, recycled_by_usernm varchar(128) NULL, 
-      public_url varchar(1024) NULL, public_link varchar(1) NULL, process_task_id varchar(128) NULL, entity_status_cd varchar(3) NULL, 
-      process_id varchar(128) NULL, entity_subtype_nm varchar(128) NULL, entity_type_nm varchar(128) NULL, last_modified_by_usernm varchar(128) NULL, 
+      asset_locked_dttm timestamp NULL, expired_dttm timestamp NULL, recycled_dttm timestamp NULL, load_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, download_disabled_dttm timestamp NULL, created_dttm timestamp NULL, folder_id varchar(128) NULL, 
+      folder_desc varchar(1332) NULL, external_sharing_error_msg varchar(1024) NULL, entity_table_nm varchar(128) NULL, download_disabled_by_usernm varchar(128) NULL, 
+      asset_source_type varchar(128) NULL, asset_source_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, asset_owner_usernm varchar(128) NULL, 
+      entity_subtype_nm varchar(128) NULL, entity_type_usage_cd varchar(3) NULL, asset_nm varchar(128) NULL, folder_entity_status_cd varchar(3) NULL, 
+      asset_locked_by_usernm varchar(128) NULL, asset_desc varchar(1332) NULL, asset_id varchar(128) NULL, asset_process_status varchar(36) NULL, 
+      recycled_by_usernm varchar(128) NULL, public_url varchar(1024) NULL, public_link varchar(1) NULL, process_task_id varchar(128) NULL, 
+      entity_status_cd varchar(3) NULL, process_id varchar(128) NULL, entity_type_nm varchar(128) NULL, last_modified_by_usernm varchar(128) NULL, 
       folder_path varchar(1024) NULL, folder_owner_usernm varchar(128) NULL, folder_nm varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -139,9 +139,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ASSET_FOLDER_DETAILS (
-      deleted_flg char(1) NULL, folder_level int NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, 
-      created_dttm timestamp NULL, last_modified_by_usernm varchar(128) NULL, folder_owner_usernm varchar(128) NULL, folder_nm varchar(128) NULL, 
-      folder_desc varchar(1332) NULL, created_by_usernm varchar(128) NULL, entity_status_cd varchar(3) NULL, folder_id varchar(128) NULL, 
+      deleted_flg char(1) NULL, folder_level int NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, last_modified_by_usernm varchar(128) NULL, folder_owner_usernm varchar(128) NULL, folder_desc varchar(1332) NULL, 
+      entity_status_cd varchar(3) NULL, created_by_usernm varchar(128) NULL, folder_id varchar(128) NULL, folder_nm varchar(128) NULL, 
       folder_path varchar(1024) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -149,22 +149,22 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ASSET_RENDITION_DETAILS (
-      revision_no number NULL, download_cnt number NULL, rend_deleted_flg char(1) NULL, rev_deleted_flg char(1) NULL, 
-      current_revision_flg char(1) NULL, media_dpi decimal(10,2) NULL, media_depth int NULL, media_width int NULL, 
-      file_size int NULL, rend_duration int NULL, media_height int NULL, load_dttm timestamp NULL, 
-      last_modified_dttm timestamp NULL, created_dttm timestamp NULL, revision_id varchar(128) NULL, rendition_nm varchar(128) NULL, 
-      rendition_id varchar(128) NULL, rendition_generated_type_cd varchar(3) NULL, last_modified_status_cd varchar(3) NULL, last_modified_by_usernm varchar(128) NULL, 
-      file_nm varchar(128) NULL, entity_status_cd varchar(3) NULL, created_by_usernm varchar(128) NULL, asset_id varchar(128) NULL, 
-      file_format varchar(128) NULL, rendition_type_cd varchar(3) NULL, revision_comment_txt varchar(512) NULL    )) BY &database.;
+      download_cnt numeric NULL, revision_no numeric NULL, rev_deleted_flg char(1) NULL, rend_deleted_flg char(1) NULL, 
+      current_revision_flg char(1) NULL, media_dpi decimal(10,2) NULL, media_width int NULL, rend_duration int NULL, 
+      media_depth int NULL, file_size int NULL, media_height int NULL, load_dttm timestamp NULL, 
+      created_dttm timestamp NULL, last_modified_dttm timestamp NULL, revision_id varchar(128) NULL, rendition_nm varchar(128) NULL, 
+      rendition_generated_type_cd varchar(3) NULL, last_modified_status_cd varchar(3) NULL, last_modified_by_usernm varchar(128) NULL, file_nm varchar(128) NULL, 
+      entity_status_cd varchar(3) NULL, created_by_usernm varchar(128) NULL, asset_id varchar(128) NULL, file_format varchar(128) NULL, 
+      rendition_id varchar(128) NULL, rendition_type_cd varchar(3) NULL, revision_comment_txt varchar(512) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: ASSET_RENDITION_DETAILS, ASSET_RENDITION_DETAILS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ASSET_REVISION (
-      revision_no number NULL, deleted_flg char(1) NULL, current_revision_flg char(1) NULL, load_dttm timestamp NULL, 
-      created_dttm timestamp NULL, last_modified_dttm timestamp NULL, revision_id varchar(128) NULL, last_modified_by_usernm varchar(128) NULL, 
-      asset_id varchar(128) NULL, created_by_usernm varchar(128) NULL, revision_comment_txt varchar(512) NULL, entity_status_cd varchar(3) NULL
+      revision_no numeric NULL, deleted_flg char(1) NULL, current_revision_flg char(1) NULL, last_modified_dttm timestamp NULL, 
+      load_dttm timestamp NULL, created_dttm timestamp NULL, revision_id varchar(128) NULL, last_modified_by_usernm varchar(128) NULL, 
+      asset_id varchar(128) NULL, created_by_usernm varchar(128) NULL, entity_status_cd varchar(3) NULL, revision_comment_txt varchar(512) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -172,12 +172,12 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..AUDIENCE_MEMBERSHIP_CHANGE (
-      audience_change_dttm timestamp NULL, load_dttm timestamp NOT NULL, audience_change_dttm_tz timestamp NULL, identity_id varchar(36) NULL, 
+      load_dttm timestamp NOT NULL, audience_change_dttm_tz timestamp NULL, audience_change_dttm timestamp NULL, identity_id varchar(36) NULL, 
       event_id varchar(36) NOT NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, event_nm varchar(256) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..AUDIENCE_MEMBERSHIP_CHANGE MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..AUDIENCE_MEMBERSHIP_CHANGE
@@ -188,17 +188,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..BUSINESS_PROCESS_DETAILS (
-      is_start_flg char(1) NULL, is_completion_flg char(1) NULL, process_instance_no int NULL, step_order_no int NULL, 
-      process_attempt_cnt int NULL, process_exception_dttm_tz timestamp NULL, process_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      process_exception_dttm timestamp NULL, process_dttm_tz timestamp NULL, visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, 
-      process_step_nm varchar(130) NULL, process_details_sk varchar(32) NULL, event_nm varchar(256) NULL, detail_id varchar(32) NULL, 
-      attribute1_txt varchar(130) NULL, detail_id_hex varchar(32) NULL, event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, 
-      next_detail_id varchar(32) NULL, visit_id_hex varchar(32) NULL, attribute2_txt varchar(130) NULL, event_id varchar(36) NOT NULL, 
-      event_source_cd varchar(100) NULL, process_exception_txt varchar(1300) NULL, process_nm varchar(130) NULL, session_id varchar(29) NULL
+      is_start_flg char(1) NULL, is_completion_flg char(1) NULL, process_attempt_cnt int NULL, process_instance_no int NULL, 
+      step_order_no int NULL, process_exception_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, process_dttm timestamp NULL, 
+      process_dttm_tz timestamp NULL, process_exception_dttm timestamp NULL, visit_id varchar(32) NULL, process_step_nm varchar(130) NULL, 
+      process_details_sk varchar(32) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, 
+      detail_id varchar(32) NULL, attribute1_txt varchar(130) NULL, attribute2_txt varchar(130) NULL, event_designed_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, event_source_cd varchar(100) NULL, next_detail_id varchar(32) NULL, process_nm varchar(130) NULL, 
+      session_id_hex varchar(29) NULL, visit_id_hex varchar(32) NULL, process_exception_txt varchar(1300) NULL, session_id varchar(29) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..BUSINESS_PROCESS_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..BUSINESS_PROCESS_DETAILS
@@ -209,9 +209,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..CART_ACTIVITY_DETAILS (
-      displayed_cart_amt decimal(17,2) NULL, unit_price_amt decimal(17,2) NULL, displayed_cart_items_no int NULL, quantity_val int NULL, 
-      properties_map_doc varchar(4000) NULL, activity_dttm_tz timestamp NULL, activity_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      cart_activity_sk varchar(32) NULL, availability_message_txt varchar(650) NULL, activity_cd varchar(20) NULL, cart_id varchar(42) NULL, 
+      unit_price_amt decimal(17,2) NULL, displayed_cart_amt decimal(17,2) NULL, quantity_val int NULL, displayed_cart_items_no int NULL, 
+      properties_map_doc varchar(4000) NULL, activity_dttm timestamp NULL, activity_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
+      cart_activity_sk varchar(32) NULL, activity_cd varchar(20) NULL, availability_message_txt varchar(650) NULL, cart_id varchar(42) NULL, 
       visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, shipping_message_txt varchar(650) NULL, session_id_hex varchar(29) NULL, 
       session_id varchar(29) NULL, saving_message_txt varchar(650) NULL, product_sku varchar(100) NULL, product_nm varchar(130) NULL, 
       product_id varchar(130) NULL, product_group_nm varchar(130) NULL, mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, 
@@ -220,7 +220,7 @@ PROC SQL ;
       channel_nm varchar(40) NULL, cart_nm varchar(100) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CART_ACTIVITY_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CART_ACTIVITY_DETAILS
@@ -242,25 +242,25 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..CC_BUDGET_BREAKUP_CCBDGT (
-      fin_accnt_obsolete_flg char(1) NULL, fp_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fp_start_dt date NULL, 
-      fp_end_dt date NULL, cc_rldup_child_bdgt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, cc_budget_distribution decimal(17,2) NULL, 
-      cc_bdgt_budget_amt decimal(17,2) NULL, cc_bdgt_direct_invoice_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, 
-      cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_level_expense decimal(17,2) NULL, cc_rldup_total_expense decimal(17,2) NULL, cc_lvl_distribution decimal(17,2) NULL, 
-      cc_bdgt_invoiced_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, created_dttm timestamp NULL, 
-      last_modified_dttm timestamp NULL, load_dttm timestamp NULL, planning_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
+      fp_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fin_accnt_obsolete_flg char(1) NULL, fp_start_dt date NULL, 
+      fp_end_dt date NULL, cc_bdgt_amt decimal(17,2) NULL, cc_bdgt_budget_amt decimal(17,2) NULL, cc_rldup_total_expense decimal(17,2) NULL, 
+      cc_budget_distribution decimal(17,2) NULL, cc_lvl_distribution decimal(17,2) NULL, cc_bdgt_invoiced_amt decimal(17,2) NULL, cc_bdgt_direct_invoice_amt decimal(17,2) NULL, 
+      cc_rldup_child_bdgt decimal(17,2) NULL, cc_level_expense decimal(17,2) NULL, cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, 
+      cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, last_modified_dttm timestamp NULL, 
+      created_dttm timestamp NULL, load_dttm timestamp NULL, planning_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
       gen_ledger_cd varchar(128) NULL, fp_nm varchar(128) NULL, fp_id varchar(128) NULL, fp_desc varchar(1332) NULL, 
-      fp_cls_ver varchar(128) NULL, fin_accnt_desc varchar(1332) NULL, created_by_usernm varchar(128) NULL, cost_center_id varchar(128) NULL, 
-      fin_accnt_nm varchar(128) NULL, cc_owner_usernm varchar(128) NULL, cc_number varchar(128) NULL, cc_nm varchar(128) NULL, 
-      cc_desc varchar(1332) NULL, planning_nm varchar(128) NULL, cc_bdgt_budget_desc varchar(1332) NULL    )) BY &database.;
+      fp_cls_ver varchar(128) NULL, fin_accnt_nm varchar(128) NULL, fin_accnt_desc varchar(1332) NULL, created_by_usernm varchar(128) NULL, 
+      cost_center_id varchar(128) NULL, cc_owner_usernm varchar(128) NULL, cc_number varchar(128) NULL, cc_nm varchar(128) NULL, 
+      planning_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cc_bdgt_budget_desc varchar(1332) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: CC_BUDGET_BREAKUP_CCBDGT, CC_BUDGET_BREAKUP_CCBDGT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..COMMITMENT_DETAILS (
-      vendor_obsolete_flg char(1) NULL, cmtmnt_amt decimal(17,2) NULL, cmtmnt_outstanding_amt decimal(17,2) NULL, cmtmnt_overspent_amt decimal(17,2) NULL, 
-      vendor_amt decimal(17,2) NULL, cmtmnt_payment_dttm timestamp NULL, last_modified_dttm timestamp NULL, cmtmnt_created_dttm timestamp NULL, 
-      created_dttm timestamp NULL, load_dttm timestamp NULL, vendor_nm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, 
+      vendor_obsolete_flg char(1) NULL, cmtmnt_amt decimal(17,2) NULL, cmtmnt_overspent_amt decimal(17,2) NULL, cmtmnt_outstanding_amt decimal(17,2) NULL, 
+      vendor_amt decimal(17,2) NULL, load_dttm timestamp NULL, cmtmnt_payment_dttm timestamp NULL, created_dttm timestamp NULL, 
+      cmtmnt_created_dttm timestamp NULL, last_modified_dttm timestamp NULL, vendor_nm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, 
       planning_nm varchar(128) NULL, planning_currency_cd varchar(10) NULL, last_modified_usernm varchar(128) NULL, cmtmnt_status varchar(128) NULL, 
       cmtmnt_no varchar(128) NULL, cmtmnt_nm varchar(128) NULL, cmtmnt_id varchar(128) NULL, cmtmnt_closure_note varchar(1332) NULL, 
       cmtmnt_desc varchar(1332) NULL, created_by_usernm varchar(128) NULL, planning_id varchar(128) NULL, vendor_id varchar(128) NULL, 
@@ -271,55 +271,55 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..COMMITMENT_LINE_ITEMS (
-      item_alloc_unit number NULL, item_vend_alloc_unit number NULL, item_qty number NULL, vendor_obsolete_flg char(1) NULL, 
-      cc_recon_alloc_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, cc_available_amt decimal(17,2) NULL, cmtmnt_overspent_amt decimal(17,2) NULL, 
-      item_alloc_amt decimal(17,2) NULL, cmtmnt_amt decimal(17,2) NULL, cc_allocated_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, 
-      cmtmnt_outstanding_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, item_number int NULL, created_dttm timestamp NULL, 
-      cmtmnt_created_dttm timestamp NULL, cmtmnt_payment_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      vendor_number varchar(128) NULL, vendor_id varchar(128) NULL, planning_id varchar(128) NULL, planning_currency_cd varchar(10) NULL, 
-      item_nm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, fin_acc_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
-      cost_center_id varchar(128) NULL, cmtmnt_status varchar(128) NULL, cmtmnt_no varchar(128) NULL, cmtmnt_id varchar(128) NULL, 
-      cmtmnt_closure_note varchar(1332) NULL, ccat_nm varchar(128) NULL, cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, 
-      cc_owner_usernm varchar(128) NULL, cmtmnt_desc varchar(1332) NULL, cmtmnt_nm varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
-      planning_nm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, vendor_nm varchar(128) NULL    )) BY &database.;
+      item_qty numeric NULL, item_vend_alloc_unit numeric NULL, item_alloc_unit numeric NULL, vendor_obsolete_flg char(1) NULL, 
+      cc_recon_alloc_amt decimal(17,2) NULL, cmtmnt_outstanding_amt decimal(17,2) NULL, cmtmnt_overspent_amt decimal(17,2) NULL, cmtmnt_amt decimal(17,2) NULL, 
+      cc_allocated_amt decimal(17,2) NULL, cc_available_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, 
+      item_alloc_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, item_number int NULL, cmtmnt_created_dttm timestamp NULL, 
+      cmtmnt_payment_dttm timestamp NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
+      vendor_id varchar(128) NULL, vendor_number varchar(128) NULL, planning_nm varchar(128) NULL, planning_id varchar(128) NULL, 
+      planning_currency_cd varchar(10) NULL, item_nm varchar(128) NULL, fin_acc_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      cmtmnt_status varchar(128) NULL, cmtmnt_no varchar(128) NULL, cmtmnt_id varchar(128) NULL, cmtmnt_desc varchar(1332) NULL, 
+      cmtmnt_closure_note varchar(1332) NULL, cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cc_owner_usernm varchar(128) NULL, 
+      ccat_nm varchar(128) NULL, cmtmnt_nm varchar(128) NULL, cost_center_id varchar(128) NULL, gen_ledger_cd varchar(128) NULL, 
+      last_modified_usernm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, vendor_nm varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: COMMITMENT_LINE_ITEMS, COMMITMENT_LINE_ITEMS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..COMMITMENT_LINE_ITEMS_CCBDGT (
-      fp_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, vendor_obsolete_flg char(1) NULL, fp_end_dt date NULL, 
-      fp_start_dt date NULL, cc_allocated_amt decimal(17,2) NULL, cc_bdgt_budget_amt decimal(17,2) NULL, cc_recon_alloc_amt decimal(17,2) NULL, 
-      cmtmnt_outstanding_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, item_alloc_amt decimal(17,2) NULL, 
-      cc_available_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, cc_bdgt_direct_invoice_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, 
-      cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_invoiced_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, 
-      vendor_amt decimal(17,2) NULL, cmtmnt_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, item_qty int NULL, 
-      item_vend_alloc_unit int NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, item_number int NULL, item_alloc_unit int NULL, 
-      created_dttm timestamp NULL, cmtmnt_payment_dttm timestamp NULL, cmtmnt_created_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      load_dttm timestamp NULL, vendor_number varchar(128) NULL, planning_id varchar(128) NULL, item_nm varchar(128) NULL, 
-      fp_id varchar(128) NULL, cmtmnt_nm varchar(128) NULL, cmtmnt_closure_note varchar(1332) NULL, cc_owner_usernm varchar(128) NULL, 
-      cc_number varchar(128) NULL, cc_desc varchar(1332) NULL, cc_bdgt_budget_desc varchar(1332) NULL, ccat_nm varchar(128) NULL, 
-      cmtmnt_desc varchar(1332) NULL, cost_center_id varchar(128) NULL, created_by_usernm varchar(128) NULL, fp_cls_ver varchar(128) NULL, 
-      fp_nm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, vendor_id varchar(128) NULL, cc_nm varchar(128) NULL, 
-      cmtmnt_id varchar(128) NULL, cmtmnt_no varchar(128) NULL, cmtmnt_status varchar(128) NULL, fin_acc_nm varchar(128) NULL, 
-      fp_desc varchar(1332) NULL, gen_ledger_cd varchar(128) NULL, last_modified_usernm varchar(128) NULL, planning_currency_cd varchar(10) NULL, 
-      planning_nm varchar(128) NULL, vendor_nm varchar(128) NULL    )) BY &database.;
+      fp_obsolete_flg char(1) NULL, vendor_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fp_start_dt date NULL, 
+      fp_end_dt date NULL, cc_available_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cmtmnt_outstanding_amt decimal(17,2) NULL, 
+      item_vend_alloc_amt decimal(17,2) NULL, cc_allocated_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, item_alloc_amt decimal(17,2) NULL, 
+      cc_bdgt_direct_invoice_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, cmtmnt_amt decimal(17,2) NULL, 
+      cc_bdgt_budget_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, cc_bdgt_invoiced_amt decimal(17,2) NULL, cc_recon_alloc_amt decimal(17,2) NULL, 
+      cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, item_number int NULL, 
+      item_vend_alloc_unit int NULL, item_alloc_unit int NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, item_qty int NULL, 
+      cmtmnt_created_dttm timestamp NULL, cmtmnt_payment_dttm timestamp NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, vendor_number varchar(128) NULL, item_nm varchar(128) NULL, fp_nm varchar(128) NULL, 
+      cmtmnt_nm varchar(128) NULL, cmtmnt_closure_note varchar(1332) NULL, cc_owner_usernm varchar(128) NULL, cc_desc varchar(1332) NULL, 
+      cc_bdgt_budget_desc varchar(1332) NULL, cc_number varchar(128) NULL, ccat_nm varchar(128) NULL, cmtmnt_desc varchar(1332) NULL, 
+      cmtmnt_status varchar(128) NULL, cost_center_id varchar(128) NULL, fp_cls_ver varchar(128) NULL, planning_id varchar(128) NULL, 
+      planning_nm varchar(128) NULL, vendor_id varchar(128) NULL, vendor_nm varchar(128) NULL, cc_nm varchar(128) NULL, 
+      cmtmnt_id varchar(128) NULL, cmtmnt_no varchar(128) NULL, created_by_usernm varchar(128) NULL, fin_acc_nm varchar(128) NULL, 
+      fp_desc varchar(1332) NULL, fp_id varchar(128) NULL, gen_ledger_cd varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
+      planning_currency_cd varchar(10) NULL, vendor_currency_cd varchar(10) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: COMMITMENT_LINE_ITEMS_CCBDGT, COMMITMENT_LINE_ITEMS_CCBDGT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..CONTACT_HISTORY (
-      control_group_flg char(1) NULL, properties_map_doc varchar(4000) NULL, contact_dttm timestamp NULL, contact_dttm_tz timestamp NULL, 
-      load_dttm timestamp NOT NULL, task_version_id varchar(36) NULL, session_id_hex varchar(29) NULL, occurrence_id varchar(36) NULL, 
-      journey_id varchar(36) NULL, creative_id varchar(36) NULL, contact_nm varchar(256) NULL, contact_channel_nm varchar(19) NULL, 
-      aud_occurrence_id varchar(36) NULL, context_val varchar(256) NULL, event_designed_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
-      response_tracking_cd varchar(36) NULL, visit_id_hex varchar(32) NULL, audience_id varchar(36) NULL, contact_id varchar(36) NOT NULL, 
-      context_type_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, identity_id varchar(36) NULL, message_id varchar(36) NULL, 
+      control_group_flg char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, contact_dttm timestamp NULL, 
+      contact_dttm_tz timestamp NULL, session_id_hex varchar(29) NULL, occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
+      creative_id varchar(36) NULL, contact_nm varchar(256) NULL, contact_channel_nm varchar(19) NULL, aud_occurrence_id varchar(36) NULL, 
+      context_val varchar(256) NULL, event_designed_id varchar(36) NULL, message_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      task_version_id varchar(36) NULL, visit_id_hex varchar(32) NULL, audience_id varchar(36) NULL, contact_id varchar(36) NOT NULL, 
+      context_type_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
       parent_event_designed_id varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CONTACT_HISTORY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CONTACT_HISTORY
@@ -330,10 +330,10 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..CONVERSION_MILESTONE (
-      test_flg char(1) NULL, control_group_flg char(1) NULL, total_cost_amt decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, 
+      control_group_flg char(1) NULL, test_flg char(1) NULL, total_cost_amt decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, 
       conversion_milestone_dttm_tz timestamp NULL, conversion_milestone_dttm timestamp NULL, load_dttm timestamp NOT NULL, event_designed_id varchar(36) NULL, 
       creative_version_id varchar(36) NULL, context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, aud_occurrence_id varchar(36) NULL, 
-      analysis_group_id varchar(36) NULL, activity_id varchar(36) NULL, audience_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
+      activity_id varchar(36) NULL, analysis_group_id varchar(36) NULL, audience_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
       context_val varchar(256) NULL, creative_id varchar(36) NULL, detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, 
       visit_id_hex varchar(32) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
       spot_id varchar(36) NULL, session_id_hex varchar(29) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, 
@@ -343,7 +343,7 @@ PROC SQL ;
       goal_id varchar(36) NULL, event_nm varchar(256) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CONVERSION_MILESTONE MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CONVERSION_MILESTONE
@@ -354,8 +354,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..CUSTOM_EVENTS (
-      custom_revenue_amt decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, custom_event_dttm timestamp NULL, 
-      custom_event_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, 
+      custom_revenue_amt decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, custom_event_dttm_tz timestamp NULL, 
+      custom_event_dttm timestamp NULL, visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, 
       session_id varchar(29) NULL, reserved_2_txt varchar(100) NULL, reserved_1_txt varchar(100) NULL, page_id varchar(256) NULL, 
       mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, event_type_nm varchar(20) NULL, event_source_cd varchar(100) NULL, 
       event_nm varchar(256) NULL, event_key_cd varchar(100) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, 
@@ -363,7 +363,7 @@ PROC SQL ;
       custom_event_group_nm varchar(256) NULL, channel_user_id varchar(300) NULL, channel_nm varchar(40) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CUSTOM_EVENTS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CUSTOM_EVENTS
@@ -378,7 +378,7 @@ PROC SQL ;
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CUSTOM_EVENTS_EXT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..CUSTOM_EVENTS_EXT
@@ -389,14 +389,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DAILY_USAGE (
-      customer_profiles_processed_str varchar(4000) NULL, bc_subjcnt_str varchar(4000) NULL, advertising_members_cnt_str varchar(4000) NULL, api_usage_str varchar(4000) NULL, 
-      web_impr_cnt number NULL, facebook_ads_cnt number NULL, sms_frag_cnt number NULL, mobile_in_app_msg_cnt number NULL, 
-      mobile_push_cnt number NULL, mob_sesn_cnt number NULL, mob_impr_cnt number NULL, linkedin_ads_cnt number NULL, 
-      email_send_cnt number NULL, audience_usage_cnt number NULL, email_preview_cnt number NULL, dm_destinations_total_id_cnt number NULL, 
-      mai_scored_project_cnt number NULL, google_ads_cnt number NULL, outbound_api_cnt number NULL, sms_output_result_cnt number NULL, 
-      web_sesn_cnt number NULL, plan_users_cnt number NULL, sms_send_cnt number NULL, dm_destinations_total_row_cnt number NULL, 
-      db_size decimal(17,2) NULL, asset_size decimal(17,2) NULL, admin_user_cnt int NULL, sms_output_result_str varchar(4000) NULL, 
-      sms_send_str varchar(4000) NULL, sms_frag_str varchar(4000) NULL, event_day varchar(36) NOT NULL    )) BY &database.;
+      advertising_members_cnt_str varchar(4000) NULL, customer_profiles_processed_str varchar(4000) NULL, api_usage_str varchar(4000) NULL, bc_subjcnt_str varchar(4000) NULL, 
+      audience_usage_cnt numeric NULL, ae_destinations_total_row_cnt numeric NULL, mob_impr_cnt numeric NULL, web_impr_cnt numeric NULL, 
+      email_preview_cnt numeric NULL, sms_output_result_cnt numeric NULL, linkedin_ads_cnt numeric NULL, mobile_in_app_msg_cnt numeric NULL, 
+      facebook_ads_cnt numeric NULL, google_ads_cnt numeric NULL, email_send_cnt numeric NULL, sms_send_cnt numeric NULL, 
+      dm_destinations_total_row_cnt numeric NULL, plan_users_cnt numeric NULL, mob_sesn_cnt numeric NULL, ae_destinations_total_id_cnt numeric NULL, 
+      web_sesn_cnt numeric NULL, outbound_api_cnt numeric NULL, mobile_push_cnt numeric NULL, mai_scored_project_cnt numeric NULL, 
+      dm_destinations_total_id_cnt numeric NULL, sms_frag_cnt numeric NULL, db_size decimal(17,2) NULL, asset_size decimal(17,2) NULL, 
+      admin_user_cnt int NULL, sms_output_result_str varchar(4000) NULL, sms_frag_str varchar(4000) NULL, sms_send_str varchar(4000) NULL, 
+      event_day varchar(36) NOT NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DAILY_USAGE
       ADD CONSTRAINT DAILY_USAGE_pk  PRIMARY KEY (EVENT_DAY)) BY &database.;
    DISCONNECT FROM &database.;
@@ -412,7 +413,7 @@ PROC SQL ;
       detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, channel_user_id varchar(300) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DATA_VIEW_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DATA_VIEW_DETAILS
@@ -423,20 +424,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_ADV_CAMPAIGN_VISITORS (
-      ge_longitude decimal(13,6) NULL, rv_revenue decimal(17,2) NULL, ge_latitude decimal(13,6) NULL, co_conversions int NULL, 
-      page_views int NULL, average_visit_duration int NULL, visits int NULL, new_visitors int NULL, 
-      return_visitors int NULL, bouncers int NULL, session_start_dttm timestamp NULL, session_start_dttm_tz timestamp NULL, 
-      visit_dttm_tz timestamp NULL, session_complete_load_dttm timestamp NOT NULL, visit_dttm timestamp NULL, visitor_type varchar(10) NULL, 
-      visitor_id varchar(32) NULL, visit_origination_tracking_code varchar(65) NULL, visit_origination_name varchar(260) NULL, visit_origination_creative varchar(260) NULL, 
+      rv_revenue decimal(17,2) NULL, ge_latitude decimal(13,6) NULL, ge_longitude decimal(13,6) NULL, new_visitors int NULL, 
+      visits int NULL, bouncers int NULL, average_visit_duration int NULL, page_views int NULL, 
+      return_visitors int NULL, co_conversions int NULL, visit_dttm_tz timestamp NULL, visit_dttm timestamp NULL, 
+      session_complete_load_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, session_start_dttm_tz timestamp NULL, visitor_id varchar(32) NULL, 
+      visit_origination_type varchar(65) NULL, visit_origination_tracking_code varchar(65) NULL, visit_origination_placement varchar(390) NULL, visit_origination_name varchar(260) NULL, 
       visit_id varchar(32) NOT NULL, se_external_search_engine_domain varchar(215) NULL, se_external_search_engine varchar(130) NULL, se_external_search_engine_phrase varchar(1332) NULL, 
-      session_id varchar(29) NOT NULL, pl_device_operating_system varchar(78) NULL, visit_origination_placement varchar(390) NULL, landing_page_url_domain varchar(215) NULL, 
-      landing_page_url varchar(1332) NULL, visit_origination_type varchar(65) NULL, landing_page varchar(1332) NULL, ge_state_region varchar(2) NULL, 
+      session_id varchar(29) NOT NULL, pl_device_operating_system varchar(78) NULL, visit_origination_creative varchar(260) NULL, landing_page_url_domain varchar(215) NULL, 
+      landing_page_url varchar(1332) NULL, visitor_type varchar(10) NULL, landing_page varchar(1332) NULL, ge_state_region varchar(2) NULL, 
       ge_country varchar(85) NULL, ge_city varchar(390) NULL, device_type varchar(52) NULL, device_name varchar(85) NULL, 
       cu_customer_id varchar(36) NULL, br_browser_version varchar(16) NULL, br_browser_name varchar(52) NULL, bouncer varchar(12) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_ADV_CAMPAIGN_VISITORS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_ADV_CAMPAIGN_VISITORS
@@ -447,17 +448,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_BUSINESS_PROCESS (
-      processes_abandoned number NULL, processes_completed number NULL, steps number NULL, steps_completed number NULL, 
-      steps_abandoned number NULL, processes number NULL, last_step number NULL, step_count number NULL, 
-      bus_process_started_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, bus_process_started_dttm timestamp NOT NULL, session_complete_load_dttm timestamp NOT NULL, 
-      session_start_dttm_tz timestamp NULL, visitor_type varchar(10) NULL, visit_origination_type varchar(65) NULL, visit_origination_placement varchar(390) NULL, 
-      visit_origination_creative varchar(260) NULL, session_id varchar(29) NOT NULL, device_type varchar(52) NULL, cu_customer_id varchar(36) NULL, 
-      business_process_name varchar(130) NOT NULL, business_process_attribute_2 varchar(130) NULL, business_process_attribute_1 varchar(130) NULL, bouncer varchar(12) NULL, 
-      business_process_step_name varchar(130) NOT NULL, device_name varchar(85) NULL, visit_id varchar(32) NULL, visit_origination_name varchar(260) NULL, 
+      last_step numeric NULL, step_count numeric NULL, processes_completed numeric NULL, steps_completed numeric NULL, 
+      steps_abandoned numeric NULL, steps numeric NULL, processes_abandoned numeric NULL, processes numeric NULL, 
+      bus_process_started_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, session_start_dttm_tz timestamp NULL, bus_process_started_dttm_tz timestamp NULL, 
+      session_complete_load_dttm timestamp NOT NULL, visitor_type varchar(10) NULL, visit_origination_type varchar(65) NULL, visit_origination_placement varchar(390) NULL, 
+      visit_origination_creative varchar(260) NULL, session_id varchar(29) NOT NULL, device_type varchar(52) NULL, device_name varchar(85) NULL, 
+      cu_customer_id varchar(36) NULL, business_process_name varchar(130) NOT NULL, business_process_attribute_1 varchar(130) NULL, bouncer varchar(12) NULL, 
+      business_process_attribute_2 varchar(130) NULL, business_process_step_name varchar(130) NOT NULL, visit_id varchar(32) NULL, visit_origination_name varchar(260) NULL, 
       visit_origination_tracking_code varchar(65) NULL, visitor_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_BUSINESS_PROCESS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_BUSINESS_PROCESS
@@ -468,17 +469,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_CONTENT (
-      total_page_view_time number NULL, entry_pages int NULL, visits int NULL, views int NULL, 
-      active_page_view_time int NULL, bouncers int NULL, exit_pages int NULL, session_start_dttm timestamp NULL, 
-      detail_dttm timestamp NULL, detail_dttm_tz timestamp NULL, session_start_dttm_tz timestamp NULL, session_complete_load_dttm timestamp NOT NULL, 
-      visitor_type varchar(10) NULL, visitor_id varchar(32) NULL, visit_origination_type varchar(65) NULL, visit_origination_tracking_code varchar(65) NULL, 
-      visit_origination_placement varchar(390) NULL, visit_origination_creative varchar(260) NULL, session_id varchar(29) NULL, pg_page_url varchar(1332) NULL, 
-      pg_page varchar(1332) NULL, pg_domain_name varchar(215) NULL, device_name varchar(85) NULL, cu_customer_id varchar(36) NULL, 
-      class1_id varchar(650) NULL, bouncer varchar(12) NULL, class2_id varchar(650) NULL, detail_id varchar(32) NOT NULL, 
-      device_type varchar(52) NULL, visit_id varchar(32) NULL, visit_origination_name varchar(260) NULL    )) BY &database.;
+      total_page_view_time numeric NULL, active_page_view_time int NULL, exit_pages int NULL, visits int NULL, 
+      views int NULL, entry_pages int NULL, bouncers int NULL, session_complete_load_dttm timestamp NOT NULL, 
+      session_start_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, detail_dttm timestamp NULL, detail_dttm_tz timestamp NULL, 
+      visitor_type varchar(10) NULL, visitor_id varchar(32) NULL, visit_origination_type varchar(65) NULL, visit_origination_placement varchar(390) NULL, 
+      visit_origination_creative varchar(260) NULL, session_id varchar(29) NULL, pg_page_url varchar(1332) NULL, pg_domain_name varchar(215) NULL, 
+      device_name varchar(85) NULL, cu_customer_id varchar(36) NULL, class2_id varchar(650) NULL, class1_id varchar(650) NULL, 
+      bouncer varchar(12) NULL, detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, pg_page varchar(1332) NULL, 
+      visit_id varchar(32) NULL, visit_origination_name varchar(260) NULL, visit_origination_tracking_code varchar(65) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_CONTENT MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_CONTENT
@@ -489,39 +490,39 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_DOCUMENTS (
-      document_downloads int NULL, document_download_dttm timestamp NULL, session_complete_load_dttm timestamp NOT NULL, document_download_dttm_tz timestamp NULL, 
-      session_start_dttm timestamp NULL, session_start_dttm_tz timestamp NULL, visitor_type varchar(10) NULL, visitor_id varchar(32) NULL, 
+      document_downloads int NULL, session_complete_load_dttm timestamp NOT NULL, document_download_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, 
+      document_download_dttm timestamp NOT NULL, session_start_dttm_tz timestamp NULL, visitor_type varchar(10) NULL, visitor_id varchar(32) NULL, 
       visit_origination_type varchar(65) NULL, visit_origination_tracking_code varchar(65) NULL, visit_origination_name varchar(260) NULL, visit_id varchar(32) NULL, 
-      do_page_url varchar(1332) NULL, device_type varchar(52) NULL, detail_id varchar(32) NOT NULL, class2_id varchar(650) NULL, 
-      bouncer varchar(12) NULL, class1_id varchar(650) NULL, cu_customer_id varchar(36) NULL, device_name varchar(85) NULL, 
-      do_page_description varchar(1332) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL
+      session_id varchar(29) NULL, do_page_url varchar(1332) NOT NULL, device_type varchar(52) NULL, detail_id varchar(32) NOT NULL, 
+      cu_customer_id varchar(36) NULL, class2_id varchar(650) NULL, bouncer varchar(12) NULL, class1_id varchar(650) NULL, 
+      device_name varchar(85) NULL, do_page_description varchar(1332) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_DOCUMENTS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_DOCUMENTS
-      ADD CONSTRAINT DBT_DOCUMENTS_pk  PRIMARY KEY (DETAIL_ID)) BY &database.;
+      ADD CONSTRAINT DBT_DOCUMENTS_pk  PRIMARY KEY (DETAIL_ID,DOCUMENT_DOWNLOAD_DTTM,DO_PAGE_URL)) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: DBT_DOCUMENTS, DBT_DOCUMENTS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_ECOMMERCE (
-      basket_removes_revenue decimal(17,2) NULL, basket_adds_revenue decimal(17,2) NULL, product_purchase_revenues decimal(17,2) NULL, basket_adds_units int NULL, 
-      basket_adds int NULL, product_views int NULL, product_purchase_units int NULL, basket_removes_units int NULL, 
-      product_purchases int NULL, basket_removes int NULL, baskets_completed number NULL, baskets_abandoned number NULL, 
-      baskets_started number NULL, product_activity_dttm timestamp NOT NULL, product_activity_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, 
-      session_complete_load_dttm timestamp NOT NULL, session_start_dttm_tz timestamp NULL, visitor_id varchar(32) NULL, visit_origination_tracking_code varchar(65) NULL, 
-      visit_origination_name varchar(260) NULL, visit_id varchar(32) NOT NULL, product_sku varchar(100) NOT NULL, product_name varchar(130) NOT NULL, 
-      product_group_name varchar(130) NULL, device_name varchar(85) NULL, bouncer varchar(12) NULL, basket_id varchar(42) NOT NULL, 
-      cu_customer_id varchar(36) NULL, device_type varchar(52) NULL, product_id varchar(130) NOT NULL, session_id varchar(29) NULL, 
-      visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, visit_origination_type varchar(65) NULL, visitor_type varchar(10) NULL
+      product_purchase_revenues decimal(17,2) NULL, basket_adds_revenue decimal(17,2) NULL, basket_removes_revenue decimal(17,2) NULL, basket_removes int NULL, 
+      basket_adds_units int NULL, product_purchases int NULL, basket_adds int NULL, product_views int NULL, 
+      product_purchase_units int NULL, basket_removes_units int NULL, baskets_started numeric NULL, baskets_abandoned numeric NULL, 
+      baskets_completed numeric NULL, session_start_dttm timestamp NULL, product_activity_dttm timestamp NOT NULL, product_activity_dttm_tz timestamp NULL, 
+      session_start_dttm_tz timestamp NULL, session_complete_load_dttm timestamp NOT NULL, visitor_id varchar(32) NULL, visit_origination_type varchar(65) NULL, 
+      visit_origination_tracking_code varchar(65) NULL, visit_origination_name varchar(260) NULL, visit_id varchar(32) NOT NULL, product_sku varchar(100) NOT NULL, 
+      product_name varchar(130) NOT NULL, product_group_name varchar(130) NULL, device_name varchar(85) NULL, bouncer varchar(12) NULL, 
+      basket_id varchar(42) NOT NULL, cu_customer_id varchar(36) NULL, device_type varchar(52) NULL, product_id varchar(130) NOT NULL, 
+      session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, visitor_type varchar(10) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_ECOMMERCE MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_ECOMMERCE
@@ -532,16 +533,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_FORMS (
-      attempts int NULL, forms_started number NULL, forms_completed number NULL, forms_not_submitted number NULL, 
-      form_attempt_dttm timestamp NULL, session_complete_load_dttm timestamp NOT NULL, form_attempt_dttm_tz timestamp NULL, session_start_dttm_tz timestamp NULL, 
-      session_start_dttm timestamp NULL, visitor_type varchar(10) NULL, visit_origination_type varchar(65) NULL, visit_origination_placement varchar(390) NULL, 
-      visit_origination_creative varchar(260) NULL, visit_id varchar(32) NULL, session_id varchar(29) NULL, last_field varchar(325) NULL, 
-      form_nm varchar(65) NULL, device_name varchar(85) NULL, detail_id varchar(32) NOT NULL, cu_customer_id varchar(36) NULL, 
-      bouncer varchar(12) NULL, device_type varchar(52) NULL, visit_origination_name varchar(260) NULL, visit_origination_tracking_code varchar(65) NULL, 
+      attempts int NULL, forms_not_submitted numeric NULL, forms_completed numeric NULL, forms_started numeric NULL, 
+      form_attempt_dttm timestamp NULL, form_attempt_dttm_tz timestamp NULL, session_complete_load_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, 
+      session_start_dttm_tz timestamp NULL, visitor_type varchar(10) NULL, visit_origination_type varchar(65) NULL, visit_origination_placement varchar(390) NULL, 
+      visit_origination_creative varchar(260) NULL, session_id varchar(29) NULL, last_field varchar(325) NULL, form_nm varchar(65) NULL, 
+      device_type varchar(52) NULL, device_name varchar(85) NULL, detail_id varchar(32) NOT NULL, cu_customer_id varchar(36) NULL, 
+      bouncer varchar(12) NULL, visit_id varchar(32) NULL, visit_origination_name varchar(260) NULL, visit_origination_tracking_code varchar(65) NULL, 
       visitor_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_FORMS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_FORMS
@@ -552,16 +553,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_GOALS (
-      goal_revenue decimal(17,2) NULL, visits int NULL, session_complete_load_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, 
-      goal_reached_dttm_tz timestamp NULL, session_start_dttm_tz timestamp NULL, goal_reached_dttm timestamp NULL, goals number NULL, 
-      visit_origination_tracking_code varchar(65) NULL, visit_id varchar(32) NULL, device_name varchar(85) NULL, cu_customer_id varchar(36) NULL, 
-      goal_group_name varchar(130) NULL, bouncer varchar(12) NULL, session_id varchar(29) NULL, visit_origination_name varchar(260) NULL, 
-      visitor_id varchar(32) NULL, detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, goal_name varchar(260) NULL, 
+      goal_revenue decimal(17,2) NULL, visits int NULL, goal_reached_dttm timestamp NULL, session_start_dttm_tz timestamp NULL, 
+      goal_reached_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, session_complete_load_dttm timestamp NOT NULL, goals numeric NULL, 
+      visitor_id varchar(32) NULL, visit_origination_name varchar(260) NULL, goal_group_name varchar(130) NULL, cu_customer_id varchar(36) NULL, 
+      device_name varchar(85) NULL, session_id varchar(29) NULL, visit_id varchar(32) NULL, visit_origination_tracking_code varchar(65) NULL, 
+      bouncer varchar(12) NULL, detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, goal_name varchar(260) NULL, 
       visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, visit_origination_type varchar(65) NULL, visitor_type varchar(10) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_GOALS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_GOALS
@@ -572,18 +573,18 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_MEDIA_CONSUMPTION (
-      maximum_progress decimal(11,3) NOT NULL, time_viewing decimal(11,3) NULL, duration decimal(11,3) NULL, content_viewed decimal(11,3) NULL, 
-      counter int NULL, interactions_count int NOT NULL, session_complete_load_dttm timestamp NOT NULL, media_start_dttm timestamp NULL, 
-      media_start_dttm_tz timestamp NULL, session_start_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, media_section_view number NULL, 
-      views_completed number NULL, views number NULL, views_started number NULL, visitor_id varchar(32) NULL, 
-      visit_origination_name varchar(260) NULL, media_name varchar(260) NULL, device_name varchar(85) NULL, cu_customer_id varchar(36) NULL, 
-      visit_id varchar(32) NOT NULL, visit_origination_placement varchar(390) NULL, visit_origination_tracking_code varchar(65) NULL, bouncer varchar(12) NULL, 
+      maximum_progress decimal(11,3) NOT NULL, time_viewing decimal(11,3) NULL, content_viewed decimal(11,3) NULL, duration decimal(11,3) NULL, 
+      interactions_count int NOT NULL, counter int NULL, session_start_dttm_tz timestamp NULL, session_complete_load_dttm timestamp NOT NULL, 
+      media_start_dttm timestamp NULL, session_start_dttm timestamp NULL, media_start_dttm_tz timestamp NULL, views_completed numeric NULL, 
+      media_section_view numeric NULL, views numeric NULL, views_started numeric NULL, visit_origination_tracking_code varchar(65) NULL, 
+      visit_id varchar(32) NOT NULL, device_name varchar(85) NULL, cu_customer_id varchar(36) NULL, media_name varchar(260) NULL, 
+      visit_origination_name varchar(260) NULL, visit_origination_type varchar(65) NULL, visitor_id varchar(32) NULL, bouncer varchar(12) NULL, 
       detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, media_completion_rate varchar(35) NOT NULL, media_section varchar(35) NOT NULL, 
-      media_uri_txt varchar(2024) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_type varchar(65) NULL, 
+      media_uri_txt varchar(2024) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, 
       visitor_type varchar(10) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_MEDIA_CONSUMPTION MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_MEDIA_CONSUMPTION
@@ -594,16 +595,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_PROMOTIONS (
-      displays int NULL, click_throughs int NULL, promotion_shown_dttm timestamp NULL, promotion_shown_dttm_tz timestamp NULL, 
-      session_complete_load_dttm timestamp NOT NULL, session_start_dttm_tz timestamp NULL, session_start_dttm timestamp NULL, visit_origination_tracking_code varchar(65) NULL, 
-      visit_id varchar(32) NULL, cu_customer_id varchar(36) NULL, bouncer varchar(12) NULL, device_name varchar(85) NULL, 
-      promotion_creative varchar(260) NULL, promotion_name varchar(260) NULL, promotion_tracking_code varchar(65) NULL, visit_origination_name varchar(260) NULL, 
-      visitor_id varchar(32) NULL, detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, promotion_placement varchar(260) NULL, 
-      promotion_type varchar(65) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, 
+      click_throughs int NULL, displays int NULL, session_start_dttm timestamp NULL, promotion_shown_dttm_tz timestamp NULL, 
+      session_complete_load_dttm timestamp NOT NULL, session_start_dttm_tz timestamp NULL, promotion_shown_dttm timestamp NULL, visitor_id varchar(32) NULL, 
+      visit_origination_name varchar(260) NULL, promotion_tracking_code varchar(65) NULL, promotion_name varchar(260) NULL, device_name varchar(85) NULL, 
+      bouncer varchar(12) NULL, cu_customer_id varchar(36) NULL, promotion_type varchar(65) NULL, visit_id varchar(32) NULL, 
+      visit_origination_tracking_code varchar(65) NULL, detail_id varchar(32) NOT NULL, device_type varchar(52) NULL, promotion_creative varchar(260) NULL, 
+      promotion_placement varchar(260) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, 
       visit_origination_type varchar(65) NULL, visitor_type varchar(10) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_PROMOTIONS MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_PROMOTIONS
@@ -614,17 +615,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DBT_SEARCH (
-      searches int NULL, visits int NULL, search_unknown_results int NULL, search_returned_results int NULL, 
-      search_no_results_returned int NULL, num_pages_viewed_afterwards int NULL, num_additional_searches int NULL, exit_pages int NULL, 
-      session_start_dttm_tz timestamp NULL, search_results_dttm timestamp NULL, session_complete_load_dttm timestamp NOT NULL, search_results_dttm_tz timestamp NULL, 
-      session_start_dttm timestamp NULL, visit_origination_tracking_code varchar(65) NULL, visit_id varchar(32) NULL, device_type varchar(52) NULL, 
-      detail_id varchar(32) NOT NULL, bouncer varchar(12) NULL, cu_customer_id varchar(36) NULL, internal_search_term varchar(128) NULL, 
-      visit_origination_name varchar(260) NULL, visit_origination_placement varchar(390) NULL, visitor_id varchar(32) NULL, device_name varchar(85) NULL, 
-      search_name varchar(42) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_type varchar(65) NULL, 
-      visitor_type varchar(10) NULL    )) BY &database.;
+      exit_pages int NULL, search_returned_results int NULL, searches int NULL, visits int NULL, 
+      search_no_results_returned int NULL, search_unknown_results int NULL, num_pages_viewed_afterwards int NULL, num_additional_searches int NULL, 
+      session_complete_load_dttm timestamp NOT NULL, search_results_dttm timestamp NULL, search_results_dttm_tz timestamp NULL, session_start_dttm_tz timestamp NULL, 
+      session_start_dttm timestamp NULL, visitor_id varchar(32) NULL, visit_origination_name varchar(260) NULL, internal_search_term varchar(128) NULL, 
+      device_type varchar(52) NULL, detail_id varchar(32) NOT NULL, bouncer varchar(12) NULL, search_name varchar(42) NULL, 
+      visit_id varchar(32) NULL, visit_origination_tracking_code varchar(65) NULL, visitor_type varchar(10) NULL, cu_customer_id varchar(36) NULL, 
+      device_name varchar(85) NULL, session_id varchar(29) NULL, visit_origination_creative varchar(260) NULL, visit_origination_placement varchar(390) NULL, 
+      visit_origination_type varchar(65) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_SEARCH MODIFY
       PARTITION BY RANGE( session_complete_load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DBT_SEARCH
@@ -635,8 +636,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DECISION_EXECUTION (
-      input_json varchar(4000) NULL, output_json varchar(4000) NULL, execution_dttm timestamp NULL, environment varchar(256) NULL, 
-      hostname varchar(1000) NULL, decision_id varchar(36) NULL, event_nm varchar(256) NULL, execution_id varchar(36) NOT NULL, 
+      input_json varchar(4000) NULL, output_json varchar(4000) NULL, execution_dttm timestamp NULL, hostname varchar(1000) NULL, 
+      environment varchar(256) NULL, decision_id varchar(36) NULL, event_nm varchar(256) NULL, execution_id varchar(36) NOT NULL, 
       image_url varchar(1000) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DECISION_EXECUTION
       ADD CONSTRAINT DECISION_EXECUTION_pk  PRIMARY KEY (EXECUTION_ID)) BY &database.;
@@ -646,15 +647,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DIRECT_CONTACT (
-      control_group_flg char(1) NULL, control_active_flg char(1) NULL, properties_map_doc varchar(4000) NULL, direct_contact_dttm timestamp NULL, 
-      direct_contact_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, segment_id varchar(36) NULL, message_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, event_designed_id varchar(36) NULL, 
-      identity_type_nm varchar(36) NULL, task_version_id varchar(36) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, 
-      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      task_id varchar(36) NULL    )) BY &database.;
+      control_group_flg char(1) NULL, control_active_flg char(1) NULL, properties_map_doc varchar(4000) NULL, direct_contact_dttm_tz timestamp NULL, 
+      load_dttm timestamp NOT NULL, direct_contact_dttm timestamp NULL, segment_id varchar(36) NULL, message_id varchar(36) NULL, 
+      identity_type_nm varchar(36) NULL, event_designed_id varchar(36) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, 
+      event_nm varchar(256) NULL, journey_occurence_id varchar(36) NULL, task_version_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
+      context_val varchar(256) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_id varchar(36) NULL, 
+      occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DIRECT_CONTACT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DIRECT_CONTACT
@@ -666,13 +667,13 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..DOCUMENT_DETAILS (
       link_event_dttm timestamp NULL, link_event_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, 
-      session_id varchar(29) NULL, link_id varchar(1332) NULL, event_source_cd varchar(100) NULL, detail_id varchar(32) NULL, 
-      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, link_name varchar(1332) NULL, link_selector_path varchar(1332) NULL, 
-      uri_txt varchar(1332) NULL, alt_txt varchar(1332) NULL, detail_id_hex varchar(32) NULL, event_key_cd varchar(100) NULL, 
+      session_id varchar(29) NULL, link_name varchar(1332) NULL, link_id varchar(1332) NULL, event_source_cd varchar(100) NULL, 
+      detail_id varchar(32) NULL, alt_txt varchar(1332) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, 
+      link_selector_path varchar(1332) NULL, uri_txt varchar(1332) NULL, detail_id_hex varchar(32) NULL, event_key_cd varchar(100) NULL, 
       session_id_hex varchar(29) NULL, visit_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DOCUMENT_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..DOCUMENT_DETAILS
@@ -685,15 +686,15 @@ PROC SQL ;
    EXECUTE (CREATE TABLE &dbschema..EMAIL_BOUNCE (
       test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_bounce_dttm timestamp NULL, email_bounce_dttm_tz timestamp NULL, 
       load_dttm timestamp NOT NULL, task_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, event_nm varchar(256) NULL, context_type_nm varchar(256) NULL, 
-      bounce_class_cd varchar(5) NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
-      event_designed_id varchar(36) NULL, imprint_id varchar(36) NULL, reason_txt varchar(1000) NULL, recipient_domain_nm varchar(100) NULL, 
-      segment_id varchar(36) NULL, subject_line_txt varchar(256) NULL, task_version_id varchar(36) NULL, analysis_group_id varchar(36) NULL, 
-      channel_user_id varchar(300) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      program_id varchar(50) NULL, raw_reason_txt varchar(1000) NULL    )) BY &database.;
+      reason_txt varchar(1000) NULL, journey_occurrence_id varchar(36) NULL, imprint_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      context_type_nm varchar(256) NULL, bounce_class_cd varchar(5) NULL, aud_occurrence_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
+      event_designed_id varchar(36) NULL, occurrence_id varchar(36) NULL, segment_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
+      task_version_id varchar(36) NULL, analysis_group_id varchar(36) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_id varchar(36) NULL, program_id varchar(50) NULL, 
+      raw_reason_txt varchar(1000) NULL, recipient_domain_nm varchar(100) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_BOUNCE MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_BOUNCE
@@ -704,20 +705,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_CLICK (
-      click_tracking_flg char(1) NULL, is_mobile_flg char(1) NULL, open_tracking_flg char(1) NULL, test_flg char(1) NULL, 
-      properties_map_doc varchar(4000) NULL, email_click_dttm timestamp NULL, email_click_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      platform_desc varchar(78) NULL, occurrence_id varchar(36) NULL, mailbox_provider_nm varchar(100) NULL, link_tracking_label_txt varchar(256) NULL, 
-      link_tracking_group_txt varchar(256) NULL, journey_id varchar(36) NULL, imprint_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      event_designed_id varchar(36) NULL, context_val varchar(256) NULL, audience_id varchar(36) NULL, analysis_group_id varchar(36) NULL, 
-      agent_family_nm varchar(100) NULL, aud_occurrence_id varchar(36) NULL, channel_user_id varchar(300) NULL, context_type_nm varchar(256) NULL, 
-      device_nm varchar(85) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
-      link_tracking_id varchar(4) NULL, manufacturer_nm varchar(75) NULL, platform_version varchar(25) NULL, user_agent_nm varchar(512) NULL, 
-      uri_txt varchar(1332) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
-      segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, recipient_domain_nm varchar(100) NULL, 
-      program_id varchar(50) NULL    )) BY &database.;
+      test_flg char(1) NULL, click_tracking_flg char(1) NULL, open_tracking_flg char(1) NULL, is_mobile_flg char(1) NULL, 
+      properties_map_doc varchar(4000) NULL, email_click_dttm timestamp NULL, load_dttm timestamp NOT NULL, email_click_dttm_tz timestamp NULL, 
+      mailbox_provider_nm varchar(100) NULL, link_tracking_label_txt varchar(256) NULL, link_tracking_group_txt varchar(256) NULL, journey_id varchar(36) NULL, 
+      imprint_id varchar(36) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, context_val varchar(256) NULL, 
+      audience_id varchar(36) NULL, analysis_group_id varchar(36) NULL, agent_family_nm varchar(100) NULL, aud_occurrence_id varchar(36) NULL, 
+      channel_user_id varchar(300) NULL, context_type_nm varchar(256) NULL, device_nm varchar(85) NULL, event_id varchar(36) NOT NULL, 
+      identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, link_tracking_id varchar(4) NULL, manufacturer_nm varchar(75) NULL, 
+      user_agent_nm varchar(512) NULL, uri_txt varchar(1332) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
+      subject_line_txt varchar(256) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      recipient_domain_nm varchar(100) NULL, program_id varchar(50) NULL, platform_version varchar(25) NULL, platform_desc varchar(78) NULL, 
+      occurrence_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_CLICK MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_CLICK
@@ -737,7 +738,7 @@ PROC SQL ;
       audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, analysis_group_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_COMPLAINT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_COMPLAINT
@@ -748,9 +749,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_OPEN (
-      test_flg char(1) NULL, prefetched_flg char(1) NULL, is_mobile_flg char(1) NULL, click_tracking_flg char(1) NULL, 
-      open_tracking_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_open_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      email_open_dttm timestamp NULL, user_agent_nm varchar(512) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
+      is_mobile_flg char(1) NULL, open_tracking_flg char(1) NULL, test_flg char(1) NULL, click_tracking_flg char(1) NULL, 
+      prefetched_flg char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, email_open_dttm timestamp NULL, 
+      email_open_dttm_tz timestamp NULL, user_agent_nm varchar(512) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
       subject_line_txt varchar(256) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
       recipient_domain_nm varchar(100) NULL, program_id varchar(50) NULL, platform_version varchar(25) NULL, platform_desc varchar(78) NULL, 
       occurrence_id varchar(36) NULL, manufacturer_nm varchar(75) NULL, mailbox_provider_nm varchar(100) NULL, journey_occurrence_id varchar(36) NULL, 
@@ -760,7 +761,7 @@ PROC SQL ;
       analysis_group_id varchar(36) NULL, agent_family_nm varchar(100) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPEN MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPEN
@@ -771,8 +772,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_OPTOUT (
-      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, email_optout_dttm_tz timestamp NULL, 
-      email_optout_dttm timestamp NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
+      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_optout_dttm_tz timestamp NULL, email_optout_dttm timestamp NULL, 
+      load_dttm timestamp NOT NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
       segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, recipient_domain_nm varchar(100) NULL, 
       program_id varchar(50) NULL, optout_type_nm varchar(50) NULL, occurrence_id varchar(36) NULL, link_tracking_label_txt varchar(256) NULL, 
       link_tracking_id varchar(4) NULL, link_tracking_group_txt varchar(256) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
@@ -781,7 +782,7 @@ PROC SQL ;
       audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, analysis_group_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPTOUT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPTOUT
@@ -802,7 +803,7 @@ PROC SQL ;
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPTOUT_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_OPTOUT_DETAILS
@@ -813,8 +814,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_REPLY (
-      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, email_reply_dttm timestamp NULL, 
-      email_reply_dttm_tz timestamp NULL, uri_txt varchar(1332) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
+      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_reply_dttm timestamp NULL, email_reply_dttm_tz timestamp NULL, 
+      load_dttm timestamp NOT NULL, uri_txt varchar(1332) NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
       subject_line_txt varchar(256) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
       recipient_domain_nm varchar(100) NULL, program_id varchar(50) NULL, occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
       journey_id varchar(36) NULL, imprint_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
@@ -823,7 +824,7 @@ PROC SQL ;
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_REPLY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_REPLY
@@ -834,17 +835,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_SEND (
-      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_send_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      email_send_dttm_tz timestamp NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
-      segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, recipient_domain_nm varchar(100) NULL, 
-      program_id varchar(50) NULL, occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      imprint_url_txt varchar(1332) NULL, imprint_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, email_send_agent_name varchar(128) NULL, context_val varchar(256) NULL, 
-      context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, 
-      analysis_group_id varchar(36) NULL    )) BY &database.;
+      test_flg char(1) NULL, tracking_disabled char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, 
+      email_send_dttm_tz timestamp NULL, email_send_dttm timestamp NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
+      subject_line_txt varchar(256) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      recipient_domain_nm varchar(100) NULL, program_id varchar(50) NULL, optout_shortcode varchar(16) NULL, occurrence_id varchar(36) NULL, 
+      journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, imprint_url_txt varchar(1332) NULL, imprint_id varchar(36) NULL, 
+      identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, 
+      email_send_agent_name varchar(128) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, analysis_group_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_SEND MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_SEND
@@ -855,7 +856,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EMAIL_VIEW (
-      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, email_view_dttm_tz timestamp NULL, 
+      test_flg char(1) NULL, properties_map_doc varchar(4000) NULL, email_view_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
       email_view_dttm timestamp NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, subject_line_txt varchar(256) NULL, 
       segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, recipient_domain_nm varchar(100) NULL, 
       program_id varchar(50) NULL, occurrence_id varchar(36) NULL, link_tracking_label_txt varchar(256) NULL, link_tracking_id varchar(4) NULL, 
@@ -865,7 +866,7 @@ PROC SQL ;
       aud_occurrence_id varchar(36) NULL, analysis_group_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_VIEW MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EMAIL_VIEW
@@ -887,13 +888,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..EXTERNAL_EVENT (
-      properties_map_doc varchar(4000) NULL, external_event_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, external_event_dttm timestamp NULL, 
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, external_event_dttm_tz timestamp NULL, external_event_dttm timestamp NULL, 
       response_tracking_cd varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, 
       event_designed_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
       channel_nm varchar(40) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EXTERNAL_EVENT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..EXTERNAL_EVENT
@@ -904,14 +905,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..FISCAL_CC_BUDGET (
-      fp_obsolete_flg char(1) NULL, fin_accnt_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fp_end_dt date NULL, 
-      fp_start_dt date NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_bdgt_invoiced_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, 
-      cc_bdgt_amt decimal(17,2) NULL, cc_bdgt_budget_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, cc_bdgt_direct_invoice_amt decimal(17,2) NULL, 
-      cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, created_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      load_dttm timestamp NULL, last_modified_usernm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, fp_id varchar(128) NULL, 
+      fp_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fin_accnt_obsolete_flg char(1) NULL, fp_start_dt date NULL, 
+      fp_end_dt date NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, 
+      cc_bdgt_budget_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_bdgt_direct_invoice_amt decimal(17,2) NULL, cc_bdgt_invoiced_amt decimal(17,2) NULL, 
+      cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_cnt int NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, last_modified_usernm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, fp_id varchar(128) NULL, 
       fp_desc varchar(1332) NULL, fp_cls_ver varchar(128) NULL, fin_accnt_desc varchar(1332) NULL, created_by_usernm varchar(128) NULL, 
-      cc_owner_usernm varchar(128) NULL, cost_center_id varchar(128) NULL, cc_number varchar(128) NULL, fin_accnt_nm varchar(128) NULL, 
-      fp_nm varchar(128) NULL, cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cc_bdgt_budget_desc varchar(1332) NULL
+      cc_owner_usernm varchar(128) NULL, cc_number varchar(128) NULL, cost_center_id varchar(128) NULL, cc_nm varchar(128) NULL, 
+      cc_desc varchar(1332) NULL, fin_accnt_nm varchar(128) NULL, fp_nm varchar(128) NULL, cc_bdgt_budget_desc varchar(1332) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -919,15 +920,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..FORM_DETAILS (
-      submit_flg char(1) NULL, change_index_no int NULL, attempt_index_cnt int NULL, form_field_detail_dttm timestamp NULL, 
-      form_field_detail_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, session_id varchar(29) NULL, 
-      identity_id varchar(36) NULL, form_nm varchar(65) NULL, form_field_value varchar(2600) NULL, form_field_id varchar(325) NULL, 
-      event_key_cd varchar(100) NULL, event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, 
-      attempt_status_cd varchar(42) NULL, event_source_cd varchar(100) NULL, form_field_nm varchar(325) NULL, session_id_hex varchar(29) NULL, 
+      submit_flg char(1) NULL, attempt_index_cnt int NULL, change_index_no int NULL, load_dttm timestamp NOT NULL, 
+      form_field_detail_dttm timestamp NULL, form_field_detail_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, session_id varchar(29) NULL, 
+      identity_id varchar(36) NULL, form_field_value varchar(2600) NULL, form_field_id varchar(325) NULL, event_source_cd varchar(100) NULL, 
+      event_key_cd varchar(100) NULL, event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, attempt_status_cd varchar(42) NULL, 
+      detail_id varchar(32) NULL, form_field_nm varchar(325) NULL, form_nm varchar(65) NULL, session_id_hex varchar(29) NULL, 
       visit_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..FORM_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..FORM_DETAILS
@@ -948,7 +949,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IDENTITY_ATTRIBUTES (
-      entrytime timestamp NOT NULL, processed_dttm timestamp NULL, user_identifier_val varchar(256) NOT NULL, identity_id varchar(36) NULL, 
+      processed_dttm timestamp NULL, entrytime timestamp NOT NULL, user_identifier_val varchar(256) NOT NULL, identity_id varchar(36) NULL, 
       identifier_type_id varchar(36) NOT NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IDENTITY_ATTRIBUTES
       ADD CONSTRAINT IDENTITY_ATTRIBUTES_pk  PRIMARY KEY (ENTRYTIME,IDENTIFIER_TYPE_ID,USER_IDENTIFIER_VAL)) BY &database.;
@@ -958,7 +959,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IDENTITY_MAP (
-      entrytime timestamp NULL, processed_dttm timestamp NULL, target_identity_id varchar(36) NULL, source_identity_id varchar(36) NOT NULL
+      processed_dttm timestamp NULL, entrytime timestamp NULL, target_identity_id varchar(36) NULL, source_identity_id varchar(36) NOT NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IDENTITY_MAP
       ADD CONSTRAINT IDENTITY_MAP_pk  PRIMARY KEY (SOURCE_IDENTITY_ID)) BY &database.;
@@ -969,19 +970,19 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IMPRESSION_DELIVERED (
       control_group_flg char(1) NULL, product_qty_no int NULL, properties_map_doc varchar(4000) NULL, impression_delivered_dttm_tz timestamp NULL, 
-      impression_delivered_dttm timestamp NULL, load_dttm timestamp NOT NULL, task_version_id varchar(36) NULL, task_id varchar(36) NULL, 
-      spot_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, reserved_1_txt varchar(100) NULL, 
-      rec_group_id varchar(3) NULL, product_sku_no varchar(100) NULL, product_nm varchar(128) NULL, mobile_app_id varchar(40) NULL, 
-      message_version_id varchar(36) NULL, message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, 
-      detail_id_hex varchar(32) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, 
-      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, 
-      creative_version_id varchar(36) NULL, event_key_cd varchar(100) NULL, event_source_cd varchar(100) NULL, product_id varchar(130) NULL, 
-      request_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, session_id_hex varchar(29) NULL, 
+      load_dttm timestamp NOT NULL, impression_delivered_dttm timestamp NULL, task_version_id varchar(36) NULL, spot_id varchar(36) NULL, 
+      segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, reserved_1_txt varchar(100) NULL, rec_group_id varchar(3) NULL, 
+      product_sku_no varchar(100) NULL, product_nm varchar(128) NULL, product_id varchar(130) NULL, mobile_app_id varchar(40) NULL, 
+      message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, creative_version_id varchar(36) NULL, 
+      creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, event_designed_id varchar(36) NULL, 
+      event_key_cd varchar(100) NULL, event_source_cd varchar(100) NULL, message_version_id varchar(36) NULL, request_id varchar(36) NULL, 
+      reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, session_id_hex varchar(29) NULL, task_id varchar(36) NULL, 
       visit_id_hex varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IMPRESSION_DELIVERED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IMPRESSION_DELIVERED
@@ -992,20 +993,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IMPRESSION_SPOT_VIEWABLE (
-      control_group_flg char(1) NULL, product_qty_no int NULL, properties_map_doc varchar(4000) NULL, impression_viewable_dttm_tz timestamp NULL, 
-      impression_viewable_dttm timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, task_version_id varchar(36) NULL, 
-      task_id varchar(36) NULL, session_id_hex varchar(29) NULL, segment_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
-      request_id varchar(36) NULL, rec_group_id varchar(3) NULL, product_id varchar(128) NULL, mobile_app_id varchar(40) NULL, 
-      message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, 
-      channel_user_id varchar(300) NULL, audience_id varchar(36) NULL, analysis_group_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, 
-      channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, creative_version_id varchar(36) NULL, event_designed_id varchar(36) NULL, 
-      event_key_cd varchar(100) NULL, event_source_cd varchar(100) NULL, journey_id varchar(36) NULL, message_version_id varchar(36) NULL, 
-      occurrence_id varchar(36) NULL, product_nm varchar(128) NULL, product_sku_no varchar(100) NULL, reserved_1_txt varchar(100) NULL, 
-      response_tracking_cd varchar(36) NULL, segment_version_id varchar(36) NULL, spot_id varchar(36) NULL    )) BY &database.;
+      control_group_flg char(1) NULL, product_qty_no int NULL, properties_map_doc varchar(4000) NULL, impression_viewable_dttm timestamp NULL, 
+      impression_viewable_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, task_id varchar(36) NULL, 
+      session_id_hex varchar(29) NULL, segment_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, request_id varchar(36) NULL, 
+      product_id varchar(128) NULL, mobile_app_id varchar(40) NULL, message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
+      identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, 
+      creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, analysis_group_id varchar(36) NULL, channel_nm varchar(40) NULL, 
+      creative_version_id varchar(36) NULL, event_designed_id varchar(36) NULL, event_key_cd varchar(100) NULL, event_source_cd varchar(100) NULL, 
+      journey_id varchar(36) NULL, message_version_id varchar(36) NULL, occurrence_id varchar(36) NULL, product_nm varchar(128) NULL, 
+      product_sku_no varchar(100) NULL, rec_group_id varchar(3) NULL, reserved_1_txt varchar(100) NULL, response_tracking_cd varchar(36) NULL, 
+      segment_version_id varchar(36) NULL, spot_id varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IMPRESSION_SPOT_VIEWABLE MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IMPRESSION_SPOT_VIEWABLE
@@ -1017,12 +1018,12 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..INVOICE_DETAILS (
       vendor_obsolete_flg char(1) NULL, invoice_amt decimal(17,2) NULL, reconcile_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, 
-      payment_dttm timestamp NULL, created_dttm timestamp NULL, invoice_created_dttm timestamp NULL, invoice_reconciled_dttm timestamp NULL, 
-      load_dttm timestamp NULL, last_modified_dttm timestamp NULL, vendor_nm varchar(128) NULL, vendor_id varchar(128) NULL, 
-      vendor_desc varchar(1332) NULL, planning_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, invoice_status varchar(64) NULL, 
-      invoice_number varchar(128) NULL, invoice_nm varchar(128) NULL, invoice_id varchar(128) NULL, invoice_desc varchar(1332) NULL, 
-      cmtmnt_nm varchar(128) NULL, cmtmnt_id varchar(128) NULL, created_by_usernm varchar(128) NULL, plan_currency_cd varchar(10) NULL, 
-      planning_nm varchar(128) NULL, reconcile_note varchar(1332) NULL, vendor_currency_cd varchar(10) NULL, vendor_number varchar(128) NULL
+      payment_dttm timestamp NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, invoice_created_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, invoice_reconciled_dttm timestamp NULL, vendor_nm varchar(128) NULL, vendor_desc varchar(1332) NULL, 
+      vendor_currency_cd varchar(10) NULL, planning_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, invoice_status varchar(64) NULL, 
+      invoice_number varchar(128) NULL, invoice_nm varchar(128) NULL, invoice_id varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      cmtmnt_nm varchar(128) NULL, cmtmnt_id varchar(128) NULL, invoice_desc varchar(1332) NULL, plan_currency_cd varchar(10) NULL, 
+      planning_nm varchar(128) NULL, reconcile_note varchar(1332) NULL, vendor_id varchar(128) NULL, vendor_number varchar(128) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1030,40 +1031,40 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..INVOICE_LINE_ITEMS (
-      item_vend_alloc_unit number NULL, item_qty number NULL, item_alloc_unit number NULL, vendor_obsolete_flg char(1) NULL, 
-      invoice_amt decimal(17,2) NULL, cc_allocated_amt decimal(17,2) NULL, item_alloc_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, 
-      item_vend_alloc_amt decimal(17,2) NULL, reconcile_amt decimal(17,2) NULL, cc_available_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, 
-      cc_recon_alloc_amt decimal(17,2) NULL, item_number int NULL, invoice_created_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      created_dttm timestamp NULL, payment_dttm timestamp NULL, load_dttm timestamp NULL, invoice_reconciled_dttm timestamp NULL, 
-      vendor_number varchar(128) NULL, vendor_id varchar(128) NULL, vendor_currency_cd varchar(10) NULL, reconcile_note varchar(1332) NULL, 
-      planning_nm varchar(128) NULL, plan_currency_cd varchar(10) NULL, item_nm varchar(128) NULL, invoice_nm varchar(128) NULL, 
-      invoice_desc varchar(1332) NULL, fin_acc_nm varchar(128) NULL, cost_center_id varchar(128) NULL, cmtmnt_id varchar(128) NULL, 
-      cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cc_owner_usernm varchar(128) NULL, ccat_nm varchar(128) NULL, 
-      cmtmnt_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, fin_acc_ccat_nm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, 
-      invoice_id varchar(128) NULL, invoice_number varchar(128) NULL, invoice_status varchar(64) NULL, last_modified_usernm varchar(128) NULL, 
-      planning_id varchar(128) NULL, vendor_desc varchar(1332) NULL, vendor_nm varchar(128) NULL    )) BY &database.;
+      item_alloc_unit numeric NULL, item_qty numeric NULL, item_vend_alloc_unit numeric NULL, vendor_obsolete_flg char(1) NULL, 
+      cc_allocated_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, invoice_amt decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, 
+      cc_recon_alloc_amt decimal(17,2) NULL, reconcile_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, item_alloc_amt decimal(17,2) NULL, 
+      cc_available_amt decimal(17,2) NULL, item_number int NULL, invoice_reconciled_dttm timestamp NULL, created_dttm timestamp NULL, 
+      invoice_created_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, payment_dttm timestamp NULL, 
+      vendor_number varchar(128) NULL, vendor_nm varchar(128) NULL, vendor_id varchar(128) NULL, vendor_currency_cd varchar(10) NULL, 
+      reconcile_note varchar(1332) NULL, planning_nm varchar(128) NULL, plan_currency_cd varchar(10) NULL, item_nm varchar(128) NULL, 
+      invoice_status varchar(64) NULL, invoice_nm varchar(128) NULL, invoice_desc varchar(1332) NULL, fin_acc_nm varchar(128) NULL, 
+      cost_center_id varchar(128) NULL, cmtmnt_id varchar(128) NULL, cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, 
+      cc_owner_usernm varchar(128) NULL, ccat_nm varchar(128) NULL, cmtmnt_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      fin_acc_ccat_nm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, invoice_id varchar(128) NULL, invoice_number varchar(128) NULL, 
+      last_modified_usernm varchar(128) NULL, planning_id varchar(128) NULL, vendor_desc varchar(1332) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: INVOICE_LINE_ITEMS, INVOICE_LINE_ITEMS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..INVOICE_LINE_ITEMS_CCBDGT (
-      cc_obsolete_flg char(1) NULL, fp_obsolete_flg char(1) NULL, vendor_obsolete_flg char(1) NULL, fp_end_dt date NULL, 
-      fp_start_dt date NULL, cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_allocated_amt decimal(17,2) NULL, 
-      cc_recon_alloc_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, 
-      cc_bdgt_direct_invoice_amt decimal(17,2) NULL, cc_bdgt_budget_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, 
-      cc_bdgt_invoiced_amt decimal(17,2) NULL, invoice_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, reconcile_amt decimal(17,2) NULL, 
-      item_alloc_amt decimal(17,2) NULL, cc_available_amt decimal(17,2) NULL, item_vend_alloc_unit int NULL, item_alloc_unit int NULL, 
-      cc_bdgt_cmtmnt_invoice_cnt int NULL, item_qty int NULL, item_number int NULL, invoice_reconciled_dttm timestamp NULL, 
-      invoice_created_dttm timestamp NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, payment_dttm timestamp NULL, 
-      last_modified_dttm timestamp NULL, vendor_number varchar(128) NULL, vendor_currency_cd varchar(10) NULL, planning_nm varchar(128) NULL, 
-      item_nm varchar(128) NULL, invoice_desc varchar(1332) NULL, fin_acc_ccat_nm varchar(128) NULL, fp_cls_ver varchar(128) NULL, 
-      fp_nm varchar(128) NULL, invoice_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
-      cmtmnt_nm varchar(128) NULL, plan_currency_cd varchar(10) NULL, reconcile_note varchar(1332) NULL, vendor_id varchar(128) NULL, 
-      ccat_nm varchar(128) NULL, cc_owner_usernm varchar(128) NULL, cc_number varchar(128) NULL, cc_desc varchar(1332) NULL, 
+      vendor_obsolete_flg char(1) NULL, cc_obsolete_flg char(1) NULL, fp_obsolete_flg char(1) NULL, fp_end_dt date NULL, 
+      fp_start_dt date NULL, item_alloc_amt decimal(17,2) NULL, cc_bdgt_budget_amt decimal(17,2) NULL, cc_available_amt decimal(17,2) NULL, 
+      cc_bdgt_direct_invoice_amt decimal(17,2) NULL, invoice_amt decimal(17,2) NULL, cc_bdgt_committed_amt decimal(17,2) NULL, cc_bdgt_amt decimal(17,2) NULL, 
+      cc_bdgt_invoiced_amt decimal(17,2) NULL, item_vend_alloc_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_outstanding_amt decimal(17,2) NULL, cc_allocated_amt decimal(17,2) NULL, 
+      cc_bdgt_cmtmnt_overspent_amt decimal(17,2) NULL, cc_bdgt_cmtmnt_invoice_amt decimal(17,2) NULL, item_rate decimal(17,2) NULL, vendor_amt decimal(17,2) NULL, 
+      reconcile_amt decimal(17,2) NULL, cc_recon_alloc_amt decimal(17,2) NULL, item_alloc_unit int NULL, item_vend_alloc_unit int NULL, 
+      cc_bdgt_cmtmnt_invoice_cnt int NULL, item_qty int NULL, item_number int NULL, last_modified_dttm timestamp NULL, 
+      invoice_created_dttm timestamp NULL, invoice_reconciled_dttm timestamp NULL, payment_dttm timestamp NULL, load_dttm timestamp NULL, 
+      created_dttm timestamp NULL, vendor_id varchar(128) NULL, reconcile_note varchar(1332) NULL, plan_currency_cd varchar(10) NULL, 
+      item_nm varchar(128) NULL, invoice_number varchar(128) NULL, invoice_nm varchar(128) NULL, fp_nm varchar(128) NULL, 
+      fp_cls_ver varchar(128) NULL, created_by_usernm varchar(128) NULL, cmtmnt_nm varchar(128) NULL, fin_acc_ccat_nm varchar(128) NULL, 
+      invoice_desc varchar(1332) NULL, ccat_nm varchar(128) NULL, cc_owner_usernm varchar(128) NULL, planning_nm varchar(128) NULL, 
+      vendor_currency_cd varchar(10) NULL, vendor_number varchar(128) NULL, cc_number varchar(128) NULL, cc_desc varchar(1332) NULL, 
       cc_bdgt_budget_desc varchar(1332) NULL, cc_nm varchar(128) NULL, cmtmnt_id varchar(128) NULL, cost_center_id varchar(128) NULL, 
       fin_acc_nm varchar(128) NULL, fp_desc varchar(1332) NULL, fp_id varchar(128) NULL, gen_ledger_cd varchar(128) NULL, 
-      invoice_id varchar(128) NULL, invoice_number varchar(128) NULL, invoice_status varchar(64) NULL, planning_id varchar(128) NULL, 
+      invoice_id varchar(128) NULL, invoice_status varchar(64) NULL, last_modified_usernm varchar(128) NULL, planning_id varchar(128) NULL, 
       vendor_desc varchar(1332) NULL, vendor_nm varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1072,16 +1073,16 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IN_APP_FAILED (
       properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, in_app_failed_dttm_tz timestamp NULL, in_app_failed_dttm timestamp NULL, 
-      task_version_id varchar(36) NULL, spot_id varchar(36) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, 
-      reserved_2_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_id varchar(36) NULL, 
-      identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, error_message_txt varchar(1332) NULL, error_cd varchar(256) NULL, 
-      creative_version_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, channel_nm varchar(40) NULL, 
-      context_type_nm varchar(256) NULL, creative_id varchar(36) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      message_version_id varchar(36) NULL, reserved_1_txt varchar(100) NULL, response_tracking_cd varchar(36) NULL, task_id varchar(36) NULL
+      task_version_id varchar(36) NULL, spot_id varchar(36) NULL, segment_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
+      reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_version_id varchar(36) NULL, 
+      message_id varchar(36) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, error_message_txt varchar(1332) NULL, 
+      error_cd varchar(256) NULL, creative_version_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, creative_id varchar(36) NULL, event_designed_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, response_tracking_cd varchar(36) NULL, segment_version_id varchar(36) NULL, task_id varchar(36) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_FAILED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_FAILED
@@ -1092,7 +1093,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IN_APP_MESSAGE (
-      properties_map_doc varchar(4000) NULL, in_app_action_dttm timestamp NULL, in_app_action_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, in_app_action_dttm_tz timestamp NULL, in_app_action_dttm timestamp NULL, 
       task_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
       reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_version_id varchar(36) NULL, 
       message_id varchar(36) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, creative_version_id varchar(36) NULL, 
@@ -1101,7 +1102,7 @@ PROC SQL ;
       segment_id varchar(36) NULL, spot_id varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_MESSAGE MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_MESSAGE
@@ -1112,16 +1113,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IN_APP_SEND (
-      properties_map_doc varchar(4000) NULL, in_app_send_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, in_app_send_dttm timestamp NULL, 
-      task_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
-      reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_version_id varchar(36) NULL, 
-      message_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, 
-      event_designed_id varchar(36) NULL, creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
-      channel_nm varchar(40) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, segment_id varchar(36) NULL, 
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, in_app_send_dttm_tz timestamp NULL, in_app_send_dttm timestamp NULL, 
+      task_id varchar(36) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      reserved_2_txt varchar(100) NULL, reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, 
+      message_version_id varchar(36) NULL, message_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, creative_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
+      channel_nm varchar(40) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, creative_version_id varchar(36) NULL, 
       spot_id varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_SEND MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_SEND
@@ -1132,13 +1133,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..IN_APP_TARGETING_REQUEST (
-      eligibility_flg char(1) NULL, in_app_tgt_request_dttm_tz timestamp NULL, in_app_tgt_request_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, 
-      context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, 
+      eligibility_flg char(1) NULL, in_app_tgt_request_dttm timestamp NULL, in_app_tgt_request_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
+      mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, context_type_nm varchar(256) NULL, 
+      channel_nm varchar(40) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, event_designed_id varchar(36) NULL, 
       event_nm varchar(256) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_TARGETING_REQUEST MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..IN_APP_TARGETING_REQUEST
@@ -1149,13 +1150,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_ENTRY (
-      load_dttm timestamp NOT NULL, entry_dttm timestamp NULL, entry_dttm_tz timestamp NULL, identity_type_val varchar(300) NULL, 
-      event_id varchar(36) NOT NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, context_val varchar(256) NULL, 
-      identity_id varchar(36) NULL, identity_type_nm varchar(100) NULL, journey_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, journey_id varchar(36) NULL    )) BY &database.;
+      entry_dttm timestamp NULL, entry_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, journey_occurrence_id varchar(36) NULL, 
+      identity_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, event_id varchar(36) NOT NULL, 
+      identity_type_val varchar(300) NULL, journey_id varchar(36) NULL, segment_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      context_val varchar(256) NULL, event_nm varchar(256) NULL, identity_type_nm varchar(100) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_ENTRY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_ENTRY
@@ -1166,15 +1167,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_EXIT (
-      exit_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, exit_dttm timestamp NULL, last_node_id varchar(36) NULL, 
-      identity_type_nm varchar(100) NULL, drop_aud_occurrence_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
-      drop_audience_id varchar(36) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, group_id varchar(36) NULL, 
-      journey_id varchar(36) NULL, reason_cd varchar(100) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
-      identity_id varchar(36) NULL, identity_type_val varchar(300) NULL, journey_occurrence_id varchar(36) NULL, reason_txt varchar(1000) NULL
-         )) BY &database.;
+      load_dttm timestamp NOT NULL, exit_dttm timestamp NULL, exit_dttm_tz timestamp NULL, identity_type_val varchar(300) NULL, 
+      group_id varchar(36) NULL, drop_audience_id varchar(36) NULL, context_type_nm varchar(256) NULL, audience_id varchar(36) NULL, 
+      aud_occurrence_id varchar(36) NULL, context_val varchar(256) NULL, event_nm varchar(256) NULL, identity_id varchar(36) NULL, 
+      identity_type_nm varchar(100) NULL, journey_occurrence_id varchar(36) NULL, reason_txt varchar(1000) NULL, drop_aud_occurrence_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, journey_id varchar(36) NULL, last_node_id varchar(36) NULL, reason_cd varchar(100) NULL, 
+      segment_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_EXIT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_EXIT
@@ -1185,13 +1186,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_HOLDOUT (
-      holdout_dttm_tz timestamp NULL, holdout_dttm timestamp NULL, load_dttm timestamp NOT NULL, journey_occurrence_id varchar(36) NULL, 
+      holdout_dttm timestamp NULL, holdout_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, journey_occurrence_id varchar(36) NULL, 
       identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
       identity_type_val varchar(300) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, event_nm varchar(256) NULL, 
       identity_type_nm varchar(100) NULL, journey_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_HOLDOUT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_HOLDOUT
@@ -1202,14 +1203,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_NODE_ENTRY (
-      node_entry_dttm timestamp NULL, node_entry_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, journey_id varchar(36) NULL, 
-      group_id varchar(36) NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, context_val varchar(256) NULL, 
+      node_entry_dttm timestamp NULL, node_entry_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, segment_id varchar(36) NULL, 
+      journey_id varchar(36) NULL, group_id varchar(36) NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, 
       event_id varchar(36) NOT NULL, identity_type_nm varchar(100) NULL, node_type_nm varchar(256) NULL, audience_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, identity_id varchar(36) NULL, identity_type_val varchar(300) NULL, journey_occurrence_id varchar(36) NULL, 
-      node_id varchar(36) NULL, previous_node_id varchar(36) NULL    )) BY &database.;
+      context_val varchar(256) NULL, event_nm varchar(256) NULL, identity_id varchar(36) NULL, identity_type_val varchar(300) NULL, 
+      journey_occurrence_id varchar(36) NULL, node_id varchar(36) NULL, previous_node_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_NODE_ENTRY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_NODE_ENTRY
@@ -1220,15 +1221,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_SUCCESS (
-      unit_qty int NULL, success_val int NULL, success_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      success_dttm_tz timestamp NULL, identity_type_nm varchar(100) NULL, event_id varchar(36) NOT NULL, aud_occurrence_id varchar(36) NULL, 
-      context_type_nm varchar(256) NULL, group_id varchar(36) NULL, journey_id varchar(36) NULL, success_aud_occurrence_id varchar(36) NULL, 
-      audience_id varchar(36) NULL, context_val varchar(256) NULL, event_nm varchar(256) NULL, identity_id varchar(36) NULL, 
-      identity_type_val varchar(300) NULL, journey_occurrence_id varchar(36) NULL, parent_event_designed_id varchar(36) NULL, success_audience_id varchar(36) NULL
+      success_val int NULL, unit_qty int NULL, success_dttm timestamp NULL, success_dttm_tz timestamp NULL, 
+      load_dttm timestamp NOT NULL, success_audience_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      context_val varchar(256) NULL, audience_id varchar(36) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, 
+      identity_type_val varchar(300) NULL, parent_event_designed_id varchar(36) NULL, success_aud_occurrence_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, 
+      context_type_nm varchar(256) NULL, group_id varchar(36) NULL, identity_type_nm varchar(100) NULL, journey_id varchar(36) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_SUCCESS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_SUCCESS
@@ -1239,14 +1240,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_SUPPRESSION (
-      suppression_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, suppression_dttm timestamp NULL, reason_txt varchar(1000) NULL, 
-      reason_cd varchar(100) NULL, identity_type_val varchar(300) NULL, event_id varchar(36) NOT NULL, aud_occurrence_id varchar(36) NULL, 
-      context_type_nm varchar(256) NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, 
-      context_val varchar(256) NULL, event_nm varchar(256) NULL, identity_type_nm varchar(100) NULL, journey_id varchar(36) NULL
-         )) BY &database.;
+      load_dttm timestamp NOT NULL, suppression_dttm timestamp NULL, suppression_dttm_tz timestamp NULL, reason_txt varchar(1000) NULL, 
+      reason_cd varchar(100) NULL, identity_type_nm varchar(100) NULL, event_nm varchar(256) NULL, context_val varchar(256) NULL, 
+      audience_id varchar(36) NULL, context_type_nm varchar(256) NULL, journey_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, identity_type_val varchar(300) NULL, journey_occurrence_id varchar(36) NULL, 
+      segment_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_SUPPRESSION MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_SUPPRESSION
@@ -1257,9 +1258,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..JOURNEY_TEST_SUCCESS (
-      success_dttm timestamp NULL, success_dttm_tz timestamp NULL, parent_event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, 
-      group_id varchar(36) NULL, context_type_nm varchar(256) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, 
-      journey_id varchar(36) NULL, success_audience_id varchar(36) NULL, context_val varchar(256) NULL, journey_occurrence_id varchar(36) NULL, 
+      success_dttm timestamp NULL, success_dttm_tz timestamp NULL, success_audience_id varchar(36) NULL, journey_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, context_type_nm varchar(256) NULL, context_val varchar(256) NULL, event_nm varchar(256) NULL, 
+      group_id varchar(36) NULL, parent_event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
       success_aud_occurrence_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..JOURNEY_TEST_SUCCESS
       ADD CONSTRAINT JOURNEY_TEST_SUCCESS_pk  PRIMARY KEY (EVENT_ID)) BY &database.;
@@ -1269,9 +1270,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY (
-      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, business_context_id varchar(36) NULL, 
-      activity_id varchar(36) NULL, activity_cd varchar(60) NULL, activity_nm varchar(60) NULL, activity_status_cd varchar(20) NULL, 
-      activity_version_id varchar(36) NULL, activity_category_nm varchar(100) NULL, activity_desc varchar(1332) NULL, folder_path_nm varchar(256) NULL
+      last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, activity_status_cd varchar(20) NULL, 
+      activity_cd varchar(60) NULL, activity_id varchar(36) NULL, business_context_id varchar(36) NULL, folder_path_nm varchar(256) NULL, 
+      activity_category_nm varchar(100) NULL, activity_desc varchar(1332) NULL, activity_nm varchar(60) NULL, activity_version_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1279,26 +1280,26 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_ABTESTPATH (
-      next_node_val varchar(4000) NULL, abtest_dist_pct char(3) NULL, control_flg char(1) NULL, valid_to_dttm timestamp NULL, 
-      valid_from_dttm timestamp NULL, activity_id varchar(36) NULL, abtest_path_id varchar(36) NULL, activity_status_cd varchar(20) NULL, 
-      abtest_path_nm varchar(50) NULL, activity_node_id varchar(36) NULL, activity_version_id varchar(36) NULL    )) BY &database.;
+      next_node_val varchar(4000) NULL, control_flg char(1) NULL, abtest_dist_pct char(3) NULL, valid_to_dttm timestamp NULL, 
+      valid_from_dttm timestamp NULL, activity_status_cd varchar(20) NULL, abtest_path_nm varchar(50) NULL, abtest_path_id varchar(36) NULL, 
+      activity_id varchar(36) NULL, activity_node_id varchar(36) NULL, activity_version_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_ACTIVITY_ABTESTPATH, MD_ACTIVITY_ABTESTPATH);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_ABTESTPATH_ALL (
-      next_node_val varchar(4000) NULL, abtest_dist_pct char(3) NULL, control_flg char(1) NULL, valid_from_dttm timestamp NULL, 
-      valid_to_dttm timestamp NULL, activity_node_id varchar(36) NULL, abtest_path_id varchar(36) NULL, abtest_path_nm varchar(50) NULL, 
-      activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_status_cd varchar(20) NULL    )) BY &database.;
+      next_node_val varchar(4000) NULL, control_flg char(1) NULL, abtest_dist_pct char(3) NULL, valid_to_dttm timestamp NULL, 
+      valid_from_dttm timestamp NULL, activity_version_id varchar(36) NULL, abtest_path_nm varchar(50) NULL, activity_node_id varchar(36) NULL, 
+      abtest_path_id varchar(36) NULL, activity_id varchar(36) NULL, activity_status_cd varchar(20) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_ACTIVITY_ABTESTPATH_ALL, MD_ACTIVITY_ABTESTPATH_ALL);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_ALL (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, activity_status_cd varchar(20) NULL, 
-      activity_cd varchar(60) NULL, activity_id varchar(36) NULL, business_context_id varchar(36) NULL, activity_category_nm varchar(100) NULL, 
+      last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, business_context_id varchar(36) NULL, 
+      activity_id varchar(36) NULL, activity_cd varchar(60) NULL, activity_status_cd varchar(20) NULL, activity_category_nm varchar(100) NULL, 
       activity_desc varchar(1332) NULL, activity_nm varchar(60) NULL, activity_version_id varchar(36) NULL, folder_path_nm varchar(256) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1307,8 +1308,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_CUSTOM_PROP (
-      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, activity_status_cd varchar(36) NULL, 
-      property_datatype_cd varchar(256) NULL, activity_id varchar(36) NULL, activity_version_id varchar(36) NULL, property_nm varchar(256) NULL
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, property_datatype_cd varchar(256) NULL, activity_id varchar(36) NULL, 
+      activity_status_cd varchar(36) NULL, property_val varchar(1332) NULL, activity_version_id varchar(36) NULL, property_nm varchar(256) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1316,8 +1317,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_CUSTOM_PROP_ALL (
-      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, activity_status_cd varchar(36) NULL, 
-      property_datatype_cd varchar(256) NULL, activity_id varchar(36) NULL, activity_version_id varchar(36) NULL, property_nm varchar(256) NULL
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_datatype_cd varchar(256) NULL, activity_status_cd varchar(36) NULL, 
+      property_val varchar(1332) NULL, activity_id varchar(36) NULL, activity_version_id varchar(36) NULL, property_nm varchar(256) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1325,21 +1326,21 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_NODE (
-      previous_node_val varchar(4000) NULL, next_node_val varchar(4000) NULL, wait_tm number NULL, specific_wait_flg char(1) NULL, 
-      time_boxed_flg char(1) NULL, end_node_flg char(1) NULL, start_node_flg char(1) NULL, node_sequence_no int NULL, 
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, activity_status_cd varchar(20) NULL, activity_id varchar(36) NULL, 
-      activity_node_id varchar(36) NULL, activity_node_nm varchar(256) NULL, activity_version_id varchar(36) NULL, abtest_id varchar(36) NULL, 
-      activity_node_type_nm varchar(100) NULL    )) BY &database.;
+      previous_node_val varchar(4000) NULL, next_node_val varchar(4000) NULL, wait_tm numeric NULL, start_node_flg char(1) NULL, 
+      time_boxed_flg char(1) NULL, specific_wait_flg char(1) NULL, end_node_flg char(1) NULL, node_sequence_no int NULL, 
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, activity_node_nm varchar(256) NULL, activity_id varchar(36) NULL, 
+      activity_status_cd varchar(20) NULL, abtest_id varchar(36) NULL, activity_node_id varchar(36) NULL, activity_node_type_nm varchar(100) NULL, 
+      activity_version_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_ACTIVITY_NODE, MD_ACTIVITY_NODE);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_NODE_ALL (
-      next_node_val varchar(4000) NULL, previous_node_val varchar(4000) NULL, wait_tm number NULL, time_boxed_flg char(1) NULL, 
-      start_node_flg char(1) NULL, end_node_flg char(1) NULL, specific_wait_flg char(1) NULL, node_sequence_no int NULL, 
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, activity_node_type_nm varchar(100) NULL, abtest_id varchar(36) NULL, 
-      activity_node_id varchar(36) NULL, activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_node_nm varchar(256) NULL, 
+      next_node_val varchar(4000) NULL, previous_node_val varchar(4000) NULL, wait_tm numeric NULL, end_node_flg char(1) NULL, 
+      start_node_flg char(1) NULL, time_boxed_flg char(1) NULL, specific_wait_flg char(1) NULL, node_sequence_no int NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, activity_version_id varchar(36) NULL, activity_node_id varchar(36) NULL, 
+      abtest_id varchar(36) NULL, activity_node_type_nm varchar(100) NULL, activity_id varchar(36) NULL, activity_node_nm varchar(256) NULL, 
       activity_status_cd varchar(20) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1347,7 +1348,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_X_ACTIVITY_NODE (
-      activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_node_id varchar(36) NULL, activity_status_cd varchar(20) NULL
+      activity_node_id varchar(36) NULL, activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_status_cd varchar(20) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1355,7 +1356,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_X_ACTIVITY_NODE_ALL (
-      activity_version_id varchar(36) NULL, activity_node_id varchar(36) NULL, activity_id varchar(36) NULL, activity_status_cd varchar(20) NULL
+      activity_node_id varchar(36) NULL, activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_status_cd varchar(20) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1363,15 +1364,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_X_TASK (
-      task_id varchar(36) NULL, activity_status_cd varchar(20) NULL, activity_id varchar(36) NULL, activity_version_id varchar(36) NULL, 
-      task_version_id varchar(36) NULL    )) BY &database.;
+      activity_status_cd varchar(20) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, activity_id varchar(36) NULL, 
+      activity_version_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_ACTIVITY_X_TASK, MD_ACTIVITY_X_TASK);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ACTIVITY_X_TASK_ALL (
-      activity_version_id varchar(36) NULL, activity_id varchar(36) NULL, task_version_id varchar(36) NULL, activity_status_cd varchar(20) NULL, 
+      task_version_id varchar(36) NULL, activity_id varchar(36) NULL, activity_version_id varchar(36) NULL, activity_status_cd varchar(20) NULL, 
       task_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1379,17 +1380,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ASSET (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, asset_version_id varchar(36) NULL, 
-      asset_id varchar(36) NULL, asset_status_cd varchar(20) NULL, owner_nm varchar(256) NULL, asset_desc varchar(1332) NULL, 
-      asset_nm varchar(256) NULL, asset_type_nm varchar(40) NULL, created_user_nm varchar(256) NULL    )) BY &database.;
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, asset_status_cd varchar(20) NULL, 
+      asset_id varchar(36) NULL, asset_version_id varchar(36) NULL, asset_desc varchar(1332) NULL, asset_nm varchar(256) NULL, 
+      asset_type_nm varchar(40) NULL, created_user_nm varchar(256) NULL, owner_nm varchar(256) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_ASSET, MD_ASSET);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_ASSET_ALL (
-      valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, created_user_nm varchar(256) NULL, 
-      asset_nm varchar(256) NULL, asset_desc varchar(1332) NULL, asset_type_nm varchar(40) NULL, owner_nm varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, owner_nm varchar(256) NULL, 
+      asset_type_nm varchar(40) NULL, asset_desc varchar(1332) NULL, asset_nm varchar(256) NULL, created_user_nm varchar(256) NULL, 
       asset_id varchar(36) NULL, asset_status_cd varchar(20) NULL, asset_version_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1397,34 +1398,34 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_AUDIENCE (
-      audience_schedule_flg char(1) NULL, audience_expiration_val int NULL, update_dttm timestamp NULL, create_dttm timestamp NULL, 
-      delete_dttm timestamp NULL, created_user_nm varchar(256) NULL, audience_id varchar(36) NULL, audience_desc varchar(1332) NULL, 
-      audience_data_source_nm varchar(100) NULL, audience_nm varchar(128) NULL, audience_source_nm varchar(100) NULL    )) BY &database.;
+      audience_schedule_flg char(1) NULL, audience_expiration_val int NULL, create_dttm timestamp NULL, update_dttm timestamp NULL, 
+      delete_dttm timestamp NULL, audience_source_nm varchar(100) NULL, audience_desc varchar(1332) NULL, audience_id varchar(36) NULL, 
+      audience_nm varchar(128) NULL, audience_data_source_nm varchar(100) NULL, created_user_nm varchar(256) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_AUDIENCE, MD_AUDIENCE);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_AUDIENCE_OCCURRENCE (
-      audience_size_val int NULL, start_tm timestamp NULL, update_dttm timestamp NULL, end_tm timestamp NULL, 
-      occurrence_type_nm varchar(100) NULL, execution_status_cd varchar(100) NULL, aud_occurrence_id varchar(36) NULL, started_by_nm varchar(256) NULL, 
-      audience_id varchar(36) NULL    )) BY &database.;
+      audience_size_val int NULL, start_tm timestamp NULL, end_tm timestamp NULL, update_dttm timestamp NULL, 
+      started_by_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, execution_status_cd varchar(100) NULL, audience_id varchar(36) NULL, 
+      occurrence_type_nm varchar(100) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_AUDIENCE_OCCURRENCE, MD_AUDIENCE_OCCURRENCE);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_AUDIENCE_X_SEGMENT (
-      audience_id varchar(36) NULL, segment_id varchar(36) NULL    )) BY &database.;
+      segment_id varchar(36) NULL, audience_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_AUDIENCE_X_SEGMENT, MD_AUDIENCE_X_SEGMENT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_BU (
-      bu_obsolete_flg char(1) NULL, created_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, 
-      last_modified_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, bu_owner_usernm varchar(128) NULL, bu_desc varchar(1332) NULL, 
-      bu_nm varchar(128) NULL, bu_currency_cd varchar(10) NULL, bu_id varchar(128) NULL, bu_parentid varchar(128) NULL
+      bu_obsolete_flg char(1) NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
+      last_modified_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, bu_nm varchar(128) NULL, bu_desc varchar(1332) NULL, 
+      bu_id varchar(128) NULL, bu_owner_usernm varchar(128) NULL, bu_parentid varchar(128) NULL, bu_currency_cd varchar(10) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1432,29 +1433,29 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_BUSINESS_CONTEXT (
-      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, locked_information_map_nm varchar(40) NULL, 
-      business_context_version_id varchar(36) NULL, business_context_src_cd varchar(40) NULL, business_context_id varchar(36) NULL, business_context_desc varchar(1332) NULL, 
-      business_context_status_cd varchar(20) NULL, created_user_nm varchar(256) NULL, information_map_nm varchar(40) NULL, owner_nm varchar(256) NULL, 
-      business_context_nm varchar(256) NULL    )) BY &database.;
+      enable_billing char(1) NULL, last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, 
+      owner_nm varchar(256) NULL, information_map_nm varchar(40) NULL, business_context_src_cd varchar(40) NULL, business_context_desc varchar(1332) NULL, 
+      business_context_id varchar(36) NULL, business_context_nm varchar(256) NULL, business_context_version_id varchar(36) NULL, locked_information_map_nm varchar(40) NULL, 
+      business_context_status_cd varchar(20) NULL, created_user_nm varchar(256) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_BUSINESS_CONTEXT, MD_BUSINESS_CONTEXT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_BUSINESS_CONTEXT_ALL (
-      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, business_context_status_cd varchar(20) NULL, 
-      business_context_desc varchar(1332) NULL, business_context_nm varchar(256) NULL, created_user_nm varchar(256) NULL, information_map_nm varchar(40) NULL, 
-      locked_information_map_nm varchar(40) NULL, owner_nm varchar(256) NULL, business_context_id varchar(36) NULL, business_context_src_cd varchar(40) NULL, 
-      business_context_version_id varchar(36) NULL    )) BY &database.;
+      enable_billing char(1) NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, 
+      locked_information_map_nm varchar(40) NULL, business_context_version_id varchar(36) NULL, business_context_id varchar(36) NULL, business_context_src_cd varchar(40) NULL, 
+      created_user_nm varchar(256) NULL, information_map_nm varchar(40) NULL, owner_nm varchar(256) NULL, business_context_desc varchar(1332) NULL, 
+      business_context_nm varchar(256) NULL, business_context_status_cd varchar(20) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_BUSINESS_CONTEXT_ALL, MD_BUSINESS_CONTEXT_ALL);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_COSTCENTER (
-      cc_obsolete_flg char(1) NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, created_dttm timestamp NULL, 
-      last_modified_usernm varchar(128) NULL, fin_accnt_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, cc_owner_usernm varchar(128) NULL, 
-      cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cost_center_id varchar(128) NULL, gen_ledger_cd varchar(128) NULL
+      cc_obsolete_flg char(1) NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, 
+      last_modified_usernm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, fin_accnt_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      cc_owner_usernm varchar(128) NULL, cc_nm varchar(128) NULL, cc_desc varchar(1332) NULL, cost_center_id varchar(128) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1463,8 +1464,8 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_COST_CATEGORY (
       ccat_obsolete_flg char(1) NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      fin_accnt_nm varchar(128) NULL, ccat_id varchar(128) NULL, ccat_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
-      last_modified_usernm varchar(128) NULL, ccat_desc varchar(1332) NULL, ccat_owner_usernm varchar(128) NULL, gen_ledger_cd varchar(128) NULL
+      last_modified_usernm varchar(128) NULL, fin_accnt_nm varchar(128) NULL, ccat_desc varchar(1332) NULL, ccat_id varchar(128) NULL, 
+      created_by_usernm varchar(128) NULL, gen_ledger_cd varchar(128) NULL, ccat_nm varchar(128) NULL, ccat_owner_usernm varchar(128) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1472,10 +1473,10 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE (
-      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, recommender_template_nm varchar(60) NULL, 
-      owner_nm varchar(256) NULL, folder_path_nm varchar(256) NULL, creative_type_nm varchar(40) NULL, creative_status_cd varchar(20) NULL, 
-      creative_id varchar(36) NULL, creative_cd varchar(60) NULL, created_user_nm varchar(256) NULL, business_context_id varchar(36) NULL, 
-      creative_category_nm varchar(100) NULL, creative_desc varchar(256) NULL, creative_nm varchar(60) NULL, creative_txt varchar(1500) NULL, 
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, recommender_template_nm varchar(60) NULL, 
+      owner_nm varchar(256) NULL, folder_path_nm varchar(256) NULL, creative_type_nm varchar(40) NULL, creative_txt varchar(1500) NULL, 
+      creative_status_cd varchar(20) NULL, creative_id varchar(36) NULL, creative_cd varchar(60) NULL, created_user_nm varchar(256) NULL, 
+      business_context_id varchar(36) NULL, creative_category_nm varchar(100) NULL, creative_desc varchar(256) NULL, creative_nm varchar(60) NULL, 
       creative_version_id varchar(36) NULL, recommender_template_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1484,17 +1485,17 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE_ALL (
       valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, recommender_template_nm varchar(60) NULL, 
-      owner_nm varchar(256) NULL, folder_path_nm varchar(256) NULL, creative_version_id varchar(36) NULL, creative_type_nm varchar(40) NULL, 
-      creative_status_cd varchar(20) NULL, creative_id varchar(36) NULL, creative_cd varchar(60) NULL, creative_category_nm varchar(100) NULL, 
-      created_user_nm varchar(256) NULL, business_context_id varchar(36) NULL, creative_desc varchar(256) NULL, creative_nm varchar(60) NULL, 
-      creative_txt varchar(1500) NULL, recommender_template_id varchar(36) NULL    )) BY &database.;
+      owner_nm varchar(256) NULL, folder_path_nm varchar(256) NULL, creative_type_nm varchar(40) NULL, creative_status_cd varchar(20) NULL, 
+      creative_nm varchar(60) NULL, creative_id varchar(36) NULL, creative_cd varchar(60) NULL, created_user_nm varchar(256) NULL, 
+      business_context_id varchar(36) NULL, creative_category_nm varchar(100) NULL, creative_desc varchar(256) NULL, creative_txt varchar(1500) NULL, 
+      creative_version_id varchar(36) NULL, recommender_template_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_CREATIVE_ALL, MD_CREATIVE_ALL);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE_CUSTOM_PROP (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, property_val varchar(1332) NULL, property_datatype_cd varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, property_datatype_cd varchar(256) NULL, 
       creative_status_cd varchar(36) NULL, creative_id varchar(36) NULL, creative_version_id varchar(36) NULL, property_nm varchar(256) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1503,8 +1504,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE_CUSTOM_PROP_ALL (
-      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, property_datatype_cd varchar(256) NULL, 
-      creative_status_cd varchar(36) NULL, creative_id varchar(36) NULL, creative_version_id varchar(36) NULL, property_nm varchar(256) NULL
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, creative_status_cd varchar(36) NULL, creative_id varchar(36) NULL, 
+      creative_version_id varchar(36) NULL, property_val varchar(1332) NULL, property_nm varchar(256) NULL, property_datatype_cd varchar(256) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1512,7 +1513,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE_X_ASSET (
-      creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, asset_id varchar(36) NULL, creative_status_cd varchar(20) NULL
+      creative_version_id varchar(36) NULL, creative_status_cd varchar(20) NULL, creative_id varchar(36) NULL, asset_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1520,7 +1521,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CREATIVE_X_ASSET_ALL (
-      creative_id varchar(36) NULL, asset_id varchar(36) NULL, creative_status_cd varchar(20) NULL, creative_version_id varchar(36) NULL
+      creative_version_id varchar(36) NULL, creative_status_cd varchar(20) NULL, creative_id varchar(36) NULL, asset_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -1538,8 +1539,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_CUST_ATTRIB (
-      is_obsolete_flg char(1) NULL, is_grid_flg char(1) NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      created_dttm timestamp NULL, remote_pklist_tab_col varchar(128) NULL, last_modified_usernm varchar(128) NULL, data_type varchar(32) NULL, 
+      is_obsolete_flg char(1) NULL, is_grid_flg char(1) NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, remote_pklist_tab_col varchar(128) NULL, last_modified_usernm varchar(128) NULL, data_type varchar(32) NULL, 
       data_formatter varchar(64) NULL, created_by_usernm varchar(128) NULL, attr_nm varchar(128) NULL, attr_id varchar(128) NULL, 
       attr_group_nm varchar(128) NULL, attr_group_id varchar(128) NULL, attr_group_cd varchar(128) NULL, attr_cd varchar(128) NULL, 
       associated_grid varchar(128) NULL    )) BY &database.;
@@ -1549,9 +1550,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_DATAVIEW (
-      include_internal_flg char(1) NULL, include_external_flg char(1) NULL, analytic_active_flg char(1) NULL, half_life_time_val int NULL, 
-      max_path_time_val int NULL, max_path_length_val int NULL, analytics_period_val int NULL, valid_to_dttm timestamp NULL, 
-      valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, selected_task_list varchar(1000) NULL, owner_nm varchar(256) NULL, 
+      include_external_flg char(1) NULL, include_internal_flg char(1) NULL, analytic_active_flg char(1) NULL, max_path_length_val int NULL, 
+      max_path_time_val int NULL, analytics_period_val int NULL, half_life_time_val int NULL, valid_from_dttm timestamp NULL, 
+      valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, selected_task_list varchar(1000) NULL, owner_nm varchar(256) NULL, 
       max_path_time_type_nm varchar(10) NULL, dataview_version_id varchar(36) NULL, dataview_status_cd varchar(20) NULL, dataview_nm varchar(60) NULL, 
       dataview_id varchar(36) NULL, dataview_desc varchar(1332) NULL, custom_recent_exclude_cd varchar(36) NULL, custom_recent_cd varchar(36) NULL, 
       created_user_nm varchar(256) NULL, analytics_period_type_nm varchar(10) NULL    )) BY &database.;
@@ -1561,9 +1562,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_DATAVIEW_ALL (
-      analytic_active_flg char(1) NULL, include_external_flg char(1) NULL, include_internal_flg char(1) NULL, max_path_length_val int NULL, 
-      max_path_time_val int NULL, half_life_time_val int NULL, analytics_period_val int NULL, valid_from_dttm timestamp NULL, 
-      valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, selected_task_list varchar(1000) NULL, owner_nm varchar(256) NULL, 
+      include_external_flg char(1) NULL, analytic_active_flg char(1) NULL, include_internal_flg char(1) NULL, half_life_time_val int NULL, 
+      analytics_period_val int NULL, max_path_length_val int NULL, max_path_time_val int NULL, valid_to_dttm timestamp NULL, 
+      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, selected_task_list varchar(1000) NULL, owner_nm varchar(256) NULL, 
       max_path_time_type_nm varchar(10) NULL, dataview_version_id varchar(36) NULL, dataview_status_cd varchar(20) NULL, dataview_nm varchar(60) NULL, 
       dataview_id varchar(36) NULL, dataview_desc varchar(1332) NULL, custom_recent_exclude_cd varchar(36) NULL, custom_recent_cd varchar(36) NULL, 
       created_user_nm varchar(256) NULL, analytics_period_type_nm varchar(10) NULL    )) BY &database.;
@@ -1589,7 +1590,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_EVENT (
-      valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, owner_nm varchar(256) NULL, 
+      last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, owner_nm varchar(256) NULL, 
       event_version_id varchar(36) NULL, event_type_nm varchar(40) NULL, event_subtype_nm varchar(100) NULL, event_status_cd varchar(20) NULL, 
       event_nm varchar(60) NULL, event_key_cd varchar(100) NULL, event_id varchar(36) NULL, event_desc varchar(1332) NULL, 
       created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL    )) BY &database.;
@@ -1599,7 +1600,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_EVENT_ALL (
-      valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_from_dttm timestamp NULL, owner_nm varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, last_published_dttm timestamp NULL, owner_nm varchar(256) NULL, 
       event_version_id varchar(36) NULL, event_type_nm varchar(40) NULL, event_subtype_nm varchar(100) NULL, event_status_cd varchar(20) NULL, 
       event_nm varchar(60) NULL, event_key_cd varchar(100) NULL, event_id varchar(36) NULL, event_desc varchar(1332) NULL, 
       created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL    )) BY &database.;
@@ -1609,7 +1610,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_FISCAL_PERIOD (
-      fp_obsolete_flg char(1) NULL, fp_start_dt date NULL, fp_end_dt date NULL, load_dttm timestamp NULL, 
+      fp_obsolete_flg char(1) NULL, fp_end_dt date NULL, fp_start_dt date NULL, load_dttm timestamp NULL, 
       last_modified_dttm timestamp NULL, created_dttm timestamp NULL, last_modified_usernm varchar(128) NULL, fp_nm varchar(128) NULL, 
       fp_id varchar(128) NULL, fp_desc varchar(1332) NULL, fp_cls_ver varchar(128) NULL, created_by_usernm varchar(128) NULL
          )) BY &database.;
@@ -1619,7 +1620,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_GRID_ATTR_DEFN (
-      grid_obsolete_flg char(1) NULL, grid_mandatory_flg char(1) NULL, attr_obsolete_flg char(1) NULL, attr_order_no int NULL, 
+      grid_obsolete_flg char(1) NULL, attr_obsolete_flg char(1) NULL, grid_mandatory_flg char(1) NULL, attr_order_no int NULL, 
       last_modified_dttm timestamp NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, remote_pklist_tab_col varchar(128) NULL, 
       last_modified_usernm varchar(128) NULL, grid_nm varchar(128) NULL, grid_id varchar(128) NULL, grid_desc varchar(4000) NULL, 
       grid_cd varchar(128) NULL, data_type varchar(32) NULL, data_formatter varchar(64) NULL, created_by_usernm varchar(128) NULL, 
@@ -1660,7 +1661,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_JOURNEY_NODE_OCCURRENCE (
-      num_of_contacts_entered int NULL, end_dttm timestamp NULL, start_dttm timestamp NULL, journey_version_id varchar(36) NULL, 
+      num_of_contacts_entered int NULL, start_dttm timestamp NULL, end_dttm timestamp NULL, journey_version_id varchar(36) NULL, 
       journey_occurrence_id varchar(36) NULL, journey_node_occurrence_id varchar(36) NULL, journey_node_id varchar(36) NULL, journey_id varchar(36) NULL, 
       group_id varchar(36) NULL, execution_status varchar(36) NULL, error_messages varchar(256) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1691,7 +1692,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_JOURNEY_OCCURRENCE (
-      journey_occurrence_num int NULL, num_of_contacts_entered int NULL, num_of_contacts_suppressed int NULL, start_dttm timestamp NULL, 
+      num_of_contacts_entered int NULL, journey_occurrence_num int NULL, num_of_contacts_suppressed int NULL, start_dttm timestamp NULL, 
       end_dttm timestamp NULL, started_by_nm varchar(128) NULL, occurrence_type_nm varchar(36) NULL, journey_version_id varchar(36) NULL, 
       journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, execution_status varchar(36) NULL, error_messages varchar(256) NULL, 
       aud_occurrence_id varchar(36) NULL    )) BY &database.;
@@ -1735,7 +1736,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_MESSAGE_ALL (
-      last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, owner_nm varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, owner_nm varchar(256) NULL, 
       message_version_id varchar(36) NULL, message_type_nm varchar(40) NULL, message_status_cd varchar(20) NULL, message_nm varchar(60) NULL, 
       message_id varchar(36) NULL, message_desc varchar(1332) NULL, message_cd varchar(60) NULL, message_category_nm varchar(100) NULL, 
       folder_path_nm varchar(256) NULL, created_user_nm varchar(256) NULL, business_context_id varchar(36) NULL    )) BY &database.;
@@ -1745,7 +1746,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_MESSAGE_CUSTOM_PROP (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, property_val varchar(1332) NULL, property_nm varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, property_nm varchar(256) NULL, 
       property_datatype_cd varchar(256) NULL, message_version_id varchar(36) NULL, message_status_cd varchar(36) NULL, message_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1754,7 +1755,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_MESSAGE_CUSTOM_PROP_ALL (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, property_val varchar(1332) NULL, property_nm varchar(256) NULL, 
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, property_val varchar(1332) NULL, property_nm varchar(256) NULL, 
       property_datatype_cd varchar(256) NULL, message_version_id varchar(36) NULL, message_status_cd varchar(36) NULL, message_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1799,7 +1800,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_PICKLIST (
-      is_obsolete_flg char(1) NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, 
+      is_obsolete_flg char(1) NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, created_dttm timestamp NULL, 
       plist_val varchar(256) NULL, plist_nm varchar(128) NULL, plist_id varchar(128) NULL, plist_desc varchar(1332) NULL, 
       plist_cd varchar(256) NULL, last_modified_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, attr_nm varchar(128) NULL, 
       attr_id varchar(128) NULL, attr_group_nm varchar(128) NULL, attr_group_id varchar(128) NULL, attr_cd varchar(128) NULL
@@ -1837,7 +1838,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SEGMENT_ALL (
-      last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, segment_version_id varchar(36) NULL, 
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, segment_version_id varchar(36) NULL, 
       segment_status_cd varchar(20) NULL, segment_src_cd varchar(40) NULL, segment_nm varchar(60) NULL, segment_map_id varchar(36) NULL, 
       segment_id varchar(36) NULL, segment_desc varchar(1332) NULL, segment_cd varchar(60) NULL, segment_category_nm varchar(100) NULL, 
       owner_nm varchar(256) NULL, folder_path_nm varchar(256) NULL, created_user_nm varchar(256) NULL, business_context_id varchar(36) NULL
@@ -1866,9 +1867,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SEGMENT_MAP (
-      scheduled_flg char(1) NULL, recurrence_day_of_month_no int NULL, rec_scheduled_end_dttm timestamp NULL, last_published_dttm timestamp NULL, 
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, scheduled_end_dttm timestamp NULL, 
-      rec_scheduled_start_dttm timestamp NULL, segment_map_version_id varchar(36) NULL, segment_map_status_cd varchar(20) NULL, segment_map_src_cd varchar(10) NULL, 
+      scheduled_flg char(1) NULL, recurrence_day_of_month_no int NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, 
+      scheduled_end_dttm timestamp NULL, rec_scheduled_start_dttm timestamp NULL, rec_scheduled_end_dttm timestamp NULL, last_published_dttm timestamp NULL, 
+      scheduled_start_dttm timestamp NULL, segment_map_version_id varchar(36) NULL, segment_map_status_cd varchar(20) NULL, segment_map_src_cd varchar(10) NULL, 
       segment_map_nm varchar(60) NULL, segment_map_id varchar(36) NULL, segment_map_desc varchar(1332) NULL, segment_map_cd varchar(60) NULL, 
       segment_map_category_nm varchar(100) NULL, recurrence_monthly_type_nm varchar(36) NULL, recurrence_frequency_cd varchar(36) NULL, recurrence_days_of_week_txt varchar(100) NULL, 
       recurrence_day_of_wk_ordinal_no varchar(36) NULL, recurrence_day_of_week_txt varchar(100) NULL, rec_scheduled_start_tm varchar(20) NULL, owner_nm varchar(256) NULL, 
@@ -1879,9 +1880,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SEGMENT_MAP_ALL (
-      scheduled_flg char(1) NULL, recurrence_day_of_month_no int NULL, rec_scheduled_start_dttm timestamp NULL, scheduled_end_dttm timestamp NULL, 
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, rec_scheduled_end_dttm timestamp NULL, 
-      last_published_dttm timestamp NULL, segment_map_version_id varchar(36) NULL, segment_map_status_cd varchar(20) NULL, segment_map_src_cd varchar(10) NULL, 
+      scheduled_flg char(1) NULL, recurrence_day_of_month_no int NULL, scheduled_end_dttm timestamp NULL, rec_scheduled_start_dttm timestamp NULL, 
+      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, last_published_dttm timestamp NULL, 
+      rec_scheduled_end_dttm timestamp NULL, segment_map_version_id varchar(36) NULL, segment_map_status_cd varchar(20) NULL, segment_map_src_cd varchar(10) NULL, 
       segment_map_nm varchar(60) NULL, segment_map_id varchar(36) NULL, segment_map_desc varchar(1332) NULL, segment_map_cd varchar(60) NULL, 
       segment_map_category_nm varchar(100) NULL, recurrence_monthly_type_nm varchar(36) NULL, recurrence_frequency_cd varchar(36) NULL, recurrence_days_of_week_txt varchar(100) NULL, 
       recurrence_day_of_wk_ordinal_no varchar(36) NULL, recurrence_day_of_week_txt varchar(100) NULL, rec_scheduled_start_tm varchar(20) NULL, owner_nm varchar(256) NULL, 
@@ -1926,7 +1927,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SEGMENT_TEST (
-      test_enabled_flg char(1) NULL, stratified_sampling_flg char(1) NULL, test_pct decimal(5,2) NULL, test_cnt int NULL, 
+      stratified_sampling_flg char(1) NULL, test_enabled_flg char(1) NULL, test_pct decimal(5,2) NULL, test_cnt int NULL, 
       test_type_nm varchar(10) NULL, test_sizing_type_nm varchar(65) NULL, test_nm varchar(65) NULL, test_cd varchar(60) NULL, 
       task_version_id varchar(36) NULL, task_id varchar(36) NULL, stratified_samp_criteria_txt varchar(1024) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1935,7 +1936,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SEGMENT_TEST_ALL (
-      test_enabled_flg char(1) NULL, stratified_sampling_flg char(1) NULL, test_pct decimal(5,2) NULL, test_cnt int NULL, 
+      stratified_sampling_flg char(1) NULL, test_enabled_flg char(1) NULL, test_pct decimal(5,2) NULL, test_cnt int NULL, 
       test_type_nm varchar(10) NULL, test_sizing_type_nm varchar(65) NULL, test_nm varchar(65) NULL, test_cd varchar(60) NULL, 
       task_version_id varchar(36) NULL, task_id varchar(36) NULL, stratified_samp_criteria_txt varchar(1024) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
@@ -1976,29 +1977,31 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SPOT (
-      multi_page_flg char(1) NULL, location_selector_flg char(1) NULL, valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, 
-      valid_to_dttm timestamp NULL, spot_width_val_no varchar(10) NULL, spot_type_nm varchar(40) NULL, spot_nm varchar(60) NULL, 
-      spot_status_cd varchar(20) NULL, spot_version_id varchar(36) NULL, spot_key varchar(40) NULL, spot_id varchar(36) NULL, 
-      spot_height_val_no varchar(10) NULL, spot_desc varchar(1332) NULL, owner_nm varchar(256) NULL, height_width_ratio_val_txt varchar(25) NULL, 
-      dimension_label_txt varchar(156) NULL, created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL    )) BY &database.;
+      location_selector_flg char(1) NULL, multi_page_flg char(1) NULL, valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, 
+      last_published_dttm timestamp NULL, spot_version_id varchar(36) NULL, spot_status_cd varchar(20) NULL, spot_key varchar(40) NULL, 
+      spot_height_val_no varchar(10) NULL, spot_desc varchar(1332) NULL, reserved_1_txt varchar(100) NULL, spot_id varchar(36) NULL, 
+      spot_nm varchar(60) NULL, spot_type_nm varchar(40) NULL, spot_width_val_no varchar(10) NULL, owner_nm varchar(256) NULL, 
+      height_width_ratio_val_txt varchar(25) NULL, dimension_label_txt varchar(156) NULL, created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL
+         )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_SPOT, MD_SPOT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_SPOT_ALL (
-      multi_page_flg char(1) NULL, location_selector_flg char(1) NULL, last_published_dttm timestamp NULL, valid_to_dttm timestamp NULL, 
-      valid_from_dttm timestamp NULL, spot_version_id varchar(36) NULL, spot_type_nm varchar(40) NULL, spot_status_cd varchar(20) NULL, 
-      spot_key varchar(40) NULL, spot_height_val_no varchar(10) NULL, spot_desc varchar(1332) NULL, owner_nm varchar(256) NULL, 
-      height_width_ratio_val_txt varchar(25) NULL, created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL, dimension_label_txt varchar(156) NULL, 
-      spot_id varchar(36) NULL, spot_nm varchar(60) NULL, spot_width_val_no varchar(10) NULL    )) BY &database.;
+      multi_page_flg char(1) NULL, location_selector_flg char(1) NULL, valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, 
+      last_published_dttm timestamp NULL, spot_width_val_no varchar(10) NULL, spot_version_id varchar(36) NULL, spot_status_cd varchar(20) NULL, 
+      spot_key varchar(40) NULL, spot_height_val_no varchar(10) NULL, spot_desc varchar(1332) NULL, reserved_1_txt varchar(100) NULL, 
+      owner_nm varchar(256) NULL, dimension_label_txt varchar(156) NULL, created_user_nm varchar(256) NULL, channel_nm varchar(40) NULL, 
+      height_width_ratio_val_txt varchar(25) NULL, spot_id varchar(36) NULL, spot_nm varchar(60) NULL, spot_type_nm varchar(40) NULL
+         )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_SPOT_ALL, MD_SPOT_ALL);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TARGET_ASSIST (
-      use_targeting_flg char(1) NULL, threshold_type_nm char(30) NULL, percent_target_population_size int NULL, last_modified_dttm timestamp NULL, 
+      threshold_type_nm char(30) NULL, use_targeting_flg char(1) NULL, percent_target_population_size int NULL, last_modified_dttm timestamp NULL, 
       model_available_dttm timestamp NULL, task_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2006,20 +2009,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK (
-      rtdm_flg char(1) NULL, recurring_schedule_flg char(1) NULL, export_template_flg char(1) NULL, use_modeling_flg char(1) NULL, 
-      activity_flg char(1) NULL, segment_tests_flg char(1) NULL, scheduled_flg char(1) NULL, limit_period_unit_cnt int NULL, 
-      display_priority_no int NULL, maximum_period_expression_cnt int NULL, impressions_per_session_cnt int NULL, impressions_qty_period_cnt int NULL, 
-      test_duration int NULL, recurrence_day_of_month_no int NULL, impressions_life_time_cnt int NULL, rec_scheduled_start_dttm timestamp NULL, 
-      valid_from_dttm timestamp NULL, last_published_dttm timestamp NULL, rec_scheduled_end_dttm timestamp NULL, model_start_dttm timestamp NULL, 
-      scheduled_end_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, valid_to_dttm timestamp NULL, task_version_id varchar(36) NULL, 
-      task_type_nm varchar(40) NULL, task_subtype_nm varchar(30) NULL, task_nm varchar(60) NULL, task_id varchar(36) NULL, 
-      task_desc varchar(1332) NULL, task_cd varchar(60) NULL, task_category_nm varchar(100) NULL, subject_line_txt varchar(1332) NULL, 
-      stratified_sampling_action_nm varchar(65) NULL, send_notification_locale_cd varchar(5) NULL, secondary_status varchar(40) NULL, recurrence_monthly_type_nm varchar(36) NULL, 
-      recurrence_frequency_cd varchar(36) NULL, recurrence_day_of_wk_ordinal_no varchar(36) NULL, recurrence_day_of_week_txt varchar(60) NULL, rec_scheduled_start_tm varchar(20) NULL, 
-      period_type_nm varchar(36) NULL, owner_nm varchar(256) NULL, mobile_app_id varchar(40) NULL, folder_path_nm varchar(256) NULL, 
-      delivery_config_type_nm varchar(36) NULL, created_user_nm varchar(256) NULL, control_group_action_nm varchar(65) NULL, business_context_id varchar(36) NULL, 
-      arbitration_method_cd varchar(36) NULL, channel_nm varchar(40) NULL, mobile_app_nm varchar(60) NULL, recurrence_days_of_week_txt varchar(60) NULL, 
-      subject_line_source_nm varchar(100) NULL, task_delivery_type_nm varchar(60) NULL, task_status_cd varchar(20) NULL, template_id varchar(36) NULL
+      rtdm_flg char(1) NULL, recurring_schedule_flg char(1) NULL, scheduled_flg char(1) NULL, segment_tests_flg char(1) NULL, 
+      use_modeling_flg char(1) NULL, activity_flg char(1) NULL, export_template_flg char(1) NULL, recurrence_day_of_month_no int NULL, 
+      maximum_period_expression_cnt int NULL, test_duration int NULL, limit_period_unit_cnt int NULL, display_priority_no int NULL, 
+      impressions_life_time_cnt int NULL, impressions_qty_period_cnt int NULL, impressions_per_session_cnt int NULL, valid_to_dttm timestamp NULL, 
+      rec_scheduled_start_dttm timestamp NULL, valid_from_dttm timestamp NULL, scheduled_end_dttm timestamp NULL, rec_scheduled_end_dttm timestamp NULL, 
+      last_published_dttm timestamp NULL, model_start_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, task_version_id varchar(36) NULL, 
+      task_subtype_nm varchar(30) NULL, task_status_cd varchar(20) NULL, task_nm varchar(60) NULL, task_desc varchar(1332) NULL, 
+      task_cd varchar(60) NULL, subject_line_txt varchar(1332) NULL, subject_line_source_nm varchar(100) NULL, stratified_sampling_action_nm varchar(65) NULL, 
+      send_notification_locale_cd varchar(5) NULL, secondary_status varchar(40) NULL, recurrence_frequency_cd varchar(36) NULL, recurrence_day_of_wk_ordinal_no varchar(36) NULL, 
+      recurrence_day_of_week_txt varchar(60) NULL, rec_scheduled_start_tm varchar(20) NULL, period_type_nm varchar(36) NULL, owner_nm varchar(256) NULL, 
+      mobile_app_id varchar(40) NULL, folder_path_nm varchar(256) NULL, delivery_config_type_nm varchar(36) NULL, control_group_action_nm varchar(65) NULL, 
+      channel_nm varchar(40) NULL, business_context_id varchar(36) NULL, arbitration_method_cd varchar(36) NULL, created_user_nm varchar(256) NULL, 
+      mobile_app_nm varchar(60) NULL, recurrence_days_of_week_txt varchar(60) NULL, recurrence_monthly_type_nm varchar(36) NULL, task_category_nm varchar(100) NULL, 
+      task_delivery_type_nm varchar(60) NULL, task_id varchar(36) NULL, task_type_nm varchar(40) NULL, template_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2027,20 +2030,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_ALL (
-      scheduled_flg char(1) NULL, recurring_schedule_flg char(1) NULL, export_template_flg char(1) NULL, activity_flg char(1) NULL, 
-      rtdm_flg char(1) NULL, use_modeling_flg char(1) NULL, segment_tests_flg char(1) NULL, test_duration int NULL, 
-      limit_period_unit_cnt int NULL, maximum_period_expression_cnt int NULL, display_priority_no int NULL, recurrence_day_of_month_no int NULL, 
-      impressions_qty_period_cnt int NULL, impressions_per_session_cnt int NULL, impressions_life_time_cnt int NULL, rec_scheduled_end_dttm timestamp NULL, 
-      rec_scheduled_start_dttm timestamp NULL, valid_from_dttm timestamp NULL, scheduled_end_dttm timestamp NULL, last_published_dttm timestamp NULL, 
-      model_start_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, valid_to_dttm timestamp NULL, task_version_id varchar(36) NULL, 
-      task_subtype_nm varchar(30) NULL, task_nm varchar(60) NULL, task_desc varchar(1332) NULL, task_cd varchar(60) NULL, 
-      subject_line_txt varchar(1332) NULL, stratified_sampling_action_nm varchar(65) NULL, send_notification_locale_cd varchar(5) NULL, secondary_status varchar(40) NULL, 
-      recurrence_monthly_type_nm varchar(36) NULL, recurrence_frequency_cd varchar(36) NULL, recurrence_day_of_wk_ordinal_no varchar(36) NULL, recurrence_day_of_week_txt varchar(60) NULL, 
-      rec_scheduled_start_tm varchar(20) NULL, period_type_nm varchar(36) NULL, owner_nm varchar(256) NULL, mobile_app_id varchar(40) NULL, 
-      folder_path_nm varchar(256) NULL, delivery_config_type_nm varchar(36) NULL, created_user_nm varchar(256) NULL, control_group_action_nm varchar(65) NULL, 
-      business_context_id varchar(36) NULL, arbitration_method_cd varchar(36) NULL, channel_nm varchar(40) NULL, mobile_app_nm varchar(60) NULL, 
-      recurrence_days_of_week_txt varchar(60) NULL, subject_line_source_nm varchar(100) NULL, task_category_nm varchar(100) NULL, task_delivery_type_nm varchar(60) NULL, 
-      task_id varchar(36) NULL, task_status_cd varchar(20) NULL, task_type_nm varchar(40) NULL, template_id varchar(36) NULL
+      scheduled_flg char(1) NULL, export_template_flg char(1) NULL, recurring_schedule_flg char(1) NULL, use_modeling_flg char(1) NULL, 
+      activity_flg char(1) NULL, segment_tests_flg char(1) NULL, rtdm_flg char(1) NULL, display_priority_no int NULL, 
+      impressions_per_session_cnt int NULL, limit_period_unit_cnt int NULL, impressions_life_time_cnt int NULL, recurrence_day_of_month_no int NULL, 
+      maximum_period_expression_cnt int NULL, impressions_qty_period_cnt int NULL, test_duration int NULL, valid_from_dttm timestamp NULL, 
+      scheduled_end_dttm timestamp NULL, rec_scheduled_start_dttm timestamp NULL, last_published_dttm timestamp NULL, model_start_dttm timestamp NULL, 
+      rec_scheduled_end_dttm timestamp NULL, scheduled_start_dttm timestamp NULL, valid_to_dttm timestamp NULL, template_id varchar(36) NULL, 
+      task_version_id varchar(36) NULL, task_subtype_nm varchar(30) NULL, task_status_cd varchar(20) NULL, task_nm varchar(60) NULL, 
+      task_desc varchar(1332) NULL, task_cd varchar(60) NULL, subject_line_txt varchar(1332) NULL, stratified_sampling_action_nm varchar(65) NULL, 
+      send_notification_locale_cd varchar(5) NULL, secondary_status varchar(40) NULL, recurrence_frequency_cd varchar(36) NULL, recurrence_day_of_wk_ordinal_no varchar(36) NULL, 
+      recurrence_day_of_week_txt varchar(60) NULL, rec_scheduled_start_tm varchar(20) NULL, period_type_nm varchar(36) NULL, owner_nm varchar(256) NULL, 
+      mobile_app_id varchar(40) NULL, folder_path_nm varchar(256) NULL, delivery_config_type_nm varchar(36) NULL, control_group_action_nm varchar(65) NULL, 
+      business_context_id varchar(36) NULL, arbitration_method_cd varchar(36) NULL, channel_nm varchar(40) NULL, created_user_nm varchar(256) NULL, 
+      mobile_app_nm varchar(60) NULL, recurrence_days_of_week_txt varchar(60) NULL, recurrence_monthly_type_nm varchar(36) NULL, subject_line_source_nm varchar(100) NULL, 
+      task_category_nm varchar(100) NULL, task_delivery_type_nm varchar(60) NULL, task_id varchar(36) NULL, task_type_nm varchar(40) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2048,8 +2051,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_CUSTOM_PROP (
-      valid_to_dttm timestamp NULL, valid_from_dttm timestamp NULL, task_version_id varchar(36) NULL, task_status_cd varchar(36) NULL, 
-      property_val varchar(1332) NULL, property_datatype_nm varchar(256) NULL, property_nm varchar(256) NULL, task_id varchar(36) NULL
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, task_status_cd varchar(36) NULL, property_val varchar(1332) NULL, 
+      property_nm varchar(256) NULL, property_datatype_nm varchar(256) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2057,8 +2060,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_CUSTOM_PROP_ALL (
-      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, task_version_id varchar(36) NULL, task_status_cd varchar(36) NULL, 
-      property_val varchar(1332) NULL, property_datatype_nm varchar(256) NULL, property_nm varchar(256) NULL, task_id varchar(36) NULL
+      valid_from_dttm timestamp NULL, valid_to_dttm timestamp NULL, task_status_cd varchar(36) NULL, property_val varchar(1332) NULL, 
+      property_datatype_nm varchar(256) NULL, property_nm varchar(256) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2066,7 +2069,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_AUDIENCE (
-      audience_id varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
+      task_id varchar(36) NULL, audience_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_TASK_X_AUDIENCE, MD_TASK_X_AUDIENCE);
@@ -2082,8 +2085,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_CREATIVE_ALL (
-      variant_id varchar(36) NULL, task_status_cd varchar(20) NULL, spot_id varchar(36) NULL, creative_id varchar(36) NULL, 
-      arbitration_method_val varchar(3) NULL, arbitration_method_cd varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, 
+      variant_id varchar(36) NULL, task_status_cd varchar(20) NULL, spot_id varchar(36) NULL, arbitration_method_val varchar(3) NULL, 
+      arbitration_method_cd varchar(36) NULL, creative_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, 
       variant_nm varchar(256) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2091,7 +2094,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_DATAVIEW (
-      secondary_metric_flg char(1) NULL, targeting_flg char(1) NULL, primary_metric_flg char(1) NULL, task_version_id varchar(36) NULL, 
+      targeting_flg char(1) NULL, primary_metric_flg char(1) NULL, secondary_metric_flg char(1) NULL, task_version_id varchar(36) NULL, 
       task_id varchar(36) NULL, dataview_id varchar(36) NULL, task_status_cd varchar(20) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2107,7 +2110,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_EVENT (
-      primary_metric_flg char(1) NULL, targeting_flg char(1) NULL, secondary_metric_flg char(1) NULL, task_version_id varchar(36) NULL, 
+      secondary_metric_flg char(1) NULL, primary_metric_flg char(1) NULL, targeting_flg char(1) NULL, task_version_id varchar(36) NULL, 
       task_id varchar(36) NULL, event_id varchar(36) NULL, task_status_cd varchar(20) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2115,8 +2118,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_EVENT_ALL (
-      targeting_flg char(1) NULL, secondary_metric_flg char(1) NULL, primary_metric_flg char(1) NULL, task_status_cd varchar(20) NULL, 
-      task_id varchar(36) NULL, event_id varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
+      targeting_flg char(1) NULL, secondary_metric_flg char(1) NULL, primary_metric_flg char(1) NULL, task_version_id varchar(36) NULL, 
+      task_status_cd varchar(20) NULL, task_id varchar(36) NULL, event_id varchar(36) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_TASK_X_EVENT_ALL, MD_TASK_X_EVENT_ALL);
@@ -2131,7 +2134,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_MESSAGE_ALL (
-      task_status_cd varchar(20) NULL, message_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL
+      task_version_id varchar(36) NULL, task_status_cd varchar(20) NULL, message_id varchar(36) NULL, task_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2147,7 +2150,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_SEGMENT_ALL (
-      task_version_id varchar(36) NULL, task_status_cd varchar(20) NULL, task_id varchar(36) NULL, segment_id varchar(36) NULL
+      task_version_id varchar(36) NULL, task_status_cd varchar(20) NULL, segment_id varchar(36) NULL, task_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2155,7 +2158,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_SPOT (
-      task_status_cd varchar(20) NULL, task_id varchar(36) NULL, spot_id varchar(36) NULL, task_version_id varchar(36) NULL
+      task_status_cd varchar(20) NULL, spot_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2163,7 +2166,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_SPOT_ALL (
-      task_status_cd varchar(20) NULL, spot_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL
+      task_version_id varchar(36) NULL, task_status_cd varchar(20) NULL, spot_id varchar(36) NULL, task_id varchar(36) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2171,8 +2174,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_VARIANT (
-      variant_type_nm varchar(100) NULL, variant_source_nm varchar(100) NULL, variant_nm varchar(256) NULL, task_status_cd varchar(20) NULL, 
-      analysis_group_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, variant_val varchar(1332) NULL
+      variant_val varchar(1332) NULL, variant_type_nm varchar(100) NULL, variant_nm varchar(256) NULL, task_status_cd varchar(20) NULL, 
+      analysis_group_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, variant_source_nm varchar(100) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2180,8 +2183,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_TASK_X_VARIANT_ALL (
-      variant_type_nm varchar(100) NULL, variant_source_nm varchar(100) NULL, variant_nm varchar(256) NULL, task_status_cd varchar(20) NULL, 
-      analysis_group_id varchar(36) NULL, task_id varchar(36) NULL, task_version_id varchar(36) NULL, variant_val varchar(1332) NULL
+      variant_val varchar(1332) NULL, variant_type_nm varchar(100) NULL, variant_nm varchar(256) NULL, task_version_id varchar(36) NULL, 
+      task_status_cd varchar(20) NULL, analysis_group_id varchar(36) NULL, task_id varchar(36) NULL, variant_source_nm varchar(100) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2189,7 +2192,7 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_VENDOR (
-      is_obsolete_flg char(1) NULL, created_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, 
+      is_obsolete_flg char(1) NULL, last_modified_dttm timestamp NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, 
       vendor_nm varchar(128) NULL, vendor_desc varchar(1332) NULL, owner_usernm varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
       created_by_usernm varchar(128) NULL, vendor_currency_cd varchar(10) NULL, vendor_id varchar(128) NULL, vendor_number varchar(128) NULL
          )) BY &database.;
@@ -2199,11 +2202,11 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_WF_PROCESS_DEF (
-      version_num number NULL, buildin_template_flg char(1) NULL, file_tobecatlgd_flg char(1) NULL, latest_version_flg char(1) NULL, 
-      default_approval_flg char(1) NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, created_dttm timestamp NULL, 
-      pdef_type varchar(128) NULL, pdef_state varchar(128) NULL, pdef_id varchar(128) NULL, owner_usernm varchar(128) NULL, 
+      version_num numeric NULL, file_tobecatlgd_flg char(1) NULL, latest_version_flg char(1) NULL, default_approval_flg char(1) NULL, 
+      buildin_template_flg char(1) NULL, load_dttm timestamp NULL, created_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
+      pdef_state varchar(128) NULL, pdef_id varchar(128) NULL, pdef_desc varchar(1332) NULL, owner_usernm varchar(128) NULL, 
       last_modified_usernm varchar(128) NULL, engine_pdef_key varchar(128) NULL, engine_pdef_id varchar(128) NULL, created_by_usernm varchar(128) NULL, 
-      associated_object_type varchar(128) NULL, pdef_desc varchar(1332) NULL, pdef_nm varchar(128) NULL    )) BY &database.;
+      associated_object_type varchar(128) NULL, pdef_nm varchar(128) NULL, pdef_type varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: MD_WF_PROCESS_DEF, MD_WF_PROCESS_DEF);
@@ -2225,10 +2228,10 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MD_WF_PROCESS_DEF_TASKS (
-      default_duration_perassignee number NULL, url_enabled_flg char(1) NULL, res_mandatory_flg char(1) NULL, is_sequential_flg char(1) NULL, 
-      resp_file_enabled_flg char(1) NULL, comment_enabled_flg char(1) NULL, comment_mandatory_flg char(1) NULL, ciobject_enabled_flg char(1) NULL, 
-      outgoing_flow_flg char(1) NULL, show_workflowlink_flg char(1) NULL, file_mandatory_flg char(1) NULL, resp_enabled_flg char(1) NULL, 
-      show_sourceitemlink_flg char(1) NULL, multiple_asgnsuprt_flg char(1) NULL, file_enabled_flg char(1) NULL, load_dttm timestamp NULL, 
+      default_duration_perassignee numeric NULL, outgoing_flow_flg char(1) NULL, is_sequential_flg char(1) NULL, file_enabled_flg char(1) NULL, 
+      url_enabled_flg char(1) NULL, multiple_asgnsuprt_flg char(1) NULL, comment_mandatory_flg char(1) NULL, resp_enabled_flg char(1) NULL, 
+      ciobject_enabled_flg char(1) NULL, res_mandatory_flg char(1) NULL, file_mandatory_flg char(1) NULL, show_workflowlink_flg char(1) NULL, 
+      comment_enabled_flg char(1) NULL, show_sourceitemlink_flg char(1) NULL, resp_file_enabled_flg char(1) NULL, load_dttm timestamp NULL, 
       task_subtype varchar(128) NULL, task_instruction varchar(128) NULL, task_desc varchar(1332) NULL, source_item_field varchar(128) NULL, 
       pdef_id varchar(128) NULL, item_approval_state varchar(128) NULL, assignee_type varchar(128) NULL, predecessor_task_id varchar(128) NULL, 
       task_id varchar(128) NULL, task_nm varchar(128) NULL, task_type varchar(128) NULL    )) BY &database.;
@@ -2246,12 +2249,12 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MEDIA_ACTIVITY_DETAILS (
-      load_dttm timestamp NOT NULL, action_dttm_tz timestamp NULL, action_dttm timestamp NULL, playhead_position varchar(50) NULL, 
+      action_dttm timestamp NULL, action_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, playhead_position varchar(50) NULL, 
       media_nm varchar(260) NULL, event_id varchar(36) NOT NULL, detail_id varchar(32) NULL, action varchar(50) NULL, 
       detail_id_hex varchar(32) NULL, media_uri_txt varchar(2024) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_ACTIVITY_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_ACTIVITY_DETAILS
@@ -2262,14 +2265,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MEDIA_DETAILS (
-      media_duration_secs decimal(11,3) NULL, play_start_dttm_tz timestamp NULL, play_start_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
+      media_duration_secs decimal(11,3) NULL, play_start_dttm timestamp NULL, play_start_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
       visit_id_hex varchar(32) NULL, session_id_hex varchar(29) NULL, session_id varchar(29) NULL, media_uri_txt varchar(2024) NULL, 
-      media_player_nm varchar(30) NULL, media_nm varchar(260) NULL, identity_id varchar(36) NULL, event_key_cd varchar(100) NULL, 
-      detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, event_id varchar(36) NOT NULL, event_source_cd varchar(100) NULL, 
+      media_player_nm varchar(30) NULL, media_nm varchar(260) NULL, identity_id varchar(36) NULL, event_source_cd varchar(100) NULL, 
+      event_key_cd varchar(100) NULL, detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, event_id varchar(36) NOT NULL, 
       media_player_version_txt varchar(20) NULL, visit_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_DETAILS
@@ -2280,13 +2283,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MEDIA_DETAILS_EXT (
-      exit_point_secs decimal(11,3) NULL, max_play_secs decimal(11,3) NULL, view_duration_secs decimal(11,3) NULL, end_tm decimal(11,3) NULL, 
-      media_display_duration_secs decimal(11,3) NULL, start_tm decimal(11,3) NULL, interaction_cnt int NULL, play_end_dttm_tz timestamp NULL, 
-      play_end_dttm timestamp NULL, load_dttm timestamp NOT NULL, media_nm varchar(260) NULL, event_id varchar(36) NOT NULL, 
-      detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, media_uri_txt varchar(2024) NULL    )) BY &database.;
+      end_tm decimal(11,3) NULL, exit_point_secs decimal(11,3) NULL, media_display_duration_secs decimal(11,3) NULL, view_duration_secs decimal(11,3) NULL, 
+      start_tm decimal(11,3) NULL, max_play_secs decimal(11,3) NULL, interaction_cnt int NULL, play_end_dttm_tz timestamp NULL, 
+      load_dttm timestamp NOT NULL, play_end_dttm timestamp NULL, media_uri_txt varchar(2024) NULL, media_nm varchar(260) NULL, 
+      event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_DETAILS_EXT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MEDIA_DETAILS_EXT
@@ -2297,13 +2300,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MOBILE_FOCUS_DEFOCUS (
-      action_dttm timestamp NULL, load_dttm timestamp NOT NULL, action_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, 
+      action_dttm_tz timestamp NULL, action_dttm timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, 
       reserved_1_txt varchar(100) NULL, mobile_app_id varchar(40) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, 
       detail_id_hex varchar(32) NULL, channel_user_id varchar(300) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, 
       session_id_hex varchar(29) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MOBILE_FOCUS_DEFOCUS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MOBILE_FOCUS_DEFOCUS
@@ -2314,14 +2317,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MOBILE_SPOTS (
-      load_dttm timestamp NOT NULL, action_dttm_tz timestamp NULL, action_dttm timestamp NULL, visit_id_hex varchar(32) NULL, 
+      action_dttm timestamp NULL, load_dttm timestamp NOT NULL, action_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, 
       session_id_hex varchar(29) NULL, mobile_app_id varchar(40) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, 
-      creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
-      detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, spot_id varchar(36) NULL
+      detail_id_hex varchar(32) NULL, creative_id varchar(36) NULL, context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      context_val varchar(256) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, spot_id varchar(36) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MOBILE_SPOTS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MOBILE_SPOTS
@@ -2332,14 +2335,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..MONTHLY_USAGE (
-      advertising_members_cnt_str varchar(4000) NULL, api_usage_str varchar(4000) NULL, customer_profiles_processed_str varchar(4000) NULL, bc_subjcnt_str varchar(4000) NULL, 
-      mobile_push_cnt number NULL, sms_frag_cnt number NULL, google_ads_cnt number NULL, dm_destinations_total_id_cnt number NULL, 
-      mai_scored_project_cnt number NULL, linkedin_ads_cnt number NULL, mobile_in_app_msg_cnt number NULL, plan_users_cnt number NULL, 
-      sms_output_result_cnt number NULL, web_impr_cnt number NULL, mob_impr_cnt number NULL, mob_sesn_cnt number NULL, 
-      email_send_cnt number NULL, facebook_ads_cnt number NULL, outbound_api_cnt number NULL, web_sesn_cnt number NULL, 
-      sms_send_cnt number NULL, email_preview_cnt number NULL, dm_destinations_total_row_cnt number NULL, audience_usage_cnt number NULL, 
-      asset_size decimal(17,2) NULL, db_size decimal(17,2) NULL, admin_user_cnt int NULL, sms_send_str varchar(4000) NULL, 
-      sms_frag_str varchar(4000) NULL, sms_output_result_str varchar(4000) NULL, event_month varchar(36) NOT NULL    )) BY &database.;
+      api_usage_str varchar(4000) NULL, bc_subjcnt_str varchar(4000) NULL, customer_profiles_processed_str varchar(4000) NULL, advertising_members_cnt_str varchar(4000) NULL, 
+      mob_impr_cnt numeric NULL, web_sesn_cnt numeric NULL, google_ads_cnt numeric NULL, sms_send_cnt numeric NULL, 
+      dm_destinations_total_id_cnt numeric NULL, email_send_cnt numeric NULL, ae_destinations_total_row_cnt numeric NULL, mobile_push_cnt numeric NULL, 
+      email_preview_cnt numeric NULL, sms_output_result_cnt numeric NULL, mob_sesn_cnt numeric NULL, ae_destinations_total_id_cnt numeric NULL, 
+      web_impr_cnt numeric NULL, linkedin_ads_cnt numeric NULL, mobile_in_app_msg_cnt numeric NULL, sms_frag_cnt numeric NULL, 
+      facebook_ads_cnt numeric NULL, audience_usage_cnt numeric NULL, mai_scored_project_cnt numeric NULL, dm_destinations_total_row_cnt numeric NULL, 
+      plan_users_cnt numeric NULL, outbound_api_cnt numeric NULL, asset_size decimal(17,2) NULL, db_size decimal(17,2) NULL, 
+      admin_user_cnt int NULL, sms_send_str varchar(4000) NULL, sms_frag_str varchar(4000) NULL, sms_output_result_str varchar(4000) NULL, 
+      event_month varchar(36) NOT NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..MONTHLY_USAGE
       ADD CONSTRAINT MONTHLY_USAGE_pk  PRIMARY KEY (EVENT_MONTH)) BY &database.;
    DISCONNECT FROM &database.;
@@ -2348,18 +2352,18 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..NOTIFICATION_FAILED (
-      properties_map_doc varchar(4000) NULL, notification_failed_dttm timestamp NULL, notification_failed_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      task_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, reserved_1_txt varchar(100) NULL, 
-      occurrence_id varchar(36) NULL, message_version_id varchar(36) NULL, message_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, error_cd varchar(256) NULL, 
-      creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, 
-      aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, channel_user_id varchar(300) NULL, creative_version_id varchar(36) NULL, 
-      error_message_txt varchar(1332) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, 
-      reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, spot_id varchar(36) NULL, task_version_id varchar(36) NULL
+      properties_map_doc varchar(4000) NULL, notification_failed_dttm timestamp NULL, load_dttm timestamp NOT NULL, notification_failed_dttm_tz timestamp NULL, 
+      task_id varchar(36) NULL, spot_id varchar(36) NULL, segment_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, message_version_id varchar(36) NULL, message_id varchar(36) NULL, 
+      journey_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, 
+      error_cd varchar(256) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, 
+      channel_nm varchar(40) NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
+      creative_version_id varchar(36) NULL, error_message_txt varchar(1332) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, 
+      mobile_app_id varchar(40) NULL, reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, task_version_id varchar(36) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_FAILED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_FAILED
@@ -2370,17 +2374,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..NOTIFICATION_OPENED (
-      properties_map_doc varchar(4000) NULL, notification_opened_dttm timestamp NULL, load_dttm timestamp NOT NULL, notification_opened_dttm_tz timestamp NULL, 
-      task_version_id varchar(36) NULL, spot_id varchar(36) NULL, segment_id varchar(36) NULL, reserved_3_txt varchar(100) NULL, 
-      reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_version_id varchar(36) NULL, 
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, notification_opened_dttm_tz timestamp NULL, notification_opened_dttm timestamp NULL, 
+      task_version_id varchar(36) NULL, task_id varchar(36) NULL, spot_id varchar(36) NULL, segment_id varchar(36) NULL, 
+      reserved_3_txt varchar(100) NULL, reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, message_version_id varchar(36) NULL, 
       message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, event_nm varchar(256) NULL, 
-      event_designed_id varchar(36) NULL, creative_id varchar(36) NULL, context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, 
-      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, 
-      creative_version_id varchar(36) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
-      response_tracking_cd varchar(36) NULL, segment_version_id varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
+      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, 
+      context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      channel_user_id varchar(300) NULL, creative_version_id varchar(36) NULL, identity_id varchar(36) NULL, mobile_app_id varchar(40) NULL, 
+      reserved_2_txt varchar(100) NULL, response_tracking_cd varchar(36) NULL, segment_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_OPENED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_OPENED
@@ -2391,17 +2395,17 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..NOTIFICATION_SEND (
-      properties_map_doc varchar(4000) NULL, notification_send_dttm timestamp NULL, load_dttm timestamp NOT NULL, notification_send_dttm_tz timestamp NULL, 
-      task_version_id varchar(36) NULL, spot_id varchar(36) NULL, segment_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, 
-      reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_id varchar(36) NULL, 
-      journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, creative_version_id varchar(36) NULL, 
-      creative_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, audience_id varchar(36) NULL, 
-      aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, event_designed_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, journey_id varchar(36) NULL, message_version_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      segment_version_id varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, notification_send_dttm timestamp NULL, notification_send_dttm_tz timestamp NULL, 
+      task_version_id varchar(36) NULL, spot_id varchar(36) NULL, segment_version_id varchar(36) NULL, segment_id varchar(36) NULL, 
+      reserved_2_txt varchar(100) NULL, reserved_1_txt varchar(100) NULL, occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, 
+      message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, 
+      channel_user_id varchar(300) NULL, channel_nm varchar(40) NULL, audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, 
+      context_type_nm varchar(256) NULL, event_designed_id varchar(36) NULL, journey_id varchar(36) NULL, message_version_id varchar(36) NULL, 
+      response_tracking_cd varchar(36) NULL, task_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_SEND MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_SEND
@@ -2413,13 +2417,13 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..NOTIFICATION_TARGETING_REQUEST (
       eligibility_flg char(1) NULL, notification_tgt_req_dttm timestamp NULL, notification_tgt_req_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      task_id varchar(36) NULL, mobile_app_id varchar(40) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, 
-      channel_user_id varchar(300) NULL, audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, 
-      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL    )) BY &database.;
+      task_id varchar(36) NULL, mobile_app_id varchar(40) NULL, journey_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, 
+      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, 
+      identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_TARGETING_REQUEST MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..NOTIFICATION_TARGETING_REQUEST
@@ -2430,41 +2434,41 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ORDER_DETAILS (
-      unit_price_amt decimal(17,2) NULL, quantity_amt int NULL, properties_map_doc varchar(4000) NULL, activity_dttm timestamp NULL, 
-      load_dttm timestamp NOT NULL, activity_dttm_tz timestamp NULL, visit_id varchar(32) NULL, shipping_message_txt varchar(650) NULL, 
-      session_id varchar(29) NULL, saving_message_txt varchar(650) NULL, reserved_1_txt varchar(100) NULL, record_type varchar(15) NULL, 
-      product_sku varchar(100) NULL, product_id varchar(130) NULL, order_id varchar(42) NULL, mobile_app_id varchar(40) NULL, 
-      identity_id varchar(36) NULL, event_source_cd varchar(100) NULL, event_key_cd varchar(100) NULL, event_designed_id varchar(36) NULL, 
-      detail_id varchar(32) NULL, currency_cd varchar(6) NULL, channel_nm varchar(40) NULL, cart_id varchar(42) NULL, 
-      availability_message_txt varchar(650) NULL, cart_nm varchar(100) NULL, detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, 
-      event_nm varchar(256) NULL, product_group_nm varchar(130) NULL, product_nm varchar(130) NULL, session_id_hex varchar(29) NULL, 
-      visit_id_hex varchar(32) NULL    )) BY &database.;
+      unit_price_amt decimal(17,2) NULL, quantity_amt int NULL, properties_map_doc varchar(4000) NULL, row_no numeric NOT NULL, 
+      activity_dttm timestamp NULL, load_dttm timestamp NOT NULL, activity_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, 
+      visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, saving_message_txt varchar(650) NULL, reserved_1_txt varchar(100) NULL, 
+      record_type varchar(15) NULL, product_sku varchar(100) NULL, product_id varchar(130) NULL, order_id varchar(42) NULL, 
+      mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, event_source_cd varchar(100) NULL, event_key_cd varchar(100) NULL, 
+      event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, detail_id varchar(32) NULL, channel_nm varchar(40) NULL, 
+      cart_id varchar(42) NULL, availability_message_txt varchar(650) NULL, cart_nm varchar(100) NULL, currency_cd varchar(6) NULL, 
+      detail_id_hex varchar(32) NULL, event_nm varchar(256) NULL, product_group_nm varchar(130) NULL, product_nm varchar(130) NULL, 
+      session_id varchar(29) NULL, shipping_message_txt varchar(650) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ORDER_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ORDER_DETAILS
-      ADD CONSTRAINT ORDER_DETAILS_pk  PRIMARY KEY (EVENT_ID)) BY &database.;
+      ADD CONSTRAINT ORDER_DETAILS_pk  PRIMARY KEY (EVENT_ID,ROW_NO)) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: ORDER_DETAILS, ORDER_DETAILS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..ORDER_SUMMARY (
-      shipping_amt decimal(17,2) NULL, total_tax_amt decimal(17,2) NULL, total_price_amt decimal(17,2) NULL, total_unit_qty int NULL, 
-      properties_map_doc varchar(4000) NULL, activity_dttm timestamp NULL, activity_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, shipping_postal_cd varchar(10) NULL, shipping_country_nm varchar(85) NULL, 
-      shipping_city_nm varchar(390) NULL, session_id_hex varchar(29) NULL, record_type varchar(15) NULL, payment_type_desc varchar(42) NULL, 
-      order_id varchar(42) NULL, mobile_app_id varchar(40) NULL, identity_id varchar(36) NULL, event_source_cd varchar(100) NULL, 
-      event_nm varchar(256) NULL, event_id varchar(36) NOT NULL, event_designed_id varchar(36) NULL, detail_id_hex varchar(32) NULL, 
-      delivery_type_desc varchar(42) NULL, currency_cd varchar(6) NULL, channel_nm varchar(40) NULL, cart_nm varchar(100) NULL, 
-      cart_id varchar(42) NULL, billing_state_region_cd varchar(256) NULL, billing_postal_cd varchar(10) NULL, billing_city_nm varchar(390) NULL, 
-      billing_country_nm varchar(85) NULL, detail_id varchar(32) NULL, event_key_cd varchar(100) NULL, session_id varchar(29) NULL, 
-      shipping_state_region_cd varchar(256) NULL    )) BY &database.;
+      shipping_amt decimal(17,2) NULL, total_price_amt decimal(17,2) NULL, total_tax_amt decimal(17,2) NULL, total_unit_qty int NULL, 
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, activity_dttm_tz timestamp NULL, activity_dttm timestamp NULL, 
+      visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, shipping_state_region_cd varchar(256) NULL, shipping_country_nm varchar(85) NULL, 
+      shipping_city_nm varchar(390) NULL, session_id varchar(29) NULL, record_type varchar(15) NULL, payment_type_desc varchar(42) NULL, 
+      order_id varchar(42) NULL, mobile_app_id varchar(40) NULL, event_source_cd varchar(100) NULL, event_key_cd varchar(100) NULL, 
+      event_designed_id varchar(36) NULL, detail_id_hex varchar(32) NULL, detail_id varchar(32) NULL, currency_cd varchar(6) NULL, 
+      channel_nm varchar(40) NULL, cart_nm varchar(100) NULL, cart_id varchar(42) NULL, billing_state_region_cd varchar(256) NULL, 
+      billing_postal_cd varchar(10) NULL, billing_country_nm varchar(85) NULL, billing_city_nm varchar(390) NULL, delivery_type_desc varchar(42) NULL, 
+      event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, identity_id varchar(36) NULL, session_id_hex varchar(29) NULL, 
+      shipping_postal_cd varchar(10) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ORDER_SUMMARY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..ORDER_SUMMARY
@@ -2475,18 +2479,18 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..OUTBOUND_SYSTEM (
-      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, outbound_system_dttm_tz timestamp NULL, outbound_system_dttm timestamp NULL, 
-      visit_id_hex varchar(32) NULL, task_id varchar(36) NULL, session_id_hex varchar(29) NULL, segment_version_id varchar(36) NULL, 
-      segment_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, reserved_1_txt varchar(100) NULL, parent_event_id varchar(36) NULL, 
-      occurrence_id varchar(36) NULL, mobile_app_id varchar(40) NULL, message_version_id varchar(36) NULL, message_id varchar(36) NULL, 
-      journey_id varchar(36) NULL, identity_id varchar(36) NULL, event_nm varchar(256) NULL, event_designed_id varchar(36) NULL, 
-      detail_id_hex varchar(32) NULL, creative_version_id varchar(36) NULL, context_val varchar(256) NULL, channel_user_id varchar(300) NULL, 
-      audience_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, 
-      creative_id varchar(36) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      spot_id varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
+      properties_map_doc varchar(4000) NULL, outbound_system_dttm timestamp NULL, outbound_system_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
+      task_version_id varchar(36) NULL, task_id varchar(36) NULL, spot_id varchar(36) NULL, segment_version_id varchar(36) NULL, 
+      response_tracking_cd varchar(36) NULL, reserved_1_txt varchar(100) NULL, parent_event_id varchar(36) NULL, occurrence_id varchar(36) NULL, 
+      mobile_app_id varchar(40) NULL, message_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, 
+      context_type_nm varchar(256) NULL, channel_user_id varchar(300) NULL, channel_nm varchar(40) NULL, aud_occurrence_id varchar(36) NULL, 
+      audience_id varchar(36) NULL, context_val varchar(256) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      journey_id varchar(36) NULL, message_version_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, 
+      session_id_hex varchar(29) NULL, visit_id_hex varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..OUTBOUND_SYSTEM MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..OUTBOUND_SYSTEM
@@ -2497,20 +2501,20 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PAGE_DETAILS (
-      session_dt_tz date NULL, session_dt date NULL, page_load_sec_cnt int NULL, page_complete_sec_cnt int NULL, 
-      bytes_sent_cnt int NULL, detail_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, detail_dttm timestamp NULL, 
-      visit_id_hex varchar(32) NULL, session_id_hex varchar(29) NULL, session_id varchar(29) NULL, protocol_nm varchar(8) NULL, 
-      page_desc varchar(1332) NULL, event_source_cd varchar(100) NULL, domain_nm varchar(165) NULL, event_key_cd varchar(100) NULL, 
-      mobile_app_id varchar(40) NULL, page_url_txt varchar(1332) NULL, url_domain varchar(215) NULL, window_size_txt varchar(20) NULL, 
-      detail_id varchar(32) NULL, class8_id varchar(650) NULL, class7_id varchar(650) NULL, class6_id varchar(650) NULL, 
-      class4_id varchar(650) NULL, class2_id varchar(650) NULL, class15_id varchar(650) NULL, class13_id varchar(650) NULL, 
-      class11_id varchar(650) NULL, channel_nm varchar(40) NULL, class10_id varchar(650) NULL, class12_id varchar(650) NULL, 
-      class14_id varchar(650) NULL, class1_id varchar(650) NULL, class3_id varchar(650) NULL, class5_id varchar(650) NULL, 
-      class9_id varchar(650) NULL, detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, 
-      identity_id varchar(36) NULL, referrer_url_txt varchar(1332) NULL, visit_id varchar(32) NULL    )) BY &database.;
+      session_dt date NULL, session_dt_tz date NULL, page_load_sec_cnt int NULL, bytes_sent_cnt int NULL, 
+      page_complete_sec_cnt int NULL, detail_dttm timestamp NULL, detail_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
+      visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, session_id varchar(29) NULL, page_url_txt varchar(1332) NULL, 
+      mobile_app_id varchar(40) NULL, event_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, class9_id varchar(650) NULL, 
+      class5_id varchar(650) NULL, class1_id varchar(650) NULL, class3_id varchar(650) NULL, class7_id varchar(650) NULL, 
+      detail_id varchar(32) NULL, event_id varchar(36) NOT NULL, event_source_cd varchar(100) NULL, identity_id varchar(36) NULL, 
+      page_desc varchar(1332) NULL, protocol_nm varchar(8) NULL, referrer_url_txt varchar(1332) NULL, class14_id varchar(650) NULL, 
+      url_domain varchar(215) NULL, window_size_txt varchar(20) NULL, class12_id varchar(650) NULL, class10_id varchar(650) NULL, 
+      channel_nm varchar(40) NULL, class11_id varchar(650) NULL, class13_id varchar(650) NULL, class15_id varchar(650) NULL, 
+      class2_id varchar(650) NULL, class4_id varchar(650) NULL, class6_id varchar(650) NULL, class8_id varchar(650) NULL, 
+      domain_nm varchar(165) NULL, event_key_cd varchar(100) NULL, visit_id_hex varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_DETAILS
@@ -2521,11 +2525,11 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PAGE_DETAILS_EXT (
-      active_sec_spent_on_page_cnt int NULL, seconds_spent_on_page_cnt int NULL, load_dttm timestamp NOT NULL, session_id_hex varchar(29) NULL, 
-      detail_id_hex varchar(32) NULL, detail_id varchar(32) NOT NULL, session_id varchar(29) NOT NULL    )) BY &database.;
+      active_sec_spent_on_page_cnt int NULL, seconds_spent_on_page_cnt int NULL, load_dttm timestamp NOT NULL, session_id varchar(29) NOT NULL, 
+      detail_id_hex varchar(32) NULL, detail_id varchar(32) NOT NULL, session_id_hex varchar(29) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_DETAILS_EXT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_DETAILS_EXT
@@ -2536,13 +2540,13 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PAGE_ERRORS (
-      in_page_error_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, in_page_error_dttm timestamp NULL, visit_id_hex varchar(32) NULL, 
-      visit_id varchar(32) NULL, session_id_hex varchar(29) NULL, in_page_error_txt varchar(260) NULL, event_source_cd varchar(100) NULL, 
-      event_id varchar(36) NOT NULL, detail_id_hex varchar(32) NULL, identity_id varchar(36) NULL, session_id varchar(29) NULL, 
-      detail_id varchar(32) NULL, error_location_txt varchar(41) NULL    )) BY &database.;
+      in_page_error_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, in_page_error_dttm timestamp NULL, visit_id varchar(32) NULL, 
+      session_id_hex varchar(29) NULL, session_id varchar(29) NULL, event_id varchar(36) NOT NULL, error_location_txt varchar(41) NULL, 
+      detail_id varchar(32) NULL, event_source_cd varchar(100) NULL, in_page_error_txt varchar(260) NULL, visit_id_hex varchar(32) NULL, 
+      detail_id_hex varchar(32) NULL, identity_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_ERRORS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PAGE_ERRORS
@@ -2554,57 +2558,57 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PLANNING_HIERARCHY_DEFN (
       level_no int NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, 
-      level_desc varchar(1332) NULL, hier_defn_type varchar(128) NULL, hier_defn_subtype varchar(128) NULL, hier_defn_desc varchar(1332) NULL, 
-      created_by_usernm varchar(128) NULL, hier_defn_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, level_nm varchar(128) NULL, 
-      hier_defn_nm varchar(128) NULL    )) BY &database.;
+      last_modified_usernm varchar(128) NULL, hier_defn_subtype varchar(128) NULL, hier_defn_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      hier_defn_desc varchar(1332) NULL, hier_defn_type varchar(128) NULL, level_desc varchar(1332) NULL, level_nm varchar(128) NULL, 
+      hier_defn_id varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: PLANNING_HIERARCHY_DEFN, PLANNING_HIERARCHY_DEFN);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PLANNING_INFO (
-      reserved_budget_same_flg char(1) NULL, bu_obsolete_flg char(1) NULL, tot_cmtmnt_overspent decimal(17,2) NULL, rolledup_budget decimal(17,2) NULL, 
-      total_budget decimal(17,2) NULL, available_budget decimal(17,2) NULL, tot_expenses decimal(17,2) NULL, tot_invoiced decimal(17,2) NULL, 
-      tot_cmtmnt_outstanding decimal(17,2) NULL, reserved_budget decimal(17,2) NULL, alloc_budget decimal(17,2) NULL, tot_committed decimal(17,2) NULL, 
-      planned_end_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, planned_start_dttm timestamp NULL, 
-      created_dttm timestamp NULL, task_status varchar(64) NULL, task_desc varchar(1332) NULL, task_channel varchar(64) NULL, 
-      planning_type varchar(32) NULL, planning_nm varchar(128) NULL, planning_id varchar(128) NULL, planning_desc varchar(1332) NULL, 
-      parent_nm varchar(128) NULL, lev8_nm varchar(128) NULL, lev4_nm varchar(128) NULL, lev10_nm varchar(128) NULL, 
-      hier_defn_id varchar(128) NULL, category_nm varchar(128) NULL, bu_desc varchar(1332) NULL, all_msgs varchar(4000) NULL, 
-      activity_id varchar(128) NULL, activity_desc varchar(1332) NULL, activity_nm varchar(128) NULL, bu_currency_cd varchar(10) NULL, 
-      bu_nm varchar(128) NULL, currency_cd varchar(10) NULL, hier_defn_nodeid varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
-      lev2_nm varchar(128) NULL, lev6_nm varchar(128) NULL, parent_id varchar(128) NULL, planning_item_path varchar(4000) NULL, 
-      planning_level_no varchar(10) NULL, planning_number varchar(128) NULL, planning_owner_usernm varchar(128) NULL, task_id varchar(128) NULL, 
-      activity_status varchar(128) NULL, bu_id varchar(128) NULL, created_by_usernm varchar(128) NULL, lev1_nm varchar(128) NULL, 
-      lev3_nm varchar(128) NULL, lev5_nm varchar(128) NULL, lev7_nm varchar(128) NULL, lev9_nm varchar(128) NULL, 
-      planning_level_type varchar(32) NULL, planning_status varchar(32) NULL, task_nm varchar(128) NULL    )) BY &database.;
+      bu_obsolete_flg char(1) NULL, reserved_budget_same_flg char(1) NULL, tot_expenses decimal(17,2) NULL, rolledup_budget decimal(17,2) NULL, 
+      alloc_budget decimal(17,2) NULL, tot_cmtmnt_outstanding decimal(17,2) NULL, available_budget decimal(17,2) NULL, tot_committed decimal(17,2) NULL, 
+      tot_invoiced decimal(17,2) NULL, total_budget decimal(17,2) NULL, tot_cmtmnt_overspent decimal(17,2) NULL, reserved_budget decimal(17,2) NULL, 
+      planned_end_dttm timestamp NULL, last_modified_dttm timestamp NULL, planned_start_dttm timestamp NULL, load_dttm timestamp NULL, 
+      created_dttm timestamp NULL, task_nm varchar(128) NULL, task_channel varchar(64) NULL, planning_status varchar(32) NULL, 
+      planning_level_type varchar(32) NULL, planning_desc varchar(1332) NULL, parent_nm varchar(128) NULL, parent_id varchar(128) NULL, 
+      lev7_nm varchar(128) NULL, lev3_nm varchar(128) NULL, last_modified_usernm varchar(128) NULL, currency_cd varchar(10) NULL, 
+      category_nm varchar(128) NULL, bu_currency_cd varchar(10) NULL, activity_status varchar(128) NULL, activity_desc varchar(1332) NULL, 
+      activity_id varchar(128) NULL, bu_id varchar(128) NULL, created_by_usernm varchar(128) NULL, hier_defn_id varchar(128) NULL, 
+      hier_defn_nodeid varchar(128) NULL, lev1_nm varchar(128) NULL, lev4_nm varchar(128) NULL, lev5_nm varchar(128) NULL, 
+      lev9_nm varchar(128) NULL, planning_item_path varchar(4000) NULL, planning_number varchar(128) NULL, task_desc varchar(1332) NULL, 
+      activity_nm varchar(128) NULL, all_msgs varchar(4000) NULL, bu_desc varchar(1332) NULL, bu_nm varchar(128) NULL, 
+      lev10_nm varchar(128) NULL, lev2_nm varchar(128) NULL, lev6_nm varchar(128) NULL, lev8_nm varchar(128) NULL, 
+      planning_id varchar(128) NULL, planning_level_no varchar(10) NULL, planning_nm varchar(128) NULL, planning_owner_usernm varchar(128) NULL, 
+      planning_type varchar(32) NULL, task_id varchar(128) NULL, task_status varchar(64) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: PLANNING_INFO, PLANNING_INFO);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PLANNING_INFO_CUSTOM_PROP (
-      attr_val varchar(4000) NULL, is_grid_flg char(1) NULL, is_obsolete_flg char(1) NULL, created_dttm timestamp NULL, 
-      last_modified_dttm timestamp NULL, load_dttm timestamp NULL, remote_pklist_tab_col varchar(128) NULL, planning_id varchar(128) NULL, 
-      last_modified_usernm varchar(128) NULL, data_formatter varchar(64) NULL, created_by_usernm varchar(128) NULL, attr_nm varchar(128) NULL, 
-      attr_group_cd varchar(128) NULL, attr_cd varchar(128) NULL, attr_group_nm varchar(128) NULL, attr_group_id varchar(128) NULL, 
-      attr_id varchar(128) NULL, data_type varchar(32) NULL    )) BY &database.;
+      attr_val varchar(4000) NULL, is_grid_flg char(1) NULL, is_obsolete_flg char(1) NULL, load_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, created_dttm timestamp NULL, planning_id varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
+      data_formatter varchar(64) NULL, attr_nm varchar(128) NULL, attr_id varchar(128) NULL, attr_cd varchar(128) NULL, 
+      attr_group_id varchar(128) NULL, created_by_usernm varchar(128) NULL, data_type varchar(32) NULL, attr_group_cd varchar(128) NULL, 
+      attr_group_nm varchar(128) NULL, remote_pklist_tab_col varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: PLANNING_INFO_CUSTOM_PROP, PLANNING_INFO_CUSTOM_PROP);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PRODUCT_VIEWS (
-      price_val decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, action_dttm timestamp NULL, load_dttm timestamp NOT NULL, 
-      action_dttm_tz timestamp NULL, session_id_hex varchar(29) NULL, product_sku varchar(100) NULL, product_group_nm varchar(130) NULL, 
-      event_source_cd varchar(100) NULL, event_designed_id varchar(36) NULL, channel_nm varchar(40) NULL, availability_message_txt varchar(650) NULL, 
-      currency_cd varchar(6) NULL, detail_id varchar(32) NULL, event_key_cd varchar(100) NULL, identity_id varchar(36) NULL, 
-      mobile_app_id varchar(40) NULL, product_id varchar(130) NULL, saving_message_txt varchar(650) NULL, visit_id varchar(32) NULL, 
-      detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, product_nm varchar(130) NULL, 
-      session_id varchar(29) NULL, shipping_message_txt varchar(650) NULL, visit_id_hex varchar(32) NULL    )) BY &database.;
+      price_val decimal(17,2) NULL, properties_map_doc varchar(4000) NULL, action_dttm timestamp NULL, action_dttm_tz timestamp NULL, 
+      load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, session_id varchar(29) NULL, product_sku varchar(100) NULL, 
+      product_nm varchar(130) NULL, mobile_app_id varchar(40) NULL, event_source_cd varchar(100) NULL, event_nm varchar(256) NULL, 
+      detail_id_hex varchar(32) NULL, channel_nm varchar(40) NULL, availability_message_txt varchar(650) NULL, currency_cd varchar(6) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, product_group_nm varchar(130) NULL, saving_message_txt varchar(650) NULL, 
+      shipping_message_txt varchar(650) NULL, detail_id varchar(32) NULL, event_designed_id varchar(36) NULL, event_key_cd varchar(100) NULL, 
+      product_id varchar(130) NULL, session_id_hex varchar(29) NULL, visit_id varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PRODUCT_VIEWS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PRODUCT_VIEWS
@@ -2616,15 +2620,15 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PROMOTION_DISPLAYED (
       derived_display_flg char(1) NULL, promotion_number int NULL, properties_map_doc varchar(4000) NULL, display_dttm timestamp NULL, 
-      load_dttm timestamp NOT NULL, display_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, session_id varchar(29) NULL, 
-      promotion_placement_nm varchar(260) NULL, mobile_app_id varchar(40) NULL, event_nm varchar(256) NULL, event_key_cd varchar(100) NULL, 
-      event_designed_id varchar(36) NULL, channel_nm varchar(40) NULL, detail_id varchar(32) NULL, event_id varchar(36) NOT NULL, 
+      load_dttm timestamp NOT NULL, display_dttm_tz timestamp NULL, visit_id varchar(32) NULL, promotion_type_nm varchar(65) NULL, 
+      promotion_nm varchar(260) NULL, identity_id varchar(36) NULL, event_key_cd varchar(100) NULL, event_id varchar(36) NOT NULL, 
+      detail_id_hex varchar(32) NULL, channel_nm varchar(40) NULL, detail_id varchar(32) NULL, event_designed_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, mobile_app_id varchar(40) NULL, promotion_placement_nm varchar(260) NULL, session_id varchar(29) NULL, 
       event_source_cd varchar(100) NULL, promotion_creative_nm varchar(260) NULL, promotion_tracking_cd varchar(65) NULL, session_id_hex varchar(29) NULL, 
-      detail_id_hex varchar(32) NULL, identity_id varchar(36) NULL, promotion_nm varchar(260) NULL, promotion_type_nm varchar(65) NULL, 
-      visit_id varchar(32) NULL    )) BY &database.;
+      visit_id_hex varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PROMOTION_DISPLAYED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PROMOTION_DISPLAYED
@@ -2635,16 +2639,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..PROMOTION_USED (
-      promotion_number int NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, click_dttm_tz timestamp NULL, 
-      click_dttm timestamp NULL, visit_id_hex varchar(32) NULL, session_id varchar(29) NULL, promotion_placement_nm varchar(260) NULL, 
-      mobile_app_id varchar(40) NULL, event_key_cd varchar(100) NULL, detail_id varchar(32) NULL, channel_nm varchar(40) NULL, 
-      event_designed_id varchar(36) NULL, event_source_cd varchar(100) NULL, promotion_creative_nm varchar(260) NULL, promotion_tracking_cd varchar(65) NULL, 
-      session_id_hex varchar(29) NULL, detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, 
-      identity_id varchar(36) NULL, promotion_nm varchar(260) NULL, promotion_type_nm varchar(65) NULL, visit_id varchar(32) NULL
+      promotion_number int NULL, properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, click_dttm timestamp NULL, 
+      click_dttm_tz timestamp NULL, visit_id_hex varchar(32) NULL, visit_id varchar(32) NULL, promotion_type_nm varchar(65) NULL, 
+      promotion_nm varchar(260) NULL, identity_id varchar(36) NULL, event_id varchar(36) NOT NULL, detail_id varchar(32) NULL, 
+      channel_nm varchar(40) NULL, detail_id_hex varchar(32) NULL, event_nm varchar(256) NULL, mobile_app_id varchar(40) NULL, 
+      promotion_placement_nm varchar(260) NULL, session_id varchar(29) NULL, event_designed_id varchar(36) NULL, event_key_cd varchar(100) NULL, 
+      event_source_cd varchar(100) NULL, promotion_creative_nm varchar(260) NULL, promotion_tracking_cd varchar(65) NULL, session_id_hex varchar(29) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PROMOTION_USED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..PROMOTION_USED
@@ -2655,16 +2659,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..RESPONSE_HISTORY (
-      properties_map_doc varchar(4000) NULL, response_dttm timestamp NULL, response_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      visit_id_hex varchar(32) NULL, task_version_id varchar(36) NULL, response_nm varchar(256) NULL, response_channel_nm varchar(40) NULL, 
-      message_id varchar(36) NULL, identity_id varchar(36) NULL, context_val varchar(256) NULL, aud_occurrence_id varchar(36) NULL, 
-      audience_id varchar(36) NULL, detail_id_hex varchar(32) NULL, journey_occurrence_id varchar(36) NULL, parent_event_designed_id varchar(36) NULL, 
-      response_id varchar(36) NOT NULL, session_id_hex varchar(29) NULL, context_type_nm varchar(256) NULL, creative_id varchar(36) NULL, 
-      event_designed_id varchar(36) NULL, journey_id varchar(36) NULL, occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      task_id varchar(36) NULL    )) BY &database.;
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, response_dttm timestamp NULL, response_dttm_tz timestamp NULL, 
+      task_id varchar(36) NULL, response_id varchar(36) NOT NULL, response_channel_nm varchar(40) NULL, message_id varchar(36) NULL, 
+      identity_id varchar(36) NULL, event_designed_id varchar(36) NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, 
+      creative_id varchar(36) NULL, journey_id varchar(36) NULL, occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      task_version_id varchar(36) NULL, visit_id_hex varchar(32) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
+      detail_id_hex varchar(32) NULL, journey_occurrence_id varchar(36) NULL, parent_event_designed_id varchar(36) NULL, response_nm varchar(256) NULL, 
+      session_id_hex varchar(29) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..RESPONSE_HISTORY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..RESPONSE_HISTORY
@@ -2676,15 +2680,15 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SEARCH_RESULTS (
       results_displayed_flg char(1) NULL, search_results_displayed int NULL, properties_map_doc varchar(4000) NULL, search_results_dttm timestamp NULL, 
-      search_results_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, srch_phrase varchar(2600) NULL, session_id_hex varchar(29) NULL, 
-      session_id varchar(29) NULL, search_results_sk varchar(100) NULL, mobile_app_id varchar(40) NULL, event_source_cd varchar(100) NULL, 
-      event_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, channel_nm varchar(40) NULL, event_id varchar(36) NOT NULL, 
-      identity_id varchar(36) NULL, search_nm varchar(42) NULL, srch_field_id varchar(325) NULL, visit_id_hex varchar(32) NULL, 
-      detail_id varchar(32) NULL, event_designed_id varchar(36) NULL, event_key_cd varchar(100) NULL, srch_field_name varchar(325) NULL, 
-      visit_id varchar(32) NULL    )) BY &database.;
+      load_dttm timestamp NOT NULL, search_results_dttm_tz timestamp NULL, srch_phrase varchar(2600) NULL, srch_field_name varchar(325) NULL, 
+      search_results_sk varchar(100) NULL, search_nm varchar(42) NULL, mobile_app_id varchar(40) NULL, event_key_cd varchar(100) NULL, 
+      detail_id varchar(32) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL, event_source_cd varchar(100) NULL, 
+      session_id varchar(29) NULL, session_id_hex varchar(29) NULL, visit_id varchar(32) NULL, channel_nm varchar(40) NULL, 
+      detail_id_hex varchar(32) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, srch_field_id varchar(325) NULL, 
+      visit_id_hex varchar(32) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SEARCH_RESULTS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SEARCH_RESULTS
@@ -2695,11 +2699,11 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SEARCH_RESULTS_EXT (
-      search_results_displayed int NULL, load_dttm timestamp NOT NULL, event_id varchar(36) NOT NULL, search_results_sk varchar(100) NULL, 
-      event_designed_id varchar(36) NULL    )) BY &database.;
+      search_results_displayed int NULL, load_dttm timestamp NOT NULL, search_results_sk varchar(100) NULL, event_designed_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SEARCH_RESULTS_EXT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SEARCH_RESULTS_EXT
@@ -2710,8 +2714,8 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SEGMENT_MEMBERSHIP (
-      processed_dttm timestamp NULL, processed_dttm_tz timestamp NULL, segment_id varchar(36) NULL, context_val varchar(256) NULL, 
-      context_type_nm varchar(256) NULL, occurrence_id varchar(36) NOT NULL, segment_version_id varchar(36) NOT NULL, user_identifier_val varchar(256) NOT NULL
+      processed_dttm_tz timestamp NULL, processed_dttm timestamp NULL, user_identifier_val varchar(256) NOT NULL, context_val varchar(256) NULL, 
+      segment_id varchar(36) NULL, context_type_nm varchar(256) NULL, occurrence_id varchar(36) NOT NULL, segment_version_id varchar(36) NOT NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SEGMENT_MEMBERSHIP
       ADD CONSTRAINT SEGMENT_MEMBERSHIP_pk  PRIMARY KEY (OCCURRENCE_ID,SEGMENT_VERSION_ID,USER_IDENTIFIER_VAL)) BY &database.;
@@ -2721,25 +2725,25 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SESSION_DETAILS (
-      java_script_enabled_flg char(1) NULL, flash_enabled_flg char(1) NULL, java_enabled_flg char(1) NULL, is_portable_flag char(1) NULL, 
-      cookies_enabled_flg char(1) NULL, session_dt date NULL, session_dt_tz date NULL, longitude decimal(13,6) NULL, 
-      latitude decimal(13,6) NULL, metro_cd int NULL, session_timeout int NULL, screen_color_depth_no int NULL, 
-      client_session_start_dttm_tz timestamp NULL, client_session_start_dttm timestamp NULL, load_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, 
-      session_start_dttm_tz timestamp NULL, visitor_id varchar(128) NULL, state_region_cd varchar(2) NULL, session_id varchar(29) NULL, 
-      screen_size_txt varchar(12) NULL, profile_nm4 varchar(169) NULL, profile_nm1 varchar(169) NULL, previous_session_id_hex varchar(29) NULL, 
-      platform_type_nm varchar(52) NULL, new_visitor_flg varchar(2) NULL, manufacturer varchar(75) NULL, java_version_no varchar(12) NULL, 
-      ip_address varchar(64) NULL, eventsource_cd varchar(36) NULL, device_language varchar(12) NULL, country_cd varchar(2) NULL, 
-      carrier_name varchar(36) NULL, app_id varchar(36) NULL, browser_nm varchar(52) NULL, city_nm varchar(390) NULL, 
-      device_nm varchar(85) NULL, device_type_nm varchar(32) NULL, flash_version_no varchar(16) NULL, mobile_country_code varchar(10) NULL, 
-      parent_event_id varchar(36) NULL, postal_cd varchar(13) NULL, profile_nm2 varchar(169) NULL, region_nm varchar(256) NULL, 
-      user_agent_nm varchar(512) NULL, app_version varchar(10) NULL, browser_version_no varchar(16) NULL, channel_nm varchar(40) NULL, 
-      country_nm varchar(85) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, network_code varchar(10) NULL, 
-      organization_nm varchar(256) NULL, platform_desc varchar(78) NULL, platform_version varchar(25) NULL, previous_session_id varchar(29) NULL, 
-      profile_nm3 varchar(169) NULL, profile_nm5 varchar(169) NULL, sdk_version varchar(25) NULL, session_id_hex varchar(29) NULL, 
-      user_language_cd varchar(12) NULL    )) BY &database.;
+      cookies_enabled_flg char(1) NULL, java_enabled_flg char(1) NULL, is_portable_flag char(1) NULL, java_script_enabled_flg char(1) NULL, 
+      flash_enabled_flg char(1) NULL, session_dt date NULL, session_dt_tz date NULL, longitude decimal(13,6) NULL, 
+      latitude decimal(13,6) NULL, session_timeout int NULL, metro_cd int NULL, screen_color_depth_no int NULL, 
+      client_session_start_dttm timestamp NULL, client_session_start_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, session_start_dttm timestamp NULL, 
+      session_start_dttm_tz timestamp NULL, user_language_cd varchar(12) NULL, session_id varchar(29) NULL, screen_size_txt varchar(12) NULL, 
+      profile_nm3 varchar(169) NULL, previous_session_id_hex varchar(29) NULL, previous_session_id varchar(29) NULL, platform_desc varchar(78) NULL, 
+      network_code varchar(10) NULL, manufacturer varchar(75) NULL, java_version_no varchar(12) NULL, identity_id varchar(36) NULL, 
+      eventsource_cd varchar(36) NULL, event_id varchar(36) NOT NULL, country_nm varchar(85) NULL, country_cd varchar(2) NULL, 
+      browser_version_no varchar(16) NULL, app_id varchar(36) NULL, app_version varchar(10) NULL, channel_nm varchar(40) NULL, 
+      device_language varchar(12) NULL, device_nm varchar(85) NULL, flash_version_no varchar(16) NULL, mobile_country_code varchar(10) NULL, 
+      organization_nm varchar(256) NULL, platform_version varchar(25) NULL, profile_nm1 varchar(169) NULL, profile_nm4 varchar(169) NULL, 
+      profile_nm5 varchar(169) NULL, sdk_version varchar(25) NULL, session_id_hex varchar(29) NULL, state_region_cd varchar(2) NULL, 
+      browser_nm varchar(52) NULL, carrier_name varchar(36) NULL, city_nm varchar(390) NULL, device_type_nm varchar(32) NULL, 
+      ip_address varchar(64) NULL, new_visitor_flg varchar(2) NULL, parent_event_id varchar(36) NULL, platform_type_nm varchar(52) NULL, 
+      postal_cd varchar(13) NULL, profile_nm2 varchar(169) NULL, region_nm varchar(256) NULL, user_agent_nm varchar(512) NULL, 
+      visitor_id varchar(128) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SESSION_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SESSION_DETAILS
@@ -2750,31 +2754,31 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SESSION_DETAILS_EXT (
-      active_sec_spent_in_sessn_cnt int NULL, seconds_spent_in_session_cnt int NULL, last_session_activity_dttm timestamp NULL, session_expiration_dttm timestamp NULL, 
-      load_dttm timestamp NOT NULL, session_expiration_dttm_tz timestamp NULL, last_session_activity_dttm_tz timestamp NULL, session_id varchar(29) NOT NULL, 
+      seconds_spent_in_session_cnt int NULL, active_sec_spent_in_sessn_cnt int NULL, last_session_activity_dttm_tz timestamp NULL, session_expiration_dttm timestamp NULL, 
+      session_expiration_dttm_tz timestamp NULL, last_session_activity_dttm timestamp NULL, load_dttm timestamp NOT NULL, session_id varchar(29) NOT NULL, 
       session_id_hex varchar(29) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SESSION_DETAILS_EXT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SESSION_DETAILS_EXT
-      ADD CONSTRAINT SESSION_DETAILS_EXT_pk  PRIMARY KEY (LOAD_DTTM,SESSION_ID)) BY &database.;
+      ADD CONSTRAINT SESSION_DETAILS_EXT_pk  PRIMARY KEY (SESSION_ID)) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: SESSION_DETAILS_EXT, SESSION_DETAILS_EXT);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_MESSAGE_CLICKED (
-      sms_click_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, sms_click_dttm timestamp NULL, task_version_id varchar(36) NULL, 
-      task_id varchar(36) NULL, sms_message_id varchar(40) NULL, occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
-      identity_id varchar(36) NULL, creative_version_id varchar(36) NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, 
-      country_cd varchar(3) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
-      sender_id varchar(40) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, creative_id varchar(36) NULL, 
-      event_designed_id varchar(36) NULL, event_nm varchar(256) NULL    )) BY &database.;
+      sms_click_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_click_dttm_tz timestamp NULL, task_version_id varchar(36) NULL, 
+      task_id varchar(36) NULL, sms_message_id varchar(40) NULL, occurrence_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      creative_id varchar(36) NULL, context_val varchar(256) NULL, context_type_nm varchar(256) NULL, audience_id varchar(36) NULL, 
+      event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, journey_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, 
+      aud_occurrence_id varchar(36) NULL, country_cd varchar(3) NULL, creative_version_id varchar(36) NULL, event_id varchar(36) NOT NULL, 
+      journey_occurrence_id varchar(36) NULL, sender_id varchar(40) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_CLICKED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_CLICKED
@@ -2786,14 +2790,14 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_MESSAGE_DELIVERED (
       sms_delivered_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_delivered_dttm_tz timestamp NULL, task_id varchar(36) NULL, 
-      sender_id varchar(40) NULL, response_tracking_cd varchar(36) NULL, occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
-      event_id varchar(36) NOT NULL, country_cd varchar(3) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
-      creative_id varchar(36) NULL, creative_version_id varchar(36) NULL, identity_id varchar(36) NULL, sms_message_id varchar(40) NULL, 
-      task_version_id varchar(36) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, event_designed_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, journey_id varchar(36) NULL    )) BY &database.;
+      sms_message_id varchar(40) NULL, response_tracking_cd varchar(36) NULL, journey_occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, 
+      event_designed_id varchar(36) NULL, context_val varchar(256) NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      country_cd varchar(3) NULL, creative_id varchar(36) NULL, event_nm varchar(256) NULL, occurrence_id varchar(36) NULL, 
+      sender_id varchar(40) NULL, task_version_id varchar(36) NULL, context_type_nm varchar(256) NULL, creative_version_id varchar(36) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_DELIVERED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_DELIVERED
@@ -2804,16 +2808,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_MESSAGE_FAILED (
-      sms_failed_dttm timestamp NULL, sms_failed_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, task_id varchar(36) NULL, 
-      sender_id varchar(40) NULL, reason_cd varchar(5) NULL, occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
-      event_designed_id varchar(36) NULL, creative_version_id varchar(36) NULL, context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, 
-      country_cd varchar(3) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, reason_description_txt varchar(1500) NULL, 
-      sms_message_id varchar(40) NULL, task_version_id varchar(36) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
-      creative_id varchar(36) NULL, event_nm varchar(256) NULL, journey_id varchar(36) NULL, response_tracking_cd varchar(36) NULL
+      sms_failed_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_failed_dttm_tz timestamp NULL, task_version_id varchar(36) NULL, 
+      task_id varchar(36) NULL, sms_message_id varchar(40) NULL, response_tracking_cd varchar(36) NULL, occurrence_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      context_val varchar(256) NULL, event_designed_id varchar(36) NULL, journey_id varchar(36) NULL, reason_cd varchar(5) NULL, 
+      sender_id varchar(40) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, country_cd varchar(3) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, reason_description_txt varchar(1500) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_FAILED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_FAILED
@@ -2824,15 +2828,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_MESSAGE_REPLY (
-      sms_reply_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_reply_dttm_tz timestamp NULL, task_id varchar(36) NULL, 
-      sms_content varchar(40) NULL, sender_id varchar(40) NULL, journey_occurrence_id varchar(36) NULL, event_id varchar(36) NOT NULL, 
-      context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, country_cd varchar(3) NULL, identity_id varchar(36) NULL, 
-      occurrence_id varchar(36) NULL, sms_message_id varchar(40) NULL, task_version_id varchar(36) NULL, audience_id varchar(36) NULL, 
-      context_val varchar(256) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL, journey_id varchar(36) NULL, 
-      response_tracking_cd varchar(36) NULL    )) BY &database.;
+      sms_reply_dttm timestamp NULL, sms_reply_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, sender_id varchar(40) NULL, 
+      response_tracking_cd varchar(36) NULL, journey_id varchar(36) NULL, event_designed_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      context_val varchar(256) NULL, event_nm varchar(256) NULL, occurrence_id varchar(36) NULL, sms_content varchar(40) NULL, 
+      task_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, country_cd varchar(3) NULL, 
+      event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, sms_message_id varchar(40) NULL, 
+      task_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_REPLY MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_REPLY
@@ -2843,15 +2847,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_MESSAGE_SEND (
-      fragment_cnt int NULL, sms_send_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_send_dttm_tz timestamp NULL, 
-      task_id varchar(36) NULL, sender_id varchar(40) NULL, journey_occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, creative_id varchar(36) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
-      creative_version_id varchar(36) NULL, event_designed_id varchar(36) NULL, occurrence_id varchar(36) NULL, task_version_id varchar(36) NULL, 
-      aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, country_cd varchar(3) NULL, event_id varchar(36) NOT NULL, 
-      journey_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, sms_message_id varchar(40) NULL    )) BY &database.;
+      fragment_cnt int NULL, load_dttm timestamp NOT NULL, sms_send_dttm_tz timestamp NULL, sms_send_dttm timestamp NULL, 
+      task_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, journey_id varchar(36) NULL, event_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, country_cd varchar(3) NULL, aud_occurrence_id varchar(36) NULL, audience_id varchar(36) NULL, 
+      context_type_nm varchar(256) NULL, creative_version_id varchar(36) NULL, identity_id varchar(36) NULL, occurrence_id varchar(36) NULL, 
+      sender_id varchar(40) NULL, sms_message_id varchar(40) NULL, task_version_id varchar(36) NULL, context_val varchar(256) NULL, 
+      creative_id varchar(36) NULL, event_designed_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_SEND MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_MESSAGE_SEND
@@ -2862,15 +2866,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_OPTOUT (
-      load_dttm timestamp NOT NULL, sms_optout_dttm timestamp NULL, sms_optout_dttm_tz timestamp NULL, task_version_id varchar(36) NULL, 
-      sms_message_id varchar(40) NULL, occurrence_id varchar(36) NULL, journey_id varchar(36) NULL, identity_id varchar(36) NULL, 
-      creative_version_id varchar(36) NULL, creative_id varchar(36) NULL, country_cd varchar(3) NULL, context_val varchar(256) NULL, 
-      context_type_nm varchar(256) NULL, aud_occurrence_id varchar(36) NULL, event_designed_id varchar(36) NULL, event_id varchar(36) NOT NULL, 
-      journey_occurrence_id varchar(36) NULL, optout_type_nm varchar(50) NULL, response_tracking_cd varchar(36) NULL, task_id varchar(36) NULL, 
-      audience_id varchar(36) NULL, event_nm varchar(256) NULL, sender_id varchar(40) NULL    )) BY &database.;
+      load_dttm timestamp NOT NULL, sms_optout_dttm timestamp NULL, sms_optout_dttm_tz timestamp NULL, task_id varchar(36) NULL, 
+      sms_message_id varchar(40) NULL, sender_id varchar(40) NULL, occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, creative_id varchar(36) NULL, context_type_nm varchar(256) NULL, audience_id varchar(36) NULL, 
+      context_val varchar(256) NULL, creative_version_id varchar(36) NULL, event_designed_id varchar(36) NULL, journey_id varchar(36) NULL, 
+      optout_type_nm varchar(50) NULL, aud_occurrence_id varchar(36) NULL, country_cd varchar(3) NULL, event_id varchar(36) NOT NULL, 
+      journey_occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL, task_version_id varchar(36) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_OPTOUT MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_OPTOUT
@@ -2881,16 +2885,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SMS_OPTOUT_DETAILS (
-      sms_optout_dttm timestamp NULL, load_dttm timestamp NOT NULL, sms_optout_dttm_tz timestamp NULL, task_version_id varchar(36) NULL, 
-      task_id varchar(36) NULL, sms_message_id varchar(40) NULL, occurrence_id varchar(36) NULL, journey_occurrence_id varchar(36) NULL, 
-      journey_id varchar(36) NULL, identity_id varchar(36) NULL, creative_version_id varchar(36) NULL, context_type_nm varchar(256) NULL, 
-      aud_occurrence_id varchar(36) NULL, country_cd varchar(3) NULL, event_id varchar(36) NOT NULL, optout_type_nm varchar(50) NULL, 
-      response_tracking_cd varchar(36) NULL, address_val varchar(20) NULL, audience_id varchar(36) NULL, context_val varchar(256) NULL, 
-      creative_id varchar(36) NULL, event_designed_id varchar(36) NULL, event_nm varchar(256) NULL, sender_id varchar(40) NULL
+      load_dttm timestamp NOT NULL, sms_optout_dttm timestamp NULL, sms_optout_dttm_tz timestamp NULL, task_id varchar(36) NULL, 
+      sms_message_id varchar(40) NULL, sender_id varchar(40) NULL, occurrence_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      event_nm varchar(256) NULL, creative_id varchar(36) NULL, audience_id varchar(36) NULL, address_val varchar(20) NULL, 
+      context_val varchar(256) NULL, event_designed_id varchar(36) NULL, journey_id varchar(36) NULL, optout_type_nm varchar(50) NULL, 
+      task_version_id varchar(36) NULL, aud_occurrence_id varchar(36) NULL, context_type_nm varchar(256) NULL, country_cd varchar(3) NULL, 
+      creative_version_id varchar(36) NULL, event_id varchar(36) NOT NULL, journey_occurrence_id varchar(36) NULL, response_tracking_cd varchar(36) NULL
          )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_OPTOUT_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SMS_OPTOUT_DETAILS
@@ -2902,18 +2906,18 @@ PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SPOT_CLICKED (
       control_group_flg char(1) NULL, product_qty_no int NULL, properties_map_doc varchar(4000) NULL, spot_clicked_dttm timestamp NULL, 
-      load_dttm timestamp NOT NULL, spot_clicked_dttm_tz timestamp NULL, task_id varchar(36) NULL, session_id_hex varchar(29) NULL, 
-      reserved_2_txt varchar(100) NULL, rec_group_id varchar(3) NULL, product_id varchar(128) NULL, message_id varchar(36) NULL, 
-      event_nm varchar(256) NULL, detail_id_hex varchar(32) NULL, creative_id varchar(36) NULL, context_val varchar(256) NULL, 
-      channel_nm varchar(40) NULL, channel_user_id varchar(300) NULL, event_id varchar(36) NOT NULL, identity_id varchar(36) NULL, 
-      mobile_app_id varchar(40) NULL, product_sku_no varchar(100) NULL, request_id varchar(36) NULL, segment_id varchar(36) NULL, 
-      spot_id varchar(36) NULL, url_txt varchar(1332) NULL, context_type_nm varchar(256) NULL, creative_version_id varchar(36) NULL, 
-      event_designed_id varchar(36) NULL, event_key_cd varchar(100) NULL, event_source_cd varchar(100) NULL, message_version_id varchar(36) NULL, 
-      occurrence_id varchar(36) NULL, product_nm varchar(128) NULL, reserved_1_txt varchar(100) NULL, response_tracking_cd varchar(36) NULL, 
-      segment_version_id varchar(36) NULL, task_version_id varchar(36) NULL, visit_id_hex varchar(32) NULL    )) BY &database.;
+      spot_clicked_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, visit_id_hex varchar(32) NULL, spot_id varchar(36) NULL, 
+      segment_version_id varchar(36) NULL, reserved_1_txt varchar(100) NULL, product_sku_no varchar(100) NULL, occurrence_id varchar(36) NULL, 
+      message_id varchar(36) NULL, event_key_cd varchar(100) NULL, creative_version_id varchar(36) NULL, context_val varchar(256) NULL, 
+      context_type_nm varchar(256) NULL, channel_nm varchar(40) NULL, creative_id varchar(36) NULL, detail_id_hex varchar(32) NULL, 
+      event_designed_id varchar(36) NULL, event_source_cd varchar(100) NULL, message_version_id varchar(36) NULL, product_nm varchar(128) NULL, 
+      rec_group_id varchar(3) NULL, response_tracking_cd varchar(36) NULL, task_version_id varchar(36) NULL, channel_user_id varchar(300) NULL, 
+      event_id varchar(36) NOT NULL, event_nm varchar(256) NULL, identity_id varchar(36) NULL, mobile_app_id varchar(40) NULL, 
+      product_id varchar(128) NULL, request_id varchar(36) NULL, reserved_2_txt varchar(100) NULL, segment_id varchar(36) NULL, 
+      session_id_hex varchar(29) NULL, task_id varchar(36) NULL, url_txt varchar(1332) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SPOT_CLICKED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SPOT_CLICKED
@@ -2924,14 +2928,14 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..SPOT_REQUESTED (
-      properties_map_doc varchar(4000) NULL, spot_requested_dttm timestamp NULL, spot_requested_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, 
-      visit_id_hex varchar(32) NULL, request_id varchar(36) NULL, event_source_cd varchar(100) NULL, detail_id_hex varchar(32) NULL, 
-      channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, event_designed_id varchar(36) NULL, event_id varchar(36) NOT NULL, 
-      mobile_app_id varchar(40) NULL, session_id_hex varchar(29) NULL, channel_user_id varchar(300) NULL, context_val varchar(256) NULL, 
-      event_nm varchar(256) NULL, identity_id varchar(36) NULL, spot_id varchar(36) NULL    )) BY &database.;
+      properties_map_doc varchar(4000) NULL, load_dttm timestamp NOT NULL, spot_requested_dttm timestamp NULL, spot_requested_dttm_tz timestamp NULL, 
+      spot_id varchar(36) NULL, mobile_app_id varchar(40) NULL, event_nm varchar(256) NULL, context_val varchar(256) NULL, 
+      channel_user_id varchar(300) NULL, detail_id_hex varchar(32) NULL, event_designed_id varchar(36) NULL, identity_id varchar(36) NULL, 
+      request_id varchar(36) NULL, visit_id_hex varchar(32) NULL, channel_nm varchar(40) NULL, context_type_nm varchar(256) NULL, 
+      event_id varchar(36) NOT NULL, event_source_cd varchar(100) NULL, session_id_hex varchar(29) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SPOT_REQUESTED MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..SPOT_REQUESTED
@@ -2942,9 +2946,9 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..TAG_DETAILS (
-      created_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_dttm timestamp NULL, tag_id varchar(128) NULL, 
-      last_modified_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, component_type varchar(32) NULL, identity_cd varchar(128) NULL, 
-      tag_desc varchar(1332) NULL, tag_nm varchar(128) NULL, tag_owner_usernm varchar(128) NULL, component_id varchar(128) NULL
+      last_modified_dttm timestamp NULL, created_dttm timestamp NULL, load_dttm timestamp NULL, tag_desc varchar(1332) NULL, 
+      identity_cd varchar(128) NULL, component_type varchar(32) NULL, component_id varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      last_modified_usernm varchar(128) NULL, tag_id varchar(128) NULL, tag_nm varchar(128) NULL, tag_owner_usernm varchar(128) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -2952,15 +2956,15 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..VISIT_DETAILS (
-      sequence_no int NULL, load_dttm timestamp NOT NULL, visit_dttm_tz timestamp NULL, visit_dttm timestamp NULL, 
-      session_id varchar(29) NULL, search_term_txt varchar(1332) NULL, referrer_query_string_txt varchar(1332) NULL, origination_placement_nm varchar(390) NULL, 
-      identity_id varchar(36) NULL, origination_creative_nm varchar(260) NULL, origination_type_nm varchar(65) NULL, search_engine_desc varchar(130) NULL, 
-      visit_id varchar(32) NULL, event_id varchar(36) NOT NULL, origination_nm varchar(260) NULL, origination_tracking_cd varchar(65) NULL, 
-      referrer_domain_nm varchar(215) NULL, referrer_txt varchar(1332) NULL, search_engine_domain_txt varchar(215) NULL, session_id_hex varchar(29) NULL, 
-      visit_id_hex varchar(32) NULL    )) BY &database.;
+      sequence_no int NULL, visit_dttm_tz timestamp NULL, load_dttm timestamp NOT NULL, visit_dttm timestamp NULL, 
+      visit_id_hex varchar(32) NULL, session_id_hex varchar(29) NULL, search_engine_domain_txt varchar(215) NULL, referrer_domain_nm varchar(215) NULL, 
+      origination_nm varchar(260) NULL, event_id varchar(36) NOT NULL, origination_creative_nm varchar(260) NULL, origination_tracking_cd varchar(65) NULL, 
+      referrer_txt varchar(1332) NULL, session_id varchar(29) NULL, visit_id varchar(32) NULL, identity_id varchar(36) NULL, 
+      origination_placement_nm varchar(390) NULL, origination_type_nm varchar(65) NULL, referrer_query_string_txt varchar(1332) NULL, search_engine_desc varchar(130) NULL, 
+      search_term_txt varchar(1332) NULL    )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..VISIT_DETAILS MODIFY
       PARTITION BY RANGE( load_dttm ) INTERVAL (NUMTODSINTERVAL(1, 'DAY')) (
-         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-08-21','YYYY-MM-DD') )
+         PARTITION p0 VALUES LESS THAN (TO_DATE('2026-11-04','YYYY-MM-DD') )
          SEGMENT CREATION IMMEDIATE
       )) BY &database.;
    EXECUTE (ALTER TABLE &dbschema..VISIT_DETAILS
@@ -2971,43 +2975,43 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..WF_PROCESS_DETAILS (
-      percent_complete number NULL, user_tasks_cnt number NULL, delayed_by_day number NULL, timeline_calculated_dttm timestamp NULL, 
-      start_dttm timestamp NULL, indexed_dttm timestamp NULL, published_dttm timestamp NULL, created_dttm timestamp NULL, 
-      deleted_dttm timestamp NULL, completed_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, 
-      planned_end_dttm timestamp NULL, projected_end_dttm timestamp NULL, submitted_dttm timestamp NULL, submitted_by_usernm varchar(128) NULL, 
-      published_by_usernm varchar(128) NULL, process_type varchar(128) NULL, process_status varchar(128) NULL, process_id varchar(128) NULL, 
-      process_category varchar(128) NULL, modified_status_cd varchar(128) NULL, last_modified_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
-      business_info_id varchar(128) NULL, business_info_nm varchar(128) NULL, business_info_type varchar(128) NULL, deleted_by_usernm varchar(128) NULL, 
-      pdef_id varchar(128) NULL, process_comment varchar(128) NULL, process_instance_version varchar(128) NULL, process_nm varchar(128) NULL, 
-      process_desc varchar(1332) NULL, process_owner_usernm varchar(128) NULL    )) BY &database.;
+      delayed_by_day numeric NULL, user_tasks_cnt numeric NULL, percent_complete numeric NULL, deleted_dttm timestamp NULL, 
+      submitted_dttm timestamp NULL, indexed_dttm timestamp NULL, start_dttm timestamp NULL, timeline_calculated_dttm timestamp NULL, 
+      planned_end_dttm timestamp NULL, completed_dttm timestamp NULL, last_modified_dttm timestamp NULL, load_dttm timestamp NULL, 
+      created_dttm timestamp NULL, published_dttm timestamp NULL, projected_end_dttm timestamp NULL, published_by_usernm varchar(128) NULL, 
+      process_status varchar(128) NULL, process_owner_usernm varchar(128) NULL, process_desc varchar(1332) NULL, process_comment varchar(128) NULL, 
+      process_category varchar(128) NULL, last_modified_usernm varchar(128) NULL, deleted_by_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
+      business_info_id varchar(128) NULL, business_info_nm varchar(128) NULL, modified_status_cd varchar(128) NULL, process_instance_version varchar(128) NULL, 
+      process_type varchar(128) NULL, submitted_by_usernm varchar(128) NULL, business_info_type varchar(128) NULL, pdef_id varchar(128) NULL, 
+      process_id varchar(128) NULL, process_nm varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: WF_PROCESS_DETAILS, WF_PROCESS_DETAILS);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..WF_PROCESS_DETAILS_CUSTOM_PROP (
-      attr_val varchar(4000) NULL, is_obsolete_flg char(1) NULL, is_grid_flg char(1) NULL, last_modified_dttm timestamp NULL, 
-      created_dttm timestamp NULL, load_dttm timestamp NULL, last_modified_usernm varchar(128) NULL, data_type varchar(32) NULL, 
-      created_by_usernm varchar(128) NULL, attr_group_id varchar(128) NULL, attr_cd varchar(128) NULL, attr_id varchar(128) NULL, 
-      data_formatter varchar(64) NULL, process_id varchar(128) NULL, attr_group_cd varchar(128) NULL, attr_group_nm varchar(128) NULL, 
-      attr_nm varchar(128) NULL, remote_pklist_tab_col varchar(128) NULL    )) BY &database.;
+      attr_val varchar(4000) NULL, is_grid_flg char(1) NULL, is_obsolete_flg char(1) NULL, created_dttm timestamp NULL, 
+      last_modified_dttm timestamp NULL, load_dttm timestamp NULL, remote_pklist_tab_col varchar(128) NULL, last_modified_usernm varchar(128) NULL, 
+      data_formatter varchar(64) NULL, attr_nm varchar(128) NULL, attr_group_cd varchar(128) NULL, attr_cd varchar(128) NULL, 
+      attr_group_id varchar(128) NULL, attr_group_nm varchar(128) NULL, created_by_usernm varchar(128) NULL, process_id varchar(128) NULL, 
+      attr_id varchar(128) NULL, data_type varchar(32) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: WF_PROCESS_DETAILS_CUSTOM_PROP, WF_PROCESS_DETAILS_CUSTOM_PROP);
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..WF_PROCESS_TASKS (
-      version_num number NULL, delayed_by_day number NULL, duration_per_assignee number NULL, percent_complete number NULL, 
-      locally_updated_flg char(1) NULL, is_sequential_flg char(1) NULL, first_usertask_flg char(1) NULL, latest_flg char(1) NULL, 
-      multi_assig_suprt_flg char(1) NULL, skip_update_scanning_flg char(1) NULL, existobj_update_flg char(1) NULL, skip_peerupdate_scanning_flg char(1) NULL, 
-      approval_task_flg char(1) NULL, cancelled_task_flg char(1) NULL, due_dttm timestamp NULL, deleted_dttm timestamp NULL, 
-      created_dttm timestamp NULL, started_dttm timestamp NULL, modified_dttm timestamp NULL, projected_end_dttm timestamp NULL, 
-      completed_dttm timestamp NULL, engine_task_cancelled_dttm timestamp NULL, indexed_dttm timestamp NULL, load_dttm timestamp NULL, 
-      published_dttm timestamp NULL, projected_start_dttm timestamp NULL, task_status varchar(128) NULL, task_desc varchar(1332) NULL, 
-      task_attachment varchar(128) NULL, published_by_usernm varchar(128) NULL, owner_usernm varchar(128) NULL, modified_status_cd varchar(128) NULL, 
-      modified_by_usernm varchar(128) NULL, engine_taskdef_id varchar(128) NULL, deleted_by_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, 
-      instance_version varchar(128) NULL, process_id varchar(128) NULL, task_comment varchar(128) NULL, task_instruction varchar(128) NULL, 
-      task_type varchar(128) NULL, task_id varchar(128) NULL, task_nm varchar(128) NULL, task_subtype varchar(128) NULL
+      version_num numeric NULL, duration_per_assignee numeric NULL, percent_complete numeric NULL, delayed_by_day numeric NULL, 
+      is_sequential_flg char(1) NULL, multi_assig_suprt_flg char(1) NULL, skip_update_scanning_flg char(1) NULL, existobj_update_flg char(1) NULL, 
+      first_usertask_flg char(1) NULL, approval_task_flg char(1) NULL, locally_updated_flg char(1) NULL, skip_peerupdate_scanning_flg char(1) NULL, 
+      latest_flg char(1) NULL, cancelled_task_flg char(1) NULL, deleted_dttm timestamp NULL, engine_task_cancelled_dttm timestamp NULL, 
+      projected_end_dttm timestamp NULL, completed_dttm timestamp NULL, created_dttm timestamp NULL, due_dttm timestamp NULL, 
+      indexed_dttm timestamp NULL, modified_dttm timestamp NULL, load_dttm timestamp NULL, projected_start_dttm timestamp NULL, 
+      published_dttm timestamp NULL, started_dttm timestamp NULL, task_nm varchar(128) NULL, task_comment varchar(128) NULL, 
+      task_attachment varchar(128) NULL, published_by_usernm varchar(128) NULL, owner_usernm varchar(128) NULL, modified_by_usernm varchar(128) NULL, 
+      instance_version varchar(128) NULL, engine_taskdef_id varchar(128) NULL, created_by_usernm varchar(128) NULL, deleted_by_usernm varchar(128) NULL, 
+      modified_status_cd varchar(128) NULL, process_id varchar(128) NULL, task_desc varchar(1332) NULL, task_id varchar(128) NULL, 
+      task_status varchar(128) NULL, task_subtype varchar(128) NULL, task_instruction varchar(128) NULL, task_type varchar(128) NULL
          )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
@@ -3015,16 +3019,16 @@ QUIT;
 PROC SQL ;
    CONNECT TO &database. (&sql_passthru_connection.);
    EXECUTE (CREATE TABLE &dbschema..WF_TASKS_USER_ASSIGNMENT (
-      usan_duration_day number NULL, delayed_by_day number NULL, activation_completed_flg char(1) NULL, is_replaced_flg char(1) NULL, 
-      is_latest_flg char(1) NULL, is_assigned_flg char(1) NULL, load_dttm timestamp NULL, deleted_dttm timestamp NULL, 
-      completed_dttm timestamp NULL, created_dttm timestamp NULL, due_dttm timestamp NULL, modified_dttm timestamp NULL, 
-      projected_end_dttm timestamp NULL, projected_start_dttm timestamp NULL, start_dttm timestamp NULL, user_nm varchar(128) NULL, 
+      delayed_by_day numeric NULL, usan_duration_day numeric NULL, activation_completed_flg char(1) NULL, is_latest_flg char(1) NULL, 
+      is_replaced_flg char(1) NULL, is_assigned_flg char(1) NULL, load_dttm timestamp NULL, projected_start_dttm timestamp NULL, 
+      modified_dttm timestamp NULL, completed_dttm timestamp NULL, created_dttm timestamp NULL, due_dttm timestamp NULL, 
+      deleted_dttm timestamp NULL, projected_end_dttm timestamp NULL, start_dttm timestamp NULL, user_id varchar(128) NULL, 
       usan_instruction varchar(128) NULL, task_id varchar(128) NULL, replacement_reason varchar(128) NULL, replacement_assignee_id varchar(128) NULL, 
-      owner_usernm varchar(128) NULL, modified_by_usernm varchar(128) NULL, instance_version varchar(128) NULL, initiator_comment varchar(128) NULL, 
-      deleted_by_usernm varchar(128) NULL, created_by_usernm varchar(128) NULL, approval_status varchar(128) NULL, assignee_id varchar(128) NULL, 
-      modified_status_cd varchar(128) NULL, replacement_userid varchar(128) NULL, usan_desc varchar(1332) NULL, user_assignment_id varchar(128) NULL, 
-      assignee_type varchar(128) NULL, process_id varchar(128) NULL, usan_comment varchar(128) NULL, usan_status varchar(128) NULL, 
-      user_id varchar(128) NULL    )) BY &database.;
+      modified_status_cd varchar(128) NULL, modified_by_usernm varchar(128) NULL, initiator_comment varchar(128) NULL, deleted_by_usernm varchar(128) NULL, 
+      assignee_type varchar(128) NULL, approval_status varchar(128) NULL, created_by_usernm varchar(128) NULL, instance_version varchar(128) NULL, 
+      process_id varchar(128) NULL, usan_comment varchar(128) NULL, usan_status varchar(128) NULL, assignee_id varchar(128) NULL, 
+      owner_usernm varchar(128) NULL, replacement_userid varchar(128) NULL, usan_desc varchar(1332) NULL, user_assignment_id varchar(128) NULL, 
+      user_nm varchar(128) NULL    )) BY &database.;
    DISCONNECT FROM &database.;
 QUIT;
 %err_check (Failed to create Table: WF_TASKS_USER_ASSIGNMENT, WF_TASKS_USER_ASSIGNMENT);

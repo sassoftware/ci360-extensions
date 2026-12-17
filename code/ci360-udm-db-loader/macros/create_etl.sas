@@ -46,6 +46,7 @@
     /* ------------------------------------------------------------------ */
     DATA _NULL_;
         FILE codefile MOD;
+		PUT +3 'proc delete data=work.' "&table_name." ';run;';
         PUT +3 '%if &errFlag = 0 %then %do;';
         PUT +6 'PROC SQL NOERRORSTOP;';
         PUT +9 'DROP TABLE &udmmart..' "&table_name." ';';

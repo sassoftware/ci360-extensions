@@ -198,6 +198,9 @@
             PUT +9 'DROP TABLE &tmplib..' staging_table ';';
             PUT +6 'QUIT;';
             PUT +3 '%end;';
+			/* Drop the WORK table */
+			PUT +6 'proc delete data=work.' staging_table ';run;'; 
+
         END;
     RUN;
 
