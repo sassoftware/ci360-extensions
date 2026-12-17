@@ -25,15 +25,15 @@
 	%Log(2, %nrstr(%GenerateIDMap), Table contains %trim(&recs_orig.) pending records already., 0);
 
 	/* add the new records */
-	PROC SQL NOPRINT;
-		INSERT INTO &sas_db_libref_idmap..CI360_IDMAP_PENDING (subject_id, customer_id, added_dttm, status)
+	PROC SQL feedback NOPRINT;
+		INSERT INTO &sas_db_libref_idmap..CI360_IDMAP_PENDING (&db_upload_list., added_dttm, status)
 		SELECT
 			subject_id,
-			customer_id,
-			SYSDATE,
+			login_id,
+			"%sysfunc(datepart(&datetimenow.), date9.)"d,
 			'PENDING'
 		FROM
-			&sas_db_libref_idmap..&MTABLE
+			&MTABLE.
 		WHERE
 			subject_id NOT IN (SELECT subject_id FROM &sas_db_libref_idmap..CI360_IDMAP_PENDING) AND
 			subject_id NOT IN (SELECT subject_id FROM &sas_db_libref_idmap..CI360_IDMAP_PROCESSED)
@@ -74,5 +74,5 @@
 	%let rc = 0;
 
 %exit_end:
-
+	
 %mend GenerateIDMap;

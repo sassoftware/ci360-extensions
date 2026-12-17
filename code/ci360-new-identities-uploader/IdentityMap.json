@@ -1,24 +1,47 @@
 {
-  "name": "Identity Map",
-  "description": "Used for uploading identity values to datahub",
-  "type": "customer",
-  "makeAvailableForTargeting": false,
+  "createdBy": "user",
+  "createdTimeStamp": "2026-12-14T23:59:59.188Z",
   "dataItems": [
     {
-      "label": "subject_id",
-      "name": "subject_id",
-      "type": "STRING",
+      "availableForTargeting": false,
+      "channelContactInformation": false,
+      "charLength": 64,
+      "excludeFromAnalytics": true,
       "identity": true,
+      "identityAttribute": false,
       "identityType": "subject_id",
       "key": true,
-      "segmentation": false,
-      "uniqueValuesAvailable": false,
-      "tags": [],
-      "customProperties": {},
-      "excludeFromAnalytics": true,
+      "label": "subject_id",
+      "name": "subject_id",
       "segmentProfilingField": false,
-      "channelContactInformation": false
+      "segmentation": false,
+      "type": "STRING",
+      "uniqueValuesAvailable": false
+    },
+    {
+      "availableForTargeting": false,
+      "channelContactInformation": false,
+      "charLength": 64,
+      "excludeFromAnalytics": true,
+      "identity": true,
+      "identityAttribute": false,
+      "identityType": "login_id",
+      "key": false,
+      "label": "login_id",
+      "name": "login_id",
+      "segmentProfilingField": false,
+      "segmentation": false,
+      "type": "STRING",
+      "uniqueValuesAvailable": false
     }
   ],
-  "customProperties": {}
+  "description": "Customer type table",
+  "id": "15cd67ac-9daa-480c-ad0f-50a9e4e37483",
+  "makeAvailableForTargeting": false,
+  "modifiedBy": "user",
+  "modifiedTimeStamp": "2026-12-14T23:59:59.188Z",
+  "name": "IDMap",
+  "tenantId": redacted,
+  "type": "customer",
+  "version": 1
 }

@@ -34,6 +34,7 @@
 
 %macro IDMappingProcess();
 	options nosource nonotes linesize=MAX;
+	%put NOTE: IDMappingProcess macro processing begin;
 
 /* useful for troubleshooting - they control which macros are called and how they behave */
 	%let sas_generate_idmap = 1;										/* indicates whether to do this part or not: 0 = false, 1 = true */
@@ -105,9 +106,9 @@
 		%Log(1, IDMappingProcess.sas, Process failed. See the log for details., 0);
 		%Log(1, IDMappingProcess.sas, **********************************************, 0);
 
-		ABORT;
+		%ABORT CANCEL;
 	%end;
-
+	%put NOTE: IDMappingProcess macro processing end;
 	/* put the "normal" settings back */
 	options source notes linesize=78;
 %mend IDMappingProcess;
